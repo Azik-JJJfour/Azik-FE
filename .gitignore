@@ -24,3 +24,10 @@ dist-ssr
 *.sw?
 dist-demo
 dist-mcp
+
+# 비밀 값 (예시 파일만 올린다)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
