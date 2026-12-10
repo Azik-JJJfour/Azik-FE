@@ -1,0 +1,23 @@
+# PR마다 린트와 빌드가 되는지 확인한다. 리뷰어는 초록 체크를 보고 '돌아가는지'를 따로 확인하지 않아도 된다.
+# 배포는 Vercel이 GitHub와 연결돼 따로 한다 (PR마다 미리보기 링크, main 병합 시 운영 배포).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      # MCP Apps 카드 (mcp-app/, #7 병합 뒤부터 있음)
+      - run: npm run build:mcp --if-present
