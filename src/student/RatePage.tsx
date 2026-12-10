@@ -1,0 +1,184 @@
+import { useState } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { api } from '../api/client';
+import { dateLabel, kstDate } from '../api/time';
+import { MEAL_LABEL, type MealType, type MenuItem } from '../api/types';
+import { Icon } from '../components/icons';
+import { TopBar, useSnackbar } from '../components/ui';
+import { markRated, menusOf, useMenus } from './data';
+
+type Vote = 'good' | 'bad';
+interface Rating {
+  vote?: Vote;
+  reasons: string[];
+  etc: string;
+}
+
+const REASONS = ['짰어요', '양이 적어요', '식었어요', '기타'];
+const empty: Rating = { reasons: [], etc: '' };
+
+/** "아쉬워요, 짰어요, 기타: 너무 매워요" */
+function verdict(r: Rating): string {
+  if (r.vote === 'good') return '좋아요';
+  const reasons = r.reasons.map((x) => (x === '기타' && r.etc.trim() ? `기타: ${r.etc.trim()}` : x));
+  return ['아쉬워요', ...reasons].join(', ');
+}
+
+/**
+ * 평가를 의견 글 하나로 만든다. 백엔드에 평가 전용 API가 없어서 POST /api/feedbacks 로 보낸다
+ * (식당 학생 의견 화면에 이 글이 그대로 보인다)
+ */
+function toContent(meal: MealType, items: MenuItem[], ratings: Record<number, Rating>, comment: string): string {
+  const lines = items.filter((i) => ratings[i.id]?.vote).map((i) => `${i.name}: ${verdict(ratings[i.id])}`);
+  const head = `[${MEAL_LABEL[meal]} 메뉴 평가]`;
+  return [head, ...lines, ...(comment.trim() ? [`한 줄 의견: ${comment.trim()}`] : [])].join('\n').slice(0, 1000);
+}
+
+/** S3 메뉴 평가 → S3-1 평가 보냄 */
+export default function RatePage() {
+  const id = Number(useParams().id);
+  const meal = (useSearchParams()[0].get('meal') ?? 'lunch') as MealType;
+  const data = useMenus({ cafeteria_id: id, meal_type: meal });
+  const c = data?.cafeterias.find((x) => x.id === id);
+  const items = menusOf(data?.days, id)?.meals[0]?.items ?? [];
+  const [ratings, setRatings] = useState<Record<number, Rating>>({});
+  const [comment, setComment] = useState('');
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+  const snack = useSnackbar(104);
+  const back = `/cafeterias/${id}?meal=${meal}`;
+
+  const patch = (itemId: number, p: Partial<Rating>) =>
+    setRatings((r) => ({ ...r, [itemId]: { ...empty, ...r[itemId], ...p } }));
+  const vote = (itemId: number, v: Vote) => patch(itemId, { vote: ratings[itemId]?.vote === v ? undefined : v });
+  const toggleReason = (itemId: number, reason: string) => {
+    const cur = ratings[itemId]?.reasons ?? [];
+    patch(itemId, { reasons: cur.includes(reason) ? cur.filter((x) => x !== reason) : [...cur, reason] });
+  };
+
+  const rated = items.filter((i) => ratings[i.id]?.vote);
+  const canSend = rated.length > 0 || comment.trim().length > 0;
+
+  async function send() {
+    setSending(true);
+    try {
+      await api.postFeedback({ kind: 'cafeteria', cafeteria_id: id, meal_type: meal, content: toContent(meal, items, ratings, comment) });
+      markRated(id, meal);
+      setSent(true);
+    } catch (e) {
+      snack.show(e instanceof Error ? e.message : '보내지 못했어요. 잠시 뒤 다시 해 주세요.');
+    } finally {
+      setSending(false);
+    }
+  }
+
+  if (sent) {
+    return (
+      <div className="screen">
+        <TopBar title="메뉴 평가" closeTo={back} />
+        <div className="done">
+          <Icon name="checkCircle" />
+          <p className="done__title">평가를 보냈어요</p>
+          <p className="done__sub">식당에 그대로 전달할게요</p>
+          {rated.length > 0 && (
+            <div className="summary">
+              {rated.map((i) => (
+                <div key={i.id} className={`summary__row${ratings[i.id].vote === 'bad' ? ' summary__row--bad' : ''}`}>
+                  <span>{i.name}</span>
+                  <span>{verdict(ratings[i.id])}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="bottom-cta">
+          <Link to="/" className="btn btn--primary">
+            홈으로
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="screen">
+      <TopBar title="메뉴 평가" closeTo={back} />
+      <div className="screen__body">
+        <div className="rate-intro">
+          <p>
+            {c?.name}, {dateLabel(kstDate())} {MEAL_LABEL[meal]}
+          </p>
+          <h2>오늘 {MEAL_LABEL[meal]} 어땠나요?</h2>
+        </div>
+
+        {items.map((i) => {
+          const r = ratings[i.id];
+          return (
+            <div key={i.id} className="rate-item">
+              <div className="rate-item__row">
+                <span className="rate-item__name">
+                  {i.name}
+                  {i.sold_out && <small>지금은 품절이에요</small>}
+                </span>
+                <button type="button" className="rate-btn" aria-pressed={r?.vote === 'good'} onClick={() => vote(i.id, 'good')}>
+                  <Icon name="thumbsUp" />
+                  좋아요
+                </button>
+                <button type="button" className="rate-btn" aria-pressed={r?.vote === 'bad'} onClick={() => vote(i.id, 'bad')}>
+                  <Icon name="thumbsDown" />
+                  아쉬워요
+                </button>
+              </div>
+              {r?.vote === 'bad' && (
+                <div className="reasons">
+                  <p className="section-label">어떤 점이 아쉬웠나요? (선택)</p>
+                  <div className="chips">
+                    {REASONS.map((x) => (
+                      <button
+                        key={x}
+                        type="button"
+                        className="chip chip--sm"
+                        aria-pressed={r.reasons.includes(x)}
+                        onClick={() => toggleReason(i.id, x)}
+                      >
+                        {x}
+                      </button>
+                    ))}
+                  </div>
+                  {r.reasons.includes('기타') && (
+                    <input
+                      className="input"
+                      style={{ height: 48 }}
+                      placeholder="아쉬운 점을 적어주세요"
+                      maxLength={100}
+                      value={r.etc}
+                      onChange={(e) => patch(i.id, { etc: e.target.value })}
+                    />
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
+
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 24 }}>
+          <span className="section-label">한 줄 의견 (선택)</span>
+          <textarea
+            className="textarea"
+            rows={2}
+            maxLength={300}
+            placeholder="바라는 메뉴나 하고 싶은 말을 남겨주세요"
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+          />
+        </label>
+      </div>
+      <div className="bottom-cta">
+        <button type="button" className="btn btn--primary" disabled={!canSend || sending} onClick={send}>
+          {sending ? '보내는 중' : '평가 보내기'}
+        </button>
+      </div>
+      {snack.node}
+    </div>
+  );
+}

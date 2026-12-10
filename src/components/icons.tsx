@@ -1,6 +1,8 @@
 // 피그마에서 내보낸 아이콘(src/assets/icons). SVG 파일은 그대로 두고, CSS mask 로 글자색(currentColor)을 입힌다.
 import back from '../assets/icons/back.svg';
 import camera from '../assets/icons/camera.svg';
+import check from '../assets/icons/check.svg';
+import checkCircle from '../assets/icons/check-circle.svg';
 import chevron from '../assets/icons/chevron.svg';
 import close from '../assets/icons/close.svg';
 import edit from '../assets/icons/edit.svg';
@@ -27,6 +29,8 @@ import thumbsUpSm from '../assets/icons/thumbs-up-sm.svg';
 const ICONS = {
   back: [back, 22],
   camera: [camera, 28],
+  check: [check, 18],
+  checkCircle: [checkCircle, 56],
   chevron: [chevron, 16],
   close: [close, 22],
   edit: [edit, 18],
