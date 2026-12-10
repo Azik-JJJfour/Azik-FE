@@ -71,7 +71,10 @@ const httpApi = {
     http<ChatResult>('/chat', { ...json('POST', { message }), headers: { 'X-Client-Id': clientId() } }),
 
   // ---- 식당 (로그인 필요) ----
+  /** 로그인 화면에 보여줄 식당 이름 (로그인 없이) */
+  getOwnerCafeteriaName: (slug: string) => http<{ name: string }>(`/owner/cafeterias/${encodeURIComponent(slug)}`),
   login: (slug: string, pin: string) => http<LoginResult>('/owner/login', json('POST', { slug, pin })),
+  changePin: (current_pin: string, new_pin: string) => http<void>('/owner/pin', json('PUT', { current_pin, new_pin }), true),
   parseMenus: (src: { image: File } | { text: string }) => {
     const fd = new FormData();
     if ('image' in src) fd.append('image', src.image);
