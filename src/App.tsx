@@ -7,6 +7,7 @@ import SoldOutPage from './owner/SoldOutPage';
 import TodayMenuPage from './owner/TodayMenuPage';
 import CafeteriaPage from './student/CafeteriaPage';
 import HomePage from './student/HomePage';
+import RatePage from './student/RatePage';
 import WeekPage from './student/WeekPage';
 
 export default function App() {
@@ -16,6 +17,7 @@ export default function App() {
         {/* 학생 */}
         <Route path="/" element={<HomePage />} />
         <Route path="/cafeterias/:id" element={<CafeteriaPage />} />
+        <Route path="/cafeterias/:id/rate" element={<RatePage />} />
         <Route path="/week" element={<WeekPage />} />
 
         {/* 식당 (대표 폰) */}
