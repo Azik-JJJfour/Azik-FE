@@ -1,15 +1,20 @@
 // MCP Apps 카드 (Claude 대화 속 JBOB 카드). 피그마 JBOB 'MCP Apps' 페이지 M1~M5, D1~D3.
 // 호스트(Claude)가 Azik-MCP 도구를 부르면 그 결과를 받아 그린다. 연결 규약은 @modelcontextprotocol/ext-apps 가 맡는다.
-import type { App as McpApp } from '@modelcontextprotocol/ext-apps';
+import { applyDocumentTheme, applyHostStyleVariables, type App as McpApp, type McpUiHostContext } from '@modelcontextprotocol/ext-apps';
 import { useApp } from '@modelcontextprotocol/ext-apps/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './app.css';
-import expand from './icons/expand.svg';
 import type { Current, FeedbackInput, Menus, Receipt, ToolError } from './types';
-import { CurrentView, Mask, MenuView, ReceiptView } from './views';
+import { CurrentView, MenuView, ReceiptView } from './views';
 
 type CallResult = Awaited<ReturnType<McpApp['callServerTool']>>;
+
+/** Claude 의 라이트/다크 테마와 색 변수를 카드에 입힌다 (app.css 의 [data-theme] 참고) */
+function applyHost(ctx: Partial<McpUiHostContext> | undefined) {
+  if (ctx?.theme) applyDocumentTheme(ctx.theme);
+  if (ctx?.styles?.variables) applyHostStyleVariables(ctx.styles.variables);
+}
 
 type View =
   | { kind: 'loading'; text: string }
@@ -40,18 +45,37 @@ function toView(res: CallResult, back?: View): View {
 function Card() {
   const [view, setView] = useState<View>({ kind: 'loading', text: 'JBOB에서 가져오는 중이에요' });
   const [input, setInput] = useState<FeedbackInput>({});
-  const [, setTick] = useState(0); // 호스트 정보(전체 화면 가능 여부)가 바뀌면 다시 그린다
 
-  const { app, error } = useApp({
+  const { app, error, isConnected } = useApp({
     appInfo: { name: 'JBOB', version: '1.0.0' },
     capabilities: {},
+    // SDK 자동 크기 알림은 폭을 올림(ceil)해서 보내 Claude 칸보다 1px 넓어지고 오른쪽 모서리가 잘린다.
+    // 그래서 높이만 직접 알린다 (폭은 Claude 가 정한 칸 폭을 그대로 쓴다)
+    autoResize: false,
     onAppCreated: (a) => {
       a.ontoolinput = (p) => setInput((p.arguments ?? {}) as FeedbackInput);
       a.ontoolresult = (res) => setView(toView(res));
       a.ontoolcancelled = () => setView({ kind: 'error', text: '요청이 취소됐어요.' });
-      a.onhostcontextchanged = () => setTick((t) => t + 1);
+      a.onhostcontextchanged = (ctx) => applyHost(ctx);
     },
   });
+
+  // 처음 연결됐을 때의 테마
+  useEffect(() => applyHost(app?.getHostContext()), [app, isConnected]);
+
+  // 내용 높이가 바뀔 때마다 높이만 알린다
+  useEffect(() => {
+    if (!app || !isConnected) return;
+    let last = 0;
+    const report = () => {
+      const height = Math.ceil(document.documentElement.getBoundingClientRect().height);
+      if (height !== last) app.sendSizeChanged({ height: (last = height) });
+    };
+    const ro = new ResizeObserver(report);
+    ro.observe(document.body);
+    report();
+    return () => ro.disconnect();
+  }, [app, isConnected]);
 
   /** 카드 안에서 도구를 한 번 더 불러 화면을 바꾼다 (식당 목록 → 메뉴, 메뉴 → 이번 주) */
   async function call(name: string, args: Record<string, unknown>) {
@@ -65,32 +89,15 @@ function Card() {
     }
   }
 
-  const ctx = app?.getHostContext();
-  const canExpand = ctx?.availableDisplayModes?.includes('fullscreen');
-  const full = ctx?.displayMode === 'fullscreen';
-
   return (
     <div className="app">
-      <header className="app__head">
-        <span className="app__mark">J</span>
-        <span className="app__name">JBOB</span>
-        {view.kind === 'menu' && view.back && (
-          <button type="button" className="app__back" onClick={() => setView(view.back!)}>
-            이전으로
-          </button>
-        )}
-        {canExpand && (
-          <button
-            type="button"
-            className="app__icon"
-            aria-label={full ? '작게 보기' : '크게 보기'}
-            onClick={() => app?.requestDisplayMode({ mode: full ? 'inline' : 'fullscreen' })}
-          >
-            <Mask src={expand} size={20} />
-          </button>
-        )}
-      </header>
+      {/* 카드 틀(앱 이름·확대 버튼)은 Claude 가 그려 주므로 카드는 내용만 그린다 */}
       <main className="app__body">
+        {view.kind === 'menu' && view.back && (
+          <button type="button" className="back" onClick={() => setView(view.back!)}>
+            ← 이전으로
+          </button>
+        )}
         {error && <p className="empty">JBOB 카드를 열지 못했어요.</p>}
         {!error && view.kind === 'loading' && <p className="empty">{view.text}</p>}
         {view.kind === 'error' && <p className="empty">{view.text}</p>}

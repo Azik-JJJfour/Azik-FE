@@ -1,5 +1,6 @@
 /* 피그마 '컬러 시안 B 녹차 그린' (src/styles.css 와 같은 값) */
 :root {
+  color-scheme: light;
   --brand: #15803d;
   --soldout: #b42318;
   --ink: #111111;
@@ -9,28 +10,60 @@
   --surface: #f4f4f2;
   --photo: #e9e9e6;
   --bg: #ffffff;
+  /* 모서리: Claude 가 넘겨주는 --border-radius-* 를 쓰고, 없으면 피그마 값 */
+  --r-xl: var(--border-radius-xl, 16px); /* 카드 전체 */
+  --r-lg: var(--border-radius-lg, 12px); /* 사진, 메뉴 카드 */
+  --r-sm: var(--border-radius-sm, 8px); /* 탭, 칩, 공지 */
+  --r-xs: var(--border-radius-xs, 6px); /* 품절 배지 */
   font-family: 'Pretendard Variable', Pretendard, -apple-system, 'Noto Sans KR', sans-serif;
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
 }
+
+/* 다크 모드: Claude 가 넘겨주는 색 변수(--color-*)가 있으면 그것을, 없으면 아래 값을 쓴다.
+   초록·빨강은 어두운 배경에서 읽히도록 밝게 */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --brand: #4fb878;
+  --soldout: #f0716a;
+  --ink: var(--color-text-primary, #f2f2f0);
+  --sub: var(--color-text-secondary, #b4b4ae);
+  --muted: var(--color-text-tertiary, #8f8f8a);
+  --line: var(--color-border-tertiary, #3a3a37);
+  --surface: var(--color-background-secondary, #2f2f2c);
+  --photo: #3a3a37;
+  --bg: var(--color-background-primary, #262624);
+}
+/* 호스트가 테마를 알려주지 않으면 기기 설정을 따른다 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --brand: #4fb878;
+    --soldout: #f0716a;
+    --ink: #f2f2f0;
+    --sub: #b4b4ae;
+    --muted: #8f8f8a;
+    --line: #3a3a37;
+    --surface: #2f2f2c;
+    --photo: #3a3a37;
+    --bg: #262624;
+  }
+}
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { background: transparent; }
+/* 바깥(iframe)은 투명하게 두고 카드에만 배경을 칠한다. 그래야 둥근 모서리 밖으로 Claude 배경이 보인다 */
+html, body { background: transparent; overflow: hidden; } /* 높이는 Claude 칸에 맞춰 늘어나므로 스크롤바 자리가 생기지 않게 */
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: left; }
 img { display: block; }
 .icon { display: inline-block; flex-shrink: 0; background: currentColor; mask: no-repeat center / contain; -webkit-mask: no-repeat center / contain; }
 
-/* 카드 틀 */
-.app { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
-.app__head { display: flex; align-items: center; gap: 8px; padding: 10px 12px 10px 16px; border-bottom: 1px solid var(--line); }
-.app__mark { width: 20px; height: 20px; border-radius: 6px; background: var(--ink); color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 700; line-height: 1; }
-.app__name { flex: 1; font-size: 14px; font-weight: 700; line-height: 1.5; }
-.app__back { font-size: 13px; font-weight: 700; color: var(--sub); }
-.app__icon { width: 28px; height: 28px; margin: -4px; display: grid; place-items: center; color: var(--sub); }
+/* 카드 틀(테두리·앱 이름·확대 버튼)은 Claude 가 그려 준다. 여기서는 내용만 */
+.app { background: var(--bg); border-radius: var(--r-xl); overflow: hidden; }
 .app__body { padding: 16px; }
+.back { margin-bottom: 12px; font-size: 13px; font-weight: 700; color: var(--sub); }
 .empty { padding: 12px 0; color: var(--sub); font-size: 14px; line-height: 1.5; text-align: center; }
 
 /* M1 식당 목록 */
-.app__body:has(> .list) { padding: 4px 16px; }
+.app__body:has(> .list) { padding: 0 16px; }
 .list__row { width: 100%; height: 52px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); line-height: 1.5; }
 .list__row:last-child { border-bottom: 0; }
 .list__name { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; }
@@ -43,24 +76,28 @@ img { display: block; }
 .stack > .menu + .menu { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
 .menu { display: flex; flex-direction: column; gap: 12px; }
 .menu__info { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.photo { height: 96px; border-radius: 12px; background: var(--photo); overflow: hidden; display: grid; place-items: center; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.photo { height: 120px; border-radius: var(--r-lg); background: var(--photo); overflow: hidden; display: grid; place-items: center; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .photo img { width: 100%; height: 100%; object-fit: cover; }
 .menu__title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .menu__title > span:first-child { font-size: 18px; font-weight: 700; line-height: 1.35; }
 .menu__status { font-size: 14px; font-weight: 700; color: var(--brand); line-height: 1.5; }
 .menu__status--off { color: var(--sub); }
-.notice { display: flex; gap: 6px; padding: 8px 12px; border-left: 3px solid var(--brand); border-radius: 0 8px 8px 0; background: var(--surface); font-size: 14px; line-height: 1.5; word-break: keep-all; }
+.notice { display: flex; gap: 6px; padding: 8px 12px; border-left: 3px solid var(--brand); border-radius: 0 var(--r-sm) var(--r-sm) 0; background: var(--surface); font-size: 14px; line-height: 1.5; word-break: keep-all; }
 .rows { list-style: none; }
 .rows li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 16px; line-height: 1.5; }
 .is-soldout { color: var(--muted); text-decoration: line-through; }
-.badge { padding: 2px 6px; border: 1px solid var(--soldout); border-radius: 6px; color: var(--soldout); font-size: 12px; font-weight: 700; line-height: 1.5; white-space: nowrap; }
-.badge--solid { background: var(--soldout); border-color: var(--soldout); color: #fff; padding: 2px 8px; }
+.badge { padding: 2px 6px; border: 1px solid var(--soldout); border-radius: var(--r-xs); color: var(--soldout); font-size: 12px; font-weight: 700; line-height: 1.5; white-space: nowrap; }
+.badge--solid { background: #b42318; border-color: #b42318; color: #fff; padding: 2px 8px; }
 .menu__footer { display: flex; justify-content: flex-end; }
+.tabs { display: flex; gap: 4px; padding: 4px; border-radius: calc(var(--r-sm) + 4px); background: var(--surface); }
+.tab { flex: 1; height: 32px; border-radius: var(--r-sm); display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 13px; color: var(--sub); text-align: center; }
+.tab[aria-pressed='true'] { background: var(--bg); color: var(--ink); font-weight: 700; box-shadow: 0 0 0 1px var(--line); }
+.tab__dot { width: 5px; height: 5px; border-radius: 50%; background: var(--soldout); }
 .menu__footer button { font-size: 14px; font-weight: 700; line-height: 1.5; }
 .cards { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; }
 .cards::-webkit-scrollbar { display: none; }
 .card {
-  position: relative; flex: 0 0 148px; height: 112px; border-radius: 12px; overflow: hidden; scroll-snap-align: start;
+  position: relative; flex: 0 0 148px; height: 112px; border-radius: var(--r-lg); overflow: hidden; scroll-snap-align: start;
   background: linear-gradient(180deg, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.55) 100%), var(--photo);
   display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 4px; padding: 0 12px 10px;
   color: #fff; font-size: 14px; font-weight: 700; line-height: 1.5;
@@ -73,10 +110,11 @@ img { display: block; }
 @media (min-width: 560px) {
   .app__body { padding: 20px; }
   .menu--photo { flex-direction: row; gap: 20px; align-items: flex-start; }
-  .menu--photo .photo { flex: 0 0 260px; height: 220px; }
-  .menu--photo .menu__info { flex: 1; }
-  .menu--photo .rows { display: flex; flex-wrap: wrap; gap: 8px; }
-  .menu--photo .rows li { padding: 6px 12px; border: 0; border-radius: 8px; background: var(--surface); gap: 6px; }
+  .menu--photo .photo { flex: 0 0 200px; height: 150px; }
+  .menu__info { flex: 1; }
+  .tabs { max-width: 360px; }
+  .rows { display: flex; flex-wrap: wrap; gap: 8px; }
+  .rows li { padding: 6px 12px; border: 0; border-radius: var(--r-sm); background: var(--surface); gap: 6px; }
 }
 
 /* 이번 주 */
@@ -89,7 +127,7 @@ img { display: block; }
 .week__meal { display: flex; flex-direction: column; gap: 6px; }
 .week__label { font-size: 13px; font-weight: 700; color: var(--sub); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { padding: 4px 10px; border-radius: 8px; background: var(--surface); font-size: 14px; line-height: 1.5; }
+.chip { padding: 4px 10px; border-radius: var(--r-sm); background: var(--surface); font-size: 14px; line-height: 1.5; }
 
 /* M5 보냄 */
 .done { display: flex; flex-direction: column; gap: 12px; }
