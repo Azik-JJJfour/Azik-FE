@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { mealNow, partOfDay, statusAt, statusText } from '../api/status';
+import { hoursOf, mealNow, mealState, partOfDay, statusAt, statusText } from '../api/status';
 import { dateLabel, kstDate } from '../api/time';
 import { MEAL_LABEL, type Cafeteria, type CafeteriaMenus, type Meal } from '../api/types';
 import { Icon } from '../components/icons';
@@ -8,9 +8,9 @@ import { TabBar, TopBar } from '../components/ui';
 import { chatRemaining, STUDENT_TABS, useMenus } from './data';
 import { InlineMenu, MealPhoto, MenuCards, Notices } from './parts';
 
-/** 카드에 보여줄 끼니: 지금 시각의 끼니, 그 끼니 메뉴가 없으면 메뉴가 있는 첫 끼니 */
+/** 카드에 보여줄 끼니: 운영 시간으로 고른 지금 끼니, 그 끼니 메뉴가 없으면 메뉴가 있는 첫 끼니 */
 function cardMeal(c: Cafeteria, menus: CafeteriaMenus | undefined): Meal | undefined {
-  const want = mealNow(c.meal_types);
+  const want = mealNow(c);
   return menus?.meals.find((m) => m.meal_type === want) ?? menus?.meals.find((m) => m.items.length);
 }
 
@@ -48,8 +48,11 @@ export default function HomePage() {
           <>
             <div className="empty-hero">
               <p className="empty-hero__title">지금 운영 중인 식당이 없어요</p>
-              <p className="empty-hero__sub">오늘 메뉴는 아래에서 볼 수 있어요</p>
+              <p className="empty-hero__sub">{nextOpening(rows.map((r) => r.c)) ?? '오늘 운영은 모두 끝났어요'}</p>
             </div>
+            <p className="section-label" style={{ paddingTop: 16 }}>
+              {rows.some(({ c }) => c.meal_types.some((m) => mealState(c, m) === 'upcoming')) ? '곧 열리는 곳' : '오늘 메뉴'}
+            </p>
             {rows.map(({ c, menus }) => (
               <ClosedRow key={c.id} c={c} meal={cardMeal(c, menus)} />
             ))}
@@ -67,15 +70,20 @@ export default function HomePage() {
   );
 }
 
-function CafeTitle({ c, meal }: { c: Cafeteria; meal: Meal | undefined }) {
+/** "6호관 석식이 17:00에 가장 먼저 열려요" */
+function nextOpening(list: Cafeteria[]): string | null {
+  const next = list
+    .flatMap((c) => c.meal_types.filter((m) => mealState(c, m) === 'upcoming').map((m) => ({ c, m, open: hoursOf(c, m)!.open })))
+    .sort((a, b) => a.open.localeCompare(b.open))[0];
+  return next ? `${next.c.name} ${MEAL_LABEL[next.m]}이 ${next.open}에 가장 먼저 열려요` : null;
+}
+
+function CafeTitle({ c }: { c: Cafeteria }) {
   const open = statusAt(c) === 'open';
   return (
     <div className="cafe-title">
       <span className="cafe-title__name">{c.name}</span>
-      <span className={`cafe-title__status${open ? '' : ' cafe-title__status--closed'}`}>
-        {open && meal ? `${MEAL_LABEL[meal.meal_type]} ` : ''}
-        {statusText(c)}
-      </span>
+      <span className={`cafe-title__status${open ? '' : ' cafe-title__status--closed'}`}>{statusText(c)}</span>
     </div>
   );
 }
@@ -89,9 +97,10 @@ function CafeCard({ c, meal }: { c: Cafeteria; meal: Meal | undefined }) {
       ) : (
         <MealPhoto meal={meal} className="cafe-card__photo" />
       )}
-      <CafeTitle c={c} meal={meal} />
+      <CafeTitle c={c} />
       <Notices meal={meal} />
       {!c.menu_fixed && (meal?.items.length ? <InlineMenu items={meal.items} /> : <p className="sub">오늘 메뉴가 아직 없어요</p>)}
+      {meal && hoursOf(c, meal.meal_type)?.price_label && <p className="cafe-card__price">{hoursOf(c, meal.meal_type)!.price_label}</p>}
     </Link>
   );
 }

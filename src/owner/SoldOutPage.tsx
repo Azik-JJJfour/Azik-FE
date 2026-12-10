@@ -5,7 +5,8 @@ import { dateLabel, kstDate, kstISO } from '../api/time';
 import { MEAL_LABEL, type MenuItem } from '../api/types';
 import { Dialog, Segmented, Sheet, TopBar, useSnackbar } from '../components/ui';
 import { eulReul, shortName } from '../lib/josa';
-import { lastChange, ownerStatus, useMealParam, useOwner, withSoldOut } from './context';
+import { mealStatusText } from '../api/status';
+import { lastChange, useMealParam, useOwner, withSoldOut } from './context';
 import MoreSheet from './MoreSheet';
 import { OwnerFoot } from './OwnerLayout';
 
@@ -25,7 +26,7 @@ export default function SoldOutPage() {
   const { cafeteria, today, setToday, reload, failMessage } = useOwner();
   const navigate = useNavigate();
   const location = useLocation();
-  const [meal, setMeal] = useMealParam(cafeteria.meal_types);
+  const [meal, setMeal] = useMealParam(cafeteria);
   const [more, setMore] = useState(false);
   const [confirmAll, setConfirmAll] = useState(false);
   const firstLogin = !!(location.state as { firstLogin?: boolean } | null)?.firstLogin;
@@ -37,7 +38,7 @@ export default function SoldOutPage() {
   const snack = useSnackbar();
 
   const items = today?.meals.find((m) => m.meal_type === meal)?.items ?? [];
-  const status = ownerStatus(cafeteria);
+  const status = mealStatusText(cafeteria, meal);
   const changed = lastChange(today);
 
   /** 화면을 먼저 바꾸고 서버에 보낸다. 실패하면 되돌린다 */

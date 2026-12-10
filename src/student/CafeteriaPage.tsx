@@ -1,9 +1,9 @@
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { mealNow, statusAt, statusText } from '../api/status';
+import { hoursOf, mealNow, mealStatusText } from '../api/status';
 import { MEAL_LABEL, type MealType } from '../api/types';
 import { Icon } from '../components/icons';
 import { Segmented, TopBar } from '../components/ui';
-import { isRated, menusOf, useMenus } from './data';
+import { byCorner, isRated, menusOf, useMenus } from './data';
 import { MealPhoto, Notices, SoldOutBadge } from './parts';
 import WeekView from './WeekView';
 
@@ -20,7 +20,7 @@ export default function CafeteriaPage() {
   const meals = menus?.meals ?? [];
   const mealType: MealType | undefined =
     (q && meals.some((m) => m.meal_type === q) ? q : undefined) ??
-    (c && meals.find((m) => m.meal_type === mealNow(c.meal_types))?.meal_type) ??
+    (c && meals.find((m) => m.meal_type === mealNow(c))?.meal_type) ??
     meals[0]?.meal_type;
   const meal = meals.find((m) => m.meal_type === mealType);
   const set = (k: string, v: string) => setParams((p) => ({ ...Object.fromEntries(p), [k]: v }), { replace: true });
@@ -34,12 +34,14 @@ export default function CafeteriaPage() {
     );
   }
 
-  const open = c && statusAt(c) === 'open';
+  const status = c && mealType ? mealStatusText(c, mealType) : null;
+  const price = c && mealType ? hoursOf(c, mealType)?.price_label : null;
   const rated = c && mealType && isRated(c.id, mealType);
 
   return (
     <div className="screen">
-      <TopBar title={c?.name ?? ''} backTo="/" />
+      {/* 교수회관처럼 위치가 이름과 같으면 한 번만 */}
+      <TopBar title={c?.name ?? ''} backTo="/" meta={c?.location && c.location !== c.name ? c.location : undefined} />
       <div className="screen__body screen__body--tight">
         <Segmented
           label="보기"
@@ -77,26 +79,31 @@ export default function CafeteriaPage() {
               </div>
             )}
             <div className="meta-row" style={{ paddingTop: 16 }}>
-              <span className={open ? 'meta-row__open' : 'meta-row__closed'}>
-                {open ? `운영 중 · ${statusText(c)}` : statusText(c)}
-              </span>
+              {status && <span className={status.open ? 'meta-row__open' : 'meta-row__closed'}>{status.text}</span>}
+              {price && <span className="meta-row__right">{price}</span>}
             </div>
             <div style={{ padding: '8px 0 4px' }}>
               <Notices meal={meal} />
             </div>
             {!meal && data && <p className="empty">오늘 메뉴가 아직 없어요</p>}
-            {meal?.items.map((i) => (
-              <div key={i.id} className="row">
-                <span className="row__name">
-                  <span className={i.sold_out ? 'row__name--soldout' : undefined}>{i.name}</span>
-                  {i.sold_out && (
-                    <span className="row__badge">
-                      <SoldOutBadge />
-                    </span>
-                  )}
-                </span>
-              </div>
-            ))}
+            {meal &&
+              byCorner(meal.items).map((g) => (
+                <div key={g.corner ?? '-'}>
+                  {g.corner && <p className="section-label corner-label">{g.corner}</p>}
+                  {g.items.map((i) => (
+                    <div key={i.id} className="row">
+                      <span className="row__name">
+                        <span className={i.sold_out ? 'row__name--soldout' : undefined}>{i.name}</span>
+                        {i.sold_out && (
+                          <span className="row__badge">
+                            <SoldOutBadge />
+                          </span>
+                        )}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ))}
           </>
         )}
       </div>

@@ -42,7 +42,7 @@ export default function TodayMenuPage() {
 
 function MenuEditor({ initial }: { initial: CafeteriaMenus }) {
   const { cafeteria, today, reload, failMessage } = useOwner();
-  const [meal, setMeal] = useMealParam(cafeteria.meal_types);
+  const [meal, setMeal] = useMealParam(cafeteria);
   const [drafts, setDrafts] = useState<Drafts>(() => namesOf(initial));
   const [saved, setSaved] = useState<Drafts>(() => namesOf(initial));
   const [photos, setPhotos] = useState<Record<string, string | null>>(() =>
