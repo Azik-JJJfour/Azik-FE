@@ -1,30 +1,68 @@
-import type { Cafeteria, CafeteriaStatus, Meal, MealType } from './types';
+import type { Cafeteria, CafeteriaStatus, Meal, MealHour, MealType, MenuItem } from './types';
 import { MEAL_LABEL } from './types';
 import { hhmmOf, isoWeekday, kstDate, kstHHMM, now, toMin } from './time';
 import { euroRo } from '../lib/josa';
 
-/**
- * 지금 시각 기준 식당 상태: 오늘이 운영 요일이고 마감(close_time) 전이면 'open'.
- * ponytail: 백엔드에 여는 시각이 없어서 '준비 중'은 못 가린다. 필요하면 백엔드에 open_time 을 추가
- */
-export function statusAt(c: Cafeteria, d: Date = now()): CafeteriaStatus {
-  return c.open_weekdays.includes(isoWeekday(kstDate(d))) && toMin(kstHHMM(d)) < toMin(c.close_time) ? 'open' : 'closed';
+/** 운영 시간 계산에 필요한 식당 정보 (학생 목록·식당 로그인 응답 공통) */
+type Hours = Pick<Cafeteria, 'meal_types' | 'meal_hours' | 'close_time'>;
+
+export type MealState = 'open' | 'upcoming' | 'closed' | 'off';
+
+const ORDER: MealType[] = ['simple', 'breakfast', 'lunch', 'dinner'];
+
+/** 그날 그 끼니의 운영 시간 (요일이 맞는 줄). 그 요일에 안 하면 undefined */
+export function hoursOf(c: Hours, meal: MealType, date: string = kstDate()): MealHour | undefined {
+  const wd = isoWeekday(date);
+  return c.meal_hours?.find((h) => h.meal_type === meal && h.weekdays.includes(wd));
 }
 
-/** 상태 한 줄: "19:00까지" / "운영 종료" / "오늘 휴무" */
-export function statusText(c: Cafeteria, d: Date = now()): string {
-  if (!c.open_weekdays.includes(isoWeekday(kstDate(d)))) return '오늘 휴무';
-  return statusAt(c, d) === 'open' ? `${c.close_time}까지` : '운영 종료';
-}
+/** "11:40~13:30" */
+export const hoursText = (h: MealHour | undefined) => (h ? `${h.open}~${h.close}` : '');
 
-/**
- * 지금 시각에 맞는 끼니. 백엔드에 끼니별 시간이 없어서 시각으로 어림한다
- * (10시 전 아침, 15시 전 점심, 그 뒤 저녁). 그 끼니가 없는 식당이면 첫 끼니.
- */
-export function mealNow(types: MealType[], d: Date = now()): MealType {
+/** 지금 그 끼니가 운영 중 · 운영 전 · 끝남 · 오늘 안 함 */
+export function mealState(c: Hours, meal: MealType, d: Date = now()): MealState {
+  const h = hoursOf(c, meal, kstDate(d));
+  if (!h) return 'off';
   const t = toMin(kstHHMM(d));
-  const want: MealType[] = t < toMin('10:00') ? ['breakfast', 'simple'] : t < toMin('15:00') ? ['lunch'] : ['dinner'];
-  return want.find((m) => types.includes(m)) ?? types[0];
+  return t < toMin(h.open) ? 'upcoming' : t < toMin(h.close) ? 'open' : 'closed';
+}
+
+/** 오늘 하는 끼니를 순서대로 */
+const todaysMeals = (c: Hours, d: Date) => ORDER.filter((m) => c.meal_types.includes(m) && mealState(c, m, d) !== 'off');
+
+/** 지금 볼 끼니: 운영 중 → 다음에 여는 끼니 → 오늘 마지막 끼니 (오늘 쉬면 첫 끼니) */
+export function mealNow(c: Hours, d: Date = now()): MealType {
+  const today = todaysMeals(c, d);
+  return (
+    today.find((m) => mealState(c, m, d) === 'open') ??
+    today.find((m) => mealState(c, m, d) === 'upcoming') ??
+    today.at(-1) ??
+    c.meal_types[0]
+  );
+}
+
+/** 지금 어느 끼니든 운영 중이면 'open' */
+export function statusAt(c: Hours, d: Date = now()): CafeteriaStatus {
+  return todaysMeals(c, d).some((m) => mealState(c, m, d) === 'open') ? 'open' : 'closed';
+}
+
+/** 상태 한 줄: "중식 13:30까지" / "석식 17:00부터" / "운영 종료" / "오늘 휴무" */
+export function statusText(c: Hours, d: Date = now()): string {
+  const today = todaysMeals(c, d);
+  if (!today.length) return '오늘 휴무';
+  const open = today.find((m) => mealState(c, m, d) === 'open');
+  if (open) return `${MEAL_LABEL[open]} ${hoursOf(c, open, kstDate(d))!.close}까지`;
+  const next = today.find((m) => mealState(c, m, d) === 'upcoming');
+  if (next) return `${MEAL_LABEL[next]} ${hoursOf(c, next, kstDate(d))!.open}부터`;
+  return '운영 종료';
+}
+
+/** 끼니 하나의 상태 한 줄: "운영 중 11:40~13:30" / "운영 전 11:40~13:30" / "운영 종료 11:40~13:30" / "오늘은 안 해요" */
+export function mealStatusText(c: Hours, meal: MealType, d: Date = now()): { open: boolean; text: string } {
+  const st = mealState(c, meal, d);
+  const h = hoursText(hoursOf(c, meal, kstDate(d)));
+  if (st === 'off') return { open: false, text: '오늘은 안 해요' };
+  return { open: st === 'open', text: `${st === 'open' ? '운영 중' : st === 'upcoming' ? '운영 전' : '운영 종료'} ${h}` };
 }
 
 /** 상단 바에 쓰는 때 이름: "아침" / "점심" / "저녁" */
@@ -47,4 +85,15 @@ export function noticesOf(meal: Meal | undefined): { id: number; time: string; t
     .filter((i) => i.sold_out)
     .sort((a, b) => a.sold_out!.at.localeCompare(b.sold_out!.at))
     .map((i) => ({ id: i.id, time: hhmmOf(i.sold_out!.at), text: noticeText(i.name, i.sold_out!.substitute) }));
+}
+
+/** 교수회관처럼 코너("돌담 밥상" / "돌담 국수")가 있으면 코너별로 묶는다. 코너가 없으면 한 묶음 */
+export function byCorner(items: MenuItem[]): { corner: string | null; items: MenuItem[] }[] {
+  const groups: { corner: string | null; items: MenuItem[] }[] = [];
+  for (const i of items) {
+    const g = groups.find((x) => x.corner === i.corner);
+    if (g) g.items.push(i);
+    else groups.push({ corner: i.corner, items: [i] });
+  }
+  return groups;
 }

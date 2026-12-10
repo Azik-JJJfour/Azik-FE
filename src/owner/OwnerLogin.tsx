@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { ApiError } from '../api/types';
@@ -25,6 +25,15 @@ export default function OwnerLogin() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [help, setHelp] = useState(false);
+  const [name, setName] = useState<string | null>(null);
+
+  // 링크만으로 어느 식당인지 보여준다 (GET /api/owner/cafeterias/{slug})
+  useEffect(() => {
+    api
+      .getOwnerCafeteriaName(slug)
+      .then((r) => setName(r.name))
+      .catch((e) => setError(errorText(e)));
+  }, [slug]);
 
   async function press(k: string) {
     if (busy || pin.length >= LEN) return;
@@ -48,7 +57,15 @@ export default function OwnerLogin() {
     <div className="screen">
       <div className="pin">
         <p className="pin__kicker">JBOB 식당용</p>
-        <h1 className="pin__title">PIN 6자리를 눌러주세요</h1>
+        <h1 className="pin__title">
+          {name && (
+            <>
+              {name} 식당
+              <br />
+            </>
+          )}
+          PIN 6자리를 눌러주세요
+        </h1>
 
         <div className={`pin__boxes${error ? ' pin__boxes--error' : ''}`} aria-label={`${pin.length}자리 입력됨`}>
           {Array.from({ length: LEN }, (_, i) => (

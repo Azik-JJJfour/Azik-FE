@@ -11,6 +11,15 @@ export const MEAL_LABEL: Record<MealType, string> = {
   dinner: '석식',
 };
 
+/** 끼니별 운영 시간·가격. 요일마다 시간이 다르면 같은 끼니가 여러 줄 (6호관 중식: 평일 ~13:30, 주말 ~13:00) */
+export interface MealHour {
+  meal_type: MealType;
+  weekdays: number[]; // 1=월 … 7=일. 없는 요일은 그 끼니를 하지 않는다
+  open: string; // "11:40"
+  close: string; // "13:30"
+  price_label: string | null; // "6,000원"
+}
+
 /** GET /api/cafeterias 의 한 줄 */
 export interface Cafeteria {
   id: CafeteriaId;
@@ -19,6 +28,8 @@ export interface Cafeteria {
   meal_types: MealType[];
   close_time: string; // "15:00"
   open_weekdays: number[]; // 1=월 … 7=일
+  location: string | null; // "기숙사 6호관 지하 1층"
+  meal_hours: MealHour[];
 }
 
 /** 로그인 응답에 들어 있는 내 식당 (open_weekdays 없음) */
@@ -32,12 +43,14 @@ export interface SoldOut {
 export interface MenuItem {
   id: number;
   name: string;
+  corner: string | null; // 교수회관 코너 "돌담 밥상" / "돌담 국수". 다른 식당은 null
   sold_out: SoldOut | null;
 }
 
 export interface Meal {
   meal_type: MealType;
   photo_url: string | null;
+  photo_uploaded_at: string | null;
   items: MenuItem[];
 }
 

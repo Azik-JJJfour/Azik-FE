@@ -15,7 +15,7 @@ const MAX_SUB = 20;
  */
 export default function NoticePage() {
   const { cafeteria, today, setToday, failMessage } = useOwner();
-  const [meal, setMeal] = useMealParam(cafeteria.meal_types);
+  const [meal, setMeal] = useMealParam(cafeteria);
   const [pick, setPick] = useState<number | null>(null);
   const [sub, setSub] = useState('');
   const [busy, setBusy] = useState(false);

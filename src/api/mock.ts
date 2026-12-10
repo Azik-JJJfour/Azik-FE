@@ -20,7 +20,8 @@ import type {
 import { addDays, isoWeekday, kstDate, kstISO } from './time';
 import { loadSession } from '../owner/session';
 
-const STORAGE_KEY = 'jbob-mock-v2';
+// v3: 끼니별 운영 시간·메뉴 코너·사진 시각이 생겨 저장 모양이 바뀌었다
+const STORAGE_KEY = 'jbob-mock-v3';
 
 /** 시연용 식당 링크(slug)와 PIN. 실제 값은 백엔드 seed 가 만든다. */
 export const MOCK_LOGINS: Record<string, { cafeteriaId: CafeteriaId; pin: string }> = {
@@ -29,10 +30,39 @@ export const MOCK_LOGINS: Record<string, { cafeteriaId: CafeteriaId; pin: string
   'demo-1': { cafeteriaId: 3, pin: '111111' },
 };
 
+const WEEKDAYS = [1, 2, 3, 4, 5];
+const EVERYDAY = [1, 2, 3, 4, 5, 6, 7];
+const hour = (meal_type: MealType, weekdays: number[], open: string, close: string, price_label: string | null) => ({
+  meal_type, weekdays, open, close, price_label,
+});
+
+/** 백엔드 seed 와 같은 값 (Azik-BE app/seed.py) */
 const CAFETERIAS: Cafeteria[] = [
-  { id: 1, name: '교수회관', menu_fixed: true, meal_types: ['lunch'], close_time: '15:00', open_weekdays: [1, 2, 3, 4, 5] },
-  { id: 2, name: '6호관', menu_fixed: false, meal_types: ['simple', 'breakfast', 'lunch', 'dinner'], close_time: '19:00', open_weekdays: [1, 2, 3, 4, 5, 6, 7] },
-  { id: 3, name: '1호관', menu_fixed: false, meal_types: ['breakfast', 'lunch', 'dinner'], close_time: '19:00', open_weekdays: [1, 2, 3, 4, 5, 6, 7] },
+  {
+    id: 1, name: '교수회관', menu_fixed: true, meal_types: ['lunch'], close_time: '15:00', open_weekdays: WEEKDAYS,
+    location: '교수회관',
+    meal_hours: [hour('lunch', WEEKDAYS, '10:30', '15:00', '8,000원 (구성원 7,000원)')],
+  },
+  {
+    id: 2, name: '6호관', menu_fixed: false, meal_types: ['simple', 'breakfast', 'lunch', 'dinner'], close_time: '19:00', open_weekdays: EVERYDAY,
+    location: '기숙사 6호관 지하 1층',
+    meal_hours: [
+      hour('simple', [1, 2, 3, 4, 5, 6], '07:30', '09:30', '1,000원 (재학생)'),
+      hour('breakfast', [1, 2, 3, 4, 5, 6], '07:30', '09:30', '6,000원'),
+      hour('lunch', WEEKDAYS, '11:40', '13:30', '6,000원'),
+      hour('lunch', [6, 7], '11:40', '13:00', '6,000원'),
+      hour('dinner', EVERYDAY, '17:00', '19:00', '6,000원'),
+    ],
+  },
+  {
+    id: 3, name: '1호관', menu_fixed: false, meal_types: ['breakfast', 'lunch', 'dinner'], close_time: '19:00', open_weekdays: EVERYDAY,
+    location: '기숙사 1호관 1층',
+    meal_hours: [
+      hour('breakfast', [1, 2, 3, 4, 5, 7], '07:30', '09:30', '1,000원'),
+      hour('lunch', EVERYDAY, '11:00', '14:00', '6,000원'),
+      hour('dinner', EVERYDAY, '17:00', '19:00', '6,000원'),
+    ],
+  },
 ];
 
 /** date 가 null 이면 고정 메뉴 (운영 요일이면 매일 나옴) */
@@ -42,6 +72,7 @@ interface Row {
   date: string | null;
   meal_type: MealType;
   name: string;
+  corner: string | null;
 }
 
 interface Store {
@@ -49,20 +80,21 @@ interface Store {
   nextId: number;
   items: Row[];
   soldOuts: Record<string, SoldOut>; // `${itemId}|${date}`
-  photos: Record<string, string>; // `${cafeteriaId}|${date}|${meal}`
+  photos: Record<string, { url: string; at: string }>; // `${cafeteriaId}|${date}|${meal}`
   feedbacks: (FeedbackBody & { id: number; status: string; created_at: string })[];
   chatCount: number;
 }
 
 function seed(today: string): Store {
   const s: Store = { date: today, nextId: 1, items: [], soldOuts: {}, photos: {}, feedbacks: [], chatCount: 0 };
-  const add = (cafeteria_id: CafeteriaId, date: string | null, meal_type: MealType, names: string[]) =>
+  const add = (cafeteria_id: CafeteriaId, date: string | null, meal_type: MealType, names: string[], corner: (name: string) => string | null = () => null) =>
     names.map((name) => {
-      const r = { id: s.nextId++, cafeteria_id, date, meal_type, name };
+      const r = { id: s.nextId++, cafeteria_id, date, meal_type, name, corner: corner(name) };
       s.items.push(r);
       return r;
     });
-  const faculty = add(1, null, 'lunch', ['돌담아래순두부', '제주도새기국밥', '장인떡만둣국(고기)', '장인떡만둣국(김치)', '제주돔베고기국수', '들기름비빔국수']);
+  const faculty = add(1, null, 'lunch', ['돌담아래순두부', '제주도새기국밥', '장인떡만둣국(고기)', '장인떡만둣국(김치)', '제주돔베고기국수', '들기름비빔국수'],
+    (name) => (name.includes('국수') ? '돌담 국수' : '돌담 밥상'));
   for (const meal of ['lunch', 'dinner'] as const)
     add(3, null, meal, ['소불고기덮밥', '바사삭등심가츠', '연어동', '새우튀김우동', '얼큰김치우동', '꼬지어묵우동', '새우튀김', '치킨가라아게']);
   add(2, today, 'simple', ['우리밀빵', '후랑크소시지', '요플레']);
@@ -163,8 +195,9 @@ export const mockApi = {
             const todays = [...mine.filter((i) => i.date === d), ...(open ? mine.filter((i) => i.date === null) : [])];
             return {
               meal_type: mt,
-              photo_url: s.photos[`${c.id}|${d}|${mt}`] ?? null,
-              items: todays.map((i) => ({ id: i.id, name: i.name, sold_out: s.soldOuts[`${i.id}|${d}`] ?? null })),
+              photo_url: s.photos[`${c.id}|${d}|${mt}`]?.url ?? null,
+              photo_uploaded_at: s.photos[`${c.id}|${d}|${mt}`]?.at ?? null,
+              items: todays.map((i) => ({ id: i.id, name: i.name, corner: i.corner, sold_out: s.soldOuts[`${i.id}|${d}`] ?? null })),
             };
           })
           .filter((m) => m.items.length || m.photo_url);
@@ -198,6 +231,23 @@ export const mockApi = {
 
   // ---------- 식당 (대표 폰) ----------
 
+  /** GET /api/owner/cafeterias/{slug} — 로그인 화면용 식당 이름 */
+  async getOwnerCafeteriaName(slug: string): Promise<{ name: string }> {
+    const l = MOCK_LOGINS[slug];
+    if (!l) throw new ApiError(404, '없는 식당 링크입니다.');
+    return delay({ name: CAFETERIAS.find((c) => c.id === l.cafeteriaId)!.name }, 100);
+  },
+
+  /** PUT /api/owner/pin — 가짜 데이터에서는 이 브라우저를 새로 열 때까지만 바뀐다 */
+  async changePin(current_pin: string, new_pin: string): Promise<void> {
+    const id = me().id;
+    const l = Object.values(MOCK_LOGINS).find((x) => x.cafeteriaId === id)!;
+    if (l.pin !== current_pin) throw new ApiError(401, 'PIN이 올바르지 않습니다.');
+    if (!/^[0-9]{6}$/.test(new_pin)) throw new ApiError(422, '새 PIN은 숫자 6자리여야 합니다.');
+    l.pin = new_pin;
+    await delay(null, 200);
+  },
+
   /** POST /api/owner/login */
   async login(slug: string, pin: string): Promise<LoginResult> {
     await delay(null, 250);
@@ -228,7 +278,7 @@ export const mockApi = {
     const gone = new Set(s.items.filter((i) => i.cafeteria_id === c.id && i.date && dates.includes(i.date)).map((i) => i.id));
     s.items = s.items.filter((i) => !gone.has(i.id));
     for (const k of Object.keys(s.soldOuts)) if (gone.has(Number(k.split('|')[0]))) delete s.soldOuts[k];
-    for (const i of items) s.items.push({ id: s.nextId++, cafeteria_id: c.id, ...i });
+    for (const i of items) s.items.push({ id: s.nextId++, cafeteria_id: c.id, corner: null, ...i });
     save();
     return delay({ dates }, 250);
   },
@@ -242,7 +292,7 @@ export const mockApi = {
     if (!['image/jpeg', 'image/png'].includes(image.type)) throw new ApiError(400, 'jpg 또는 png 사진만 올릴 수 있습니다.');
     const s = load();
     const photo_url = await fileToDataUrl(image);
-    s.photos[`${c.id}|${s.date}|${meal_type}`] = photo_url;
+    s.photos[`${c.id}|${s.date}|${meal_type}`] = { url: photo_url, at: kstISO() };
     save();
     return delay({ meal_type, photo_url }, 250);
   },

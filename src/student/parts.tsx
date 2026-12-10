@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import { noticesOf } from '../api/status';
+import { hhmmOf } from '../api/time';
 import type { Meal, MenuItem } from '../api/types';
 
 /** 배식 사진. 없으면 회색 자리에 안내 문구 */
@@ -7,6 +8,7 @@ export function MealPhoto({ meal, className }: { meal: Meal | undefined; classNa
   return (
     <div className={`photo ${className}`}>
       {meal?.photo_url ? <img src={meal.photo_url} alt="배식 사진" /> : '아직 사진이 올라오지 않았어요'}
+      {meal?.photo_url && meal.photo_uploaded_at && <span className="photo__badge">{hhmmOf(meal.photo_uploaded_at)} 올림</span>}
     </div>
   );
 }
@@ -59,3 +61,4 @@ export function MenuCards({ items }: { items: MenuItem[] }) {
     </div>
   );
 }
+

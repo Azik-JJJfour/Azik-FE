@@ -1,7 +1,7 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { useOutletContext, useSearchParams } from 'react-router-dom';
 import { mealNow } from '../api/status';
-import { hhmmOf, kstHHMM, toMin } from '../api/time';
+import { hhmmOf } from '../api/time';
 import type { CafeteriaMenus, MealType, OwnerCafeteria, SoldOut } from '../api/types';
 import type { TabDef } from '../components/ui';
 
@@ -28,18 +28,12 @@ export function ownerTabs(c: OwnerCafeteria): TabDef[] {
   ];
 }
 
-/** 지금 고른 끼니 (?meal=). 없으면 지금 시각에 맞는 끼니 */
-export function useMealParam(types: MealType[]): [MealType, (m: MealType) => void] {
+/** 지금 고른 끼니 (?meal=). 없으면 운영 시간으로 고른 지금 끼니 */
+export function useMealParam(c: OwnerCafeteria): [MealType, (m: MealType) => void] {
   const [params, setParams] = useSearchParams();
   const q = params.get('meal') as MealType | null;
-  const meal = q && types.includes(q) ? q : mealNow(types);
+  const meal = q && c.meal_types.includes(q) ? q : mealNow(c);
   return [meal, (m) => setParams({ meal: m }, { replace: true })];
-}
-
-/** 식당 화면용 운영 상태 (로그인 응답에는 운영 요일이 없어서 마감 시각만 본다) */
-export function ownerStatus(c: OwnerCafeteria): { open: boolean; text: string } {
-  const open = toMin(kstHHMM()) < toMin(c.close_time);
-  return { open, text: open ? `운영 중 · ${c.close_time}까지` : '운영 종료' };
 }
 
 /** 메뉴 하나의 품절 상태만 바꾼 새 오늘 데이터 */
