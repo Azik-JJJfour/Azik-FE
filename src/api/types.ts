@@ -1,74 +1,118 @@
-// 노션 "MCP 설계안 > 공통규칙"의 코드값을 그대로 따른다. 백엔드·웹·MCP가 같이 쓰는 값.
+// Azik-BE docs/api-spec.md 의 요청·응답 모양을 그대로 따른다. 백엔드·웹·MCP가 같이 쓰는 값.
 
-export type CafeteriaId = 'faculty_hall' | 'bldg6' | 'bldg1';
-export type MealCode = 'breakfast_simple' | 'breakfast' | 'lunch' | 'dinner';
-export type ItemStatus = 'on_sale' | 'sold_out';
-export type CafeteriaStatus = 'open' | 'preparing' | 'closed';
+export type CafeteriaId = number;
+export type MealType = 'simple' | 'breakfast' | 'lunch' | 'dinner';
+export type CafeteriaStatus = 'open' | 'closed';
 
-export const MEAL_LABEL: Record<MealCode, string> = {
-  breakfast_simple: '간편식',
+export const MEAL_LABEL: Record<MealType, string> = {
+  simple: '간편식',
   breakfast: '조식',
   lunch: '중식',
   dinner: '석식',
 };
 
-export interface Notice {
-  id: string;
-  text: string;
-  updated_at: string; // ISO 8601 (+09:00)
+/** GET /api/cafeterias 의 한 줄 */
+export interface Cafeteria {
+  id: CafeteriaId;
+  name: string;
+  menu_fixed: boolean;
+  meal_types: MealType[];
+  close_time: string; // "15:00"
+  open_weekdays: number[]; // 1=월 … 7=일
+}
+
+/** 로그인 응답에 들어 있는 내 식당 (open_weekdays 없음) */
+export type OwnerCafeteria = Omit<Cafeteria, 'open_weekdays'>;
+
+export interface SoldOut {
+  at: string; // ISO 8601 (+09:00)
+  substitute: string | null;
 }
 
 export interface MenuItem {
-  id: string;
+  id: number;
   name: string;
-  price: number | null;
-  status: ItemStatus;
-  tags: string[];
-  /** 교수회관처럼 코너(돌담 밥상, 돌담 국수)로 나뉘는 식당용. 노션 명세에는 없는 필드라 백엔드와 합의 필요 */
-  group?: string;
+  sold_out: SoldOut | null;
 }
 
 export interface Meal {
-  meal: MealCode;
-  /** 운영 시간. 노션 명세에는 없는 필드라 백엔드와 합의 필요 */
-  open_at: string; // "11:40"
-  close_at: string; // "13:30"
-  items: MenuItem[];
+  meal_type: MealType;
   photo_url: string | null;
-  photo_uploaded_at?: string | null;
-  notices: Notice[];
-  price_label?: string | null; // "6,000원", "8,000원 (구성원 7,000원)"
+  items: MenuItem[];
 }
 
 export interface CafeteriaMenus {
   id: CafeteriaId;
   name: string;
-  location: string;
-  status: CafeteriaStatus;
   meals: Meal[];
-  last_updated: string | null;
 }
 
-/** GET /cafeterias/{id}/menus 응답 (노션 M2.get_menu) */
+/** GET /api/menus 응답 */
 export interface MenusResponse {
+  days: { date: string; cafeterias: CafeteriaMenus[] }[];
+}
+
+/** GET /api/menus 쿼리. date 하나, 또는 from+to(최대 14일). 둘 다 없으면 오늘 */
+export interface MenusQuery {
+  date?: string;
+  from?: string;
+  to?: string;
+  cafeteria_id?: CafeteriaId;
+  meal_type?: MealType;
+}
+
+export type FeedbackKind = 'cafeteria' | 'service';
+
+/** POST /api/feedbacks 본문. source 는 client 가 'web' 으로 채운다 */
+export interface FeedbackBody {
+  kind: FeedbackKind;
+  cafeteria_id?: CafeteriaId; // kind=cafeteria 일 때 필수
+  meal_type?: MealType;
+  content: string; // 1~1000자
+}
+
+export interface FeedbackResult {
+  id: number;
+  status: 'pending';
+}
+
+export interface ChatResult {
+  reply: string;
+  remaining: number;
+}
+
+export interface LoginResult {
+  token: string;
+  cafeteria: OwnerCafeteria;
+}
+
+/** 메뉴 초안(parse 응답)과 메뉴 저장(PUT /api/owner/menus) 공통 */
+export interface DraftItem {
   date: string;
-  cafeterias: CafeteriaMenus[];
-}
-
-/** GET /cafeterias?at= 응답 (노션 M1.get_cafeterias) */
-export interface CafeteriaSummary {
-  id: CafeteriaId;
+  meal_type: MealType;
   name: string;
-  status: CafeteriaStatus;
-  current_meal: MealCode | null;
-  sold_out: string[];
-  notices: { text: string; updated_at: string }[];
-  last_updated: string | null;
 }
 
-export interface CafeteriasResponse {
-  as_of: string;
-  cafeterias: CafeteriaSummary[];
+export interface SoldOutResult {
+  menu_item_id: number;
+  at: string;
+  substitute: string | null;
 }
 
-export type FeedbackType = 'cafeteria' | 'service' | 'error';
+export interface OwnerFeedback {
+  id: number;
+  meal_type: MealType | null;
+  content: string;
+  created_at: string;
+}
+
+/** 서버가 2xx 가 아닌 응답을 주면 던진다. message 는 서버의 detail 문구 */
+export class ApiError extends Error {
+  status: number;
+  data: unknown;
+  constructor(status: number, message: string, data?: unknown) {
+    super(message);
+    this.status = status;
+    this.data = data;
+  }
+}

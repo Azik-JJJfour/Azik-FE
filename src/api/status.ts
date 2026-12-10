@@ -1,14 +1,10 @@
-import type { CafeteriaMenus, CafeteriaStatus, Meal } from './types';
-import { kstHHMM, toMin } from './time';
+import type { Cafeteria, CafeteriaStatus } from './types';
+import { isoWeekday, kstDate, kstHHMM, now, toMin } from './time';
 
-/** 지금 시각 기준 식당 상태와 현재(또는 다음) 끼니 */
-export function statusAt(c: CafeteriaMenus, hhmm = kstHHMM()): { status: CafeteriaStatus; meal: Meal | null } {
-  const t = toMin(hhmm);
-  const sorted = [...c.meals].sort((a, b) => toMin(a.open_at) - toMin(b.open_at));
-  const open = sorted.find((m) => toMin(m.open_at) <= t && t < toMin(m.close_at));
-  if (open) return { status: 'open', meal: open };
-  const next = sorted.find((m) => t < toMin(m.open_at));
-  if (next) return { status: 'preparing', meal: next };
-  return { status: 'closed', meal: sorted[sorted.length - 1] ?? null };
+/**
+ * 지금 시각 기준 식당 상태: 오늘이 운영 요일이고 마감(close_time) 전이면 'open'.
+ * ponytail: 백엔드에 여는 시각이 없어서 '준비 중'은 못 가린다. 필요하면 백엔드에 open_time 을 추가
+ */
+export function statusAt(c: Cafeteria, d: Date = now()): CafeteriaStatus {
+  return c.open_weekdays.includes(isoWeekday(kstDate(d))) && toMin(kstHHMM(d)) < toMin(c.close_time) ? 'open' : 'closed';
 }
-
