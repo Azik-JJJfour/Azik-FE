@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import OwnerLayout from './owner/OwnerLayout';
 import OwnerLogin from './owner/OwnerLogin';
+import SoldOutPage from './owner/SoldOutPage';
 
 export default function App() {
   return (
@@ -10,6 +11,7 @@ export default function App() {
         <Route path="/owner/login/:slug" element={<OwnerLogin />} />
         <Route path="/owner" element={<OwnerLayout />}>
           <Route index element={<Navigate to="soldout" replace />} />
+          <Route path="soldout" element={<SoldOutPage />} />
         </Route>
 
         <Route path="*" element={<p>JBOB 준비 중</p>} />
