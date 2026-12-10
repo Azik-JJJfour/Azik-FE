@@ -78,8 +78,8 @@ export function Segmented<T extends string>(props: {
   );
 }
 
-/** 스낵바: 3.5초 뒤 사라짐. 되돌리기 같은 동작 하나를 붙일 수 있다 */
-export function useSnackbar() {
+/** 스낵바: 3.5초 뒤 사라짐. 되돌리기 같은 동작 하나를 붙일 수 있다. bottom 은 화면 아래에서 띄울 높이 */
+export function useSnackbar(bottom = 104) {
   const [snack, setSnack] = useState<{ text: string; action?: { label: string; run: () => void } } | null>(null);
   const timer = useRef<number | undefined>(undefined);
   const show = useCallback((text: string, action?: { label: string; run: () => void }) => {
@@ -89,7 +89,7 @@ export function useSnackbar() {
   }, []);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   const node = snack ? (
-    <div className="snackbar" role="status">
+    <div className="snackbar" role="status" style={{ bottom }}>
       <span>{snack.text}</span>
       {snack.action && (
         <button

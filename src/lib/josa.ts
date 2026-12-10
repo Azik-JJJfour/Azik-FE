@@ -10,3 +10,11 @@ export function eulReul(word: string): string {
 export function shortName(name: string): string {
   return name.replace(/\(.*?\)/g, '').trim() || name;
 }
+
+/** 받침에 따라 으로/로 붙이기: "군만두로", "콩나물국으로", "물냉면으로". ㄹ받침은 '로' ("우동살로") */
+export function euroRo(word: string): string {
+  const last = word.trim().replace(/[^가-힣]+$/, '').slice(-1);
+  if (!last || last < '가' || last > '힣') return `${word}(으)로`;
+  const jong = (last.charCodeAt(0) - 0xac00) % 28;
+  return `${word}${jong === 0 || jong === 8 ? '로' : '으로'}`;
+}

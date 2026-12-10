@@ -150,7 +150,7 @@ a { color: inherit; text-decoration: none; }
 
 /* 스낵바 */
 .snackbar {
-  position: fixed; left: 50%; transform: translateX(-50%); bottom: 104px; z-index: 30;
+  position: fixed; left: 50%; transform: translateX(-50%); z-index: 30;
   width: min(356px, calc(100vw - 32px)); background: var(--ink); color: #fff; border-radius: var(--radius);
   padding: 16px; display: flex; align-items: center; gap: 12px; font-size: 16px; line-height: 1.5;
 }
@@ -159,11 +159,18 @@ a { color: inherit; text-decoration: none; }
 /* 바텀시트·다이얼로그 */
 .overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4); z-index: 40; display: flex; align-items: flex-end; justify-content: center; }
 .overlay--center { align-items: center; padding: 30px; }
-.sheet { width: 100%; max-width: 430px; background: var(--bg); border-radius: 20px 20px 0 0; padding: 24px 20px max(28px, env(safe-area-inset-bottom)); }
+.sheet {
+  width: 100%; max-width: 430px; background: var(--bg); border-radius: 20px 20px 0 0;
+  padding: 24px 20px max(32px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 16px;
+}
 .dialog { width: 100%; max-width: 330px; background: var(--bg); border-radius: 16px; padding: 20px; }
-.sheet__title, .dialog__title { font-size: 18px; font-weight: 700; line-height: 1.35; }
-.sheet__desc, .dialog__desc { margin-top: 6px; font-size: 14px; color: var(--sub); line-height: 1.5; }
-.actions { display: flex; gap: 8px; margin-top: 20px; }
+.sheet__title { font-size: 24px; font-weight: 700; line-height: 1.35; }
+.dialog__title { font-size: 18px; font-weight: 700; line-height: 1.35; }
+.sheet__desc, .dialog__desc { margin-top: 8px; font-size: 14px; color: var(--sub); line-height: 1.5; }
+.sheet__desc--lg { font-size: 16px; margin-top: 0; }
+.actions { display: flex; gap: 8px; }
+.dialog .actions { margin-top: 24px; }
+.actions > .btn { flex: 1; }
 
 .field-label { display: block; font-size: 14px; font-weight: 700; color: var(--sub); margin: 16px 0 8px; }
 .input {
@@ -175,3 +182,88 @@ a { color: inherit; text-decoration: none; }
 .muted { color: var(--muted); }
 .sub { color: var(--sub); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* 하단에 버튼과 탭이 같이 붙는 화면 */
+.foot { position: sticky; bottom: 0; z-index: 5; background: var(--bg); }
+.foot > .bottom-cta, .foot > .tabbar { position: static; }
+.foot > .bottom-cta:has(+ .tabbar) { padding-bottom: 12px; }
+
+.btn-row { display: flex; gap: 8px; padding-top: 16px; }
+.btn-row > .btn { flex: 1; }
+.link-btn { height: 44px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: var(--sub); text-decoration: underline; }
+.label-row { display: flex; align-items: center; gap: 8px; padding: 24px 0 8px; }
+.label-row .section-label { flex: 1; }
+.counter { font-size: 12px; color: var(--muted); }
+.divider { height: 1px; background: var(--line); margin-top: 16px; }
+
+/* R1 식당 로그인 */
+.pin { padding: 48px var(--pad) 20px; }
+.pin__kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; line-height: 1.5; }
+.pin__title { padding-top: 12px; font-size: 24px; font-weight: 700; line-height: 1.35; }
+.pin__boxes { display: flex; gap: 8px; justify-content: center; padding-top: 28px; }
+.pin__box {
+  width: 44px; height: 56px; border: 1px solid var(--line); border-radius: var(--radius);
+  display: grid; place-items: center; font-size: 24px; line-height: 1.35;
+}
+.pin__box--filled { border-color: var(--ink); }
+.pin__boxes--error .pin__box { border-color: var(--soldout); }
+.pin__error { margin-top: 8px; text-align: center; font-size: 14px; font-weight: 700; color: var(--soldout); line-height: 1.5; }
+.keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-top: 28px; }
+.key { height: 60px; border-radius: var(--radius); background: var(--surface); font-size: 24px; font-weight: 700; line-height: 1.35; }
+.key:disabled { opacity: 0.5; }
+.key--text { background: none; font-size: 16px; color: var(--sub); line-height: 1.5; }
+
+/* 번호 단계 (홈 화면 추가 안내, AI 앱 연결) */
+.steps { display: flex; flex-direction: column; gap: 12px; }
+.step { display: flex; align-items: center; gap: 12px; font-size: 16px; line-height: 1.5; }
+.step__num {
+  width: 24px; height: 24px; border: 1px solid var(--ink); border-radius: 50%; flex-shrink: 0;
+  display: grid; place-items: center; font-size: 14px; font-weight: 700;
+}
+
+/* R2 오늘 메뉴 */
+.photo-drop {
+  height: 180px; width: 100%; border: 1px dashed var(--line-strong); border-radius: var(--radius); background: var(--bg);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 700;
+}
+.photo-drop > span:last-child { padding-top: 8px; }
+.photo-preview { position: relative; height: 180px; }
+.photo-preview__retake {
+  position: absolute; right: 12px; bottom: 12px; height: 36px; padding: 0 12px; border-radius: 999px; background: var(--bg);
+  display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; border: 1px solid var(--line);
+}
+.photo-preview__retake .icon { width: 16px !important; height: 16px !important; }
+.edit-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 16px; line-height: 1.5; }
+.edit-row > span { flex: 1; min-width: 0; }
+.edit-row > button { width: 44px; height: 44px; margin: -12px -13px -12px 0; display: grid; place-items: center; }
+.add-row { height: 48px; display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; }
+.tag-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag-chip { height: 36px; padding: 0 10px 0 12px; border-radius: 8px; background: var(--surface); display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+.tag-chip button { display: grid; place-items: center; width: 20px; height: 20px; margin-right: -4px; }
+.text-danger { color: var(--soldout); font-size: 14px; font-weight: 700; line-height: 1.5; align-self: flex-start; }
+
+/* R4 긴급 공지 */
+.notice-list { display: flex; flex-direction: column; }
+.notice-list__row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 16px; line-height: 1.5; }
+.notice-list__row > span { flex: 1; min-width: 0; word-break: keep-all; }
+.notice-list__row b { margin-right: 6px; }
+.btn-sm { height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+
+/* R6 식당 메뉴 시트 */
+.sheet-head__title { font-size: 24px; font-weight: 700; line-height: 1.35; }
+.sheet-head__sub { margin-top: 2px; font-size: 14px; color: var(--sub); line-height: 1.5; }
+.menu-rows { display: flex; flex-direction: column; margin-top: -8px; }
+.menu-row { min-height: 52px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); font-size: 16px; line-height: 1.5; text-align: left; }
+.menu-row > span { flex: 1; }
+.menu-row:last-child { border-bottom: 0; }
+.menu-row--danger { color: var(--soldout); font-weight: 700; }
+.menu-row__detail { padding: 0 0 12px; font-size: 14px; color: var(--sub); line-height: 1.6; border-bottom: 1px solid var(--line); }
+
+/* R7 학생 의견 */
+.fb-item { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.fb-item__meta { font-size: 12px; color: var(--muted); line-height: 1.5; }
+.fb-item__text { padding-top: 8px; font-size: 16px; line-height: 1.5; white-space: pre-line; word-break: keep-all; }
+
+.empty__title { font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+.demo-links { margin-top: 8px; }
+.demo-links .section-label { margin-bottom: 4px; }

@@ -1,9 +1,17 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import OwnerLayout from './owner/OwnerLayout';
+import OwnerLogin from './owner/OwnerLogin';
 
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
+        {/* 식당 (대표 폰) */}
+        <Route path="/owner/login/:slug" element={<OwnerLogin />} />
+        <Route path="/owner" element={<OwnerLayout />}>
+          <Route index element={<Navigate to="soldout" replace />} />
+        </Route>
+
         <Route path="*" element={<p>JBOB 준비 중</p>} />
       </Routes>
     </BrowserRouter>
