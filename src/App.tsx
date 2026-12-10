@@ -5,11 +5,15 @@ import OwnerLayout from './owner/OwnerLayout';
 import OwnerLogin from './owner/OwnerLogin';
 import SoldOutPage from './owner/SoldOutPage';
 import TodayMenuPage from './owner/TodayMenuPage';
+import HomePage from './student/HomePage';
 
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
+        {/* 학생 */}
+        <Route path="/" element={<HomePage />} />
+
         {/* 식당 (대표 폰) */}
         <Route path="/owner/login/:slug" element={<OwnerLogin />} />
         <Route path="/owner" element={<OwnerLayout />}>
@@ -20,7 +24,7 @@ export default function App() {
           <Route path="feedback" element={<FeedbackPage />} />
         </Route>
 
-        <Route path="*" element={<p>JBOB 준비 중</p>} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );
