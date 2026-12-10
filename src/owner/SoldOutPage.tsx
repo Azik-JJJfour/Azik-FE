@@ -12,10 +12,11 @@ import { OwnerFoot } from './OwnerLayout';
 
 const A2HS_KEY = 'jbob-owner-a2hs-done';
 
-/** 첫 로그인 직후, 아직 홈 화면 앱으로 열지 않았으면 안내한다 */
+/** 첫 로그인 직후, 휴대폰에서 아직 홈 화면 앱으로 열지 않았으면 안내한다 (노트북·데스크톱에서는 띄우지 않음) */
 function shouldAskA2hs(firstLogin: boolean): boolean {
   try {
-    return firstLogin && !localStorage.getItem(A2HS_KEY) && !window.matchMedia('(display-mode: standalone)').matches;
+    const isPhone = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+    return firstLogin && isPhone && !localStorage.getItem(A2HS_KEY) && !window.matchMedia('(display-mode: standalone)').matches;
   } catch {
     return false;
   }
