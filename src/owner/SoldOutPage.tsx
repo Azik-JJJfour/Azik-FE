@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import { dateLabel, kstDate, kstISO } from '../api/time';
@@ -28,7 +28,12 @@ export default function SoldOutPage() {
   const [meal, setMeal] = useMealParam(cafeteria.meal_types);
   const [more, setMore] = useState(false);
   const [confirmAll, setConfirmAll] = useState(false);
-  const [a2hs, setA2hs] = useState(() => shouldAskA2hs(!!(location.state as { firstLogin?: boolean } | null)?.firstLogin));
+  const firstLogin = !!(location.state as { firstLogin?: boolean } | null)?.firstLogin;
+  const [a2hs, setA2hs] = useState(() => shouldAskA2hs(firstLogin));
+  // 새로고침하면 다시 뜨지 않게 로그인 표시를 지운다
+  useEffect(() => {
+    if (firstLogin) navigate(location.pathname + location.search, { replace: true });
+  }, [firstLogin, navigate, location.pathname, location.search]);
   const snack = useSnackbar();
 
   const items = today?.meals.find((m) => m.meal_type === meal)?.items ?? [];

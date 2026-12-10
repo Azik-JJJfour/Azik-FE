@@ -60,7 +60,7 @@ export function Icon({ name }: { name: IconName }) {
     <span
       className="icon"
       aria-hidden="true"
-      style={{ width: size, height: size, maskImage: `url(${src})`, WebkitMaskImage: `url(${src})` }}
+      style={{ width: size, height: size, maskImage: `url("${src}")`, WebkitMaskImage: `url("${src}")` }}
     />
   );
 }
