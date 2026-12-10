@@ -11,10 +11,11 @@ export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
   const today = kstDate();
   const monday = addDays(today, 1 - isoWeekday(today));
   const days = DOW.map((_, i) => addDays(monday, i));
-  const [picked, setPicked] = useState(today);
+  const off = (d: string) => !cafeteria.open_weekdays.includes(isoWeekday(d));
+  // 오늘이 쉬는 날이면 이번 주에서 여는 첫날을 먼저 보여준다
+  const [picked, setPicked] = useState(() => (off(today) ? (days.find((d) => !off(d)) ?? today) : today));
   const data = useMenus({ from: monday, to: days[6], cafeteria_id: cafeteria.id });
 
-  const off = (d: string) => !cafeteria.open_weekdays.includes(isoWeekday(d));
   const day = data?.days.find((d) => d.date === picked);
   const meals = menusOf(day ? [day] : undefined, cafeteria.id)?.meals.filter((m) => m.items.length) ?? [];
   const nowMeal = picked === today && statusAt(cafeteria) === 'open' ? mealNow(cafeteria.meal_types) : null;
@@ -26,21 +27,21 @@ export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
           <button
             key={d}
             type="button"
-            className={`week__day${off(d) ? ' week__day--off' : ''}${d === today ? ' week__day--today' : ''}`}
+            className={`week__day${d === today ? ' week__day--today' : ''}`}
             aria-pressed={d === picked}
             aria-current={d === today ? 'date' : undefined}
+            aria-label={off(d) ? `${DOW[i]}요일 휴무` : undefined}
+            disabled={off(d)}
             onClick={() => setPicked(d)}
           >
             {DOW[i]}
             <span className="week__date">{Number(d.slice(8))}</span>
-            <span className="week__mark">{off(d) ? '휴무' : ''}</span>
           </button>
         ))}
       </div>
 
       <div style={{ paddingTop: 16 }}>
-        {data && off(picked) && <p className="empty">쉬는 날이에요</p>}
-        {data && !off(picked) && meals.length === 0 && <p className="empty">아직 올라온 메뉴가 없어요</p>}
+        {data && meals.length === 0 && <p className="empty">아직 올라온 메뉴가 없어요</p>}
         {meals.map((m) => (
           <div key={m.meal_type} className="week-meal">
             <div className="week-meal__head">
