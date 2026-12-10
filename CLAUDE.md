@@ -8,7 +8,7 @@
 |---|---|
 | 주제 | 전례 없는(Unprecedented) |
 | 우리 팀의 정의 | [팀에서 확정한 한 문장으로 채우기] |
-| 기술 스택 | (프론트엔드) React 19 + Vite + TypeScript, react-router-dom, lucide-react |
+| 기술 스택 | (프론트엔드) React 19 + Vite + TypeScript, react-router-dom (아이콘은 피그마 SVG, `src/assets/icons`) |
 | 폴더 구조 | `src/api` 타입·가짜 API·실제 API 연결, `src/owner` 식당 화면, `src/student` 학생 화면, `src/components` 공통 UI, `src/styles.css` 색·간격 토큰 |
 
 ## 1. 이슈를 열고 작업 브랜치 만들기

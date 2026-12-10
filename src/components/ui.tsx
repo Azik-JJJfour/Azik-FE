@@ -1,24 +1,21 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
-import { ChevronLeft, Ellipsis } from 'lucide-react';
-
-/*
- * 아이콘 메모: 피그마 아이콘 SVG는 이 작업 환경에서 내려받을 수 없어서 모양이 같은 lucide 아이콘으로 대신했다.
- * 피그마에서 SVG로 내보내 src/assets/icons 에 넣으면 components/icons.tsx 한 곳만 바꾸면 된다.
- */
+import { Link, useLocation } from 'react-router-dom';
+import { Icon, type IconName } from './icons';
 
 export function TopBar(props: {
   title?: ReactNode;
   brand?: boolean;
   meta?: ReactNode;
   backTo?: string;
+  closeTo?: string;
   onMore?: () => void;
 }) {
+  const lead = props.backTo ?? props.closeTo;
   return (
     <header className={`topbar${props.onMore ? ' topbar--menu' : ''}`}>
-      {props.backTo && (
-        <Link to={props.backTo} className="icon-btn icon-btn--back" aria-label="뒤로">
-          <ChevronLeft size={22} strokeWidth={1.75} />
+      {lead && (
+        <Link to={lead} className="icon-btn icon-btn--lead" aria-label={props.backTo ? '뒤로' : '닫기'}>
+          <Icon name={props.backTo ? 'back' : 'close'} />
         </Link>
       )}
       {props.brand ? (
@@ -29,7 +26,7 @@ export function TopBar(props: {
       {props.meta && <span className="topbar__meta">{props.meta}</span>}
       {props.onMore && (
         <button className="icon-btn" aria-label="더보기" onClick={props.onMore} style={props.meta ? undefined : { marginLeft: 'auto' }}>
-          <Ellipsis size={24} strokeWidth={2} />
+          <Icon name="more" />
         </button>
       )}
     </header>
@@ -39,15 +36,18 @@ export function TopBar(props: {
 export interface TabDef {
   to: string;
   label: string;
-  icon: ReactNode;
+  icon: IconName;
 }
 
-export function TabBar({ tabs, current }: { tabs: TabDef[]; current: string }) {
+/** 지금 주소가 탭 주소로 시작하면 그 탭을 켠다 ('/'는 정확히 같을 때만) */
+export function TabBar({ tabs }: { tabs: TabDef[] }) {
+  const { pathname } = useLocation();
+  const on = (to: string) => (to === '/' ? pathname === '/' : pathname.startsWith(to));
   return (
     <nav className="tabbar" aria-label="메뉴">
       {tabs.map((t) => (
-        <Link key={t.to} to={t.to} className="tabbar__item" aria-current={t.to === current ? 'page' : undefined}>
-          {t.icon}
+        <Link key={t.to} to={t.to} className="tabbar__item" aria-current={on(t.to) ? 'page' : undefined}>
+          <Icon name={t.icon} />
           {t.label}
         </Link>
       ))}
@@ -122,15 +122,6 @@ export function Dialog({ children, onClose }: { children: ReactNode; onClose: ()
       <div className="dialog" role="alertdialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
         {children}
       </div>
-    </div>
-  );
-}
-
-export function Placeholder({ title, children }: { title: string; children?: ReactNode }) {
-  return (
-    <div className="empty">
-      <p style={{ fontWeight: 700, color: 'var(--ink)', fontSize: 16 }}>{title}</p>
-      <p style={{ marginTop: 6 }}>{children ?? '다음 단계에서 만들 화면이에요.'}</p>
     </div>
   );
 }

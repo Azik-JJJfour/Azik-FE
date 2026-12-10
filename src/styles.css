@@ -55,7 +55,13 @@ a { color: inherit; text-decoration: none; }
 .topbar__brand { font-size: 18px; font-weight: 700; color: var(--brand); letter-spacing: 0.04em; }
 .topbar__meta { margin-left: auto; font-size: 14px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .icon-btn { width: 44px; height: 44px; display: grid; place-items: center; flex-shrink: 0; }
-.icon-btn--back { width: 22px; height: 22px; margin-right: -2px; }
+.icon-btn--lead { margin: 0 -11px; }
+
+/* 피그마 아이콘: SVG 모양에 글자색을 입힌다 (components/icons.tsx) */
+.icon {
+  display: inline-block; flex-shrink: 0; background: currentColor;
+  mask: no-repeat center / contain; -webkit-mask: no-repeat center / contain;
+}
 
 /* 하단 탭 */
 .tabbar {
