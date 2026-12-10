@@ -51,7 +51,7 @@
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 /* 바깥(iframe)은 투명하게 두고 카드에만 배경을 칠한다. 그래야 둥근 모서리 밖으로 Claude 배경이 보인다 */
-html, body { background: transparent; }
+html, body { background: transparent; overflow: hidden; } /* 높이는 Claude 칸에 맞춰 늘어나므로 스크롤바 자리가 생기지 않게 */
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: left; }
 img { display: block; }
 .icon { display: inline-block; flex-shrink: 0; background: currentColor; mask: no-repeat center / contain; -webkit-mask: no-repeat center / contain; }

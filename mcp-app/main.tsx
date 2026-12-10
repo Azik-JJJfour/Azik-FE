@@ -49,6 +49,9 @@ function Card() {
   const { app, error, isConnected } = useApp({
     appInfo: { name: 'JBOB', version: '1.0.0' },
     capabilities: {},
+    // SDK 자동 크기 알림은 폭을 올림(ceil)해서 보내 Claude 칸보다 1px 넓어지고 오른쪽 모서리가 잘린다.
+    // 그래서 높이만 직접 알린다 (폭은 Claude 가 정한 칸 폭을 그대로 쓴다)
+    autoResize: false,
     onAppCreated: (a) => {
       a.ontoolinput = (p) => setInput((p.arguments ?? {}) as FeedbackInput);
       a.ontoolresult = (res) => setView(toView(res));
@@ -59,6 +62,20 @@ function Card() {
 
   // 처음 연결됐을 때의 테마
   useEffect(() => applyHost(app?.getHostContext()), [app, isConnected]);
+
+  // 내용 높이가 바뀔 때마다 높이만 알린다
+  useEffect(() => {
+    if (!app || !isConnected) return;
+    let last = 0;
+    const report = () => {
+      const height = Math.ceil(document.documentElement.getBoundingClientRect().height);
+      if (height !== last) app.sendSizeChanged({ height: (last = height) });
+    };
+    const ro = new ResizeObserver(report);
+    ro.observe(document.body);
+    report();
+    return () => ro.disconnect();
+  }, [app, isConnected]);
 
   /** 카드 안에서 도구를 한 번 더 불러 화면을 바꾼다 (식당 목록 → 메뉴, 메뉴 → 이번 주) */
   async function call(name: string, args: Record<string, unknown>) {
