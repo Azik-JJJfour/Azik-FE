@@ -26,15 +26,14 @@ export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
           <button
             key={d}
             type="button"
-            className={`week__day${off(d) ? ' week__day--off' : ''}`}
+            className={`week__day${off(d) ? ' week__day--off' : ''}${d === today ? ' week__day--today' : ''}`}
             aria-pressed={d === picked}
+            aria-current={d === today ? 'date' : undefined}
             onClick={() => setPicked(d)}
           >
             {DOW[i]}
             <span className="week__date">{Number(d.slice(8))}</span>
-            <span className={`week__mark ${d === today ? 'week__mark--today' : 'week__mark--off'}`}>
-              {d === today ? '오늘' : off(d) ? '휴무' : ''}
-            </span>
+            <span className="week__mark">{off(d) ? '휴무' : ''}</span>
           </button>
         ))}
       </div>
