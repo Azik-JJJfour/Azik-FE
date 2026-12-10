@@ -1,4 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import FeedbackPage from './owner/FeedbackPage';
+import NoticePage from './owner/NoticePage';
 import OwnerLayout from './owner/OwnerLayout';
 import OwnerLogin from './owner/OwnerLogin';
 import SoldOutPage from './owner/SoldOutPage';
@@ -14,6 +16,8 @@ export default function App() {
           <Route index element={<Navigate to="soldout" replace />} />
           <Route path="soldout" element={<SoldOutPage />} />
           <Route path="menu" element={<TodayMenuPage />} />
+          <Route path="notice" element={<NoticePage />} />
+          <Route path="feedback" element={<FeedbackPage />} />
         </Route>
 
         <Route path="*" element={<p>JBOB 준비 중</p>} />

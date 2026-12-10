@@ -6,7 +6,6 @@ import close from '../assets/icons/close.svg';
 import edit from '../assets/icons/edit.svg';
 import message from '../assets/icons/message.svg';
 import messageLg from '../assets/icons/message-lg.svg';
-import mic from '../assets/icons/mic.svg';
 import more from '../assets/icons/more.svg';
 import plus from '../assets/icons/plus.svg';
 import radioOn from '../assets/icons/radio-on.svg';
@@ -33,7 +32,6 @@ const ICONS = {
   edit: [edit, 18],
   message: [message, 20],
   messageLg: [messageLg, 24],
-  mic: [mic, 20],
   more: [more, 24],
   plus: [plus, 18],
   radioOn: [radioOn, 22],
