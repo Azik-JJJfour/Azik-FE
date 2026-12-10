@@ -1,0 +1,123 @@
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { mealNow, statusAt, statusText } from '../api/status';
+import { MEAL_LABEL, type MealType } from '../api/types';
+import { Icon } from '../components/icons';
+import { Segmented, TopBar } from '../components/ui';
+import { isRated, menusOf, useMenus } from './data';
+import { MealPhoto, Notices, SoldOutBadge } from './parts';
+import WeekView from './WeekView';
+
+/** S2 식당 상세: 오늘(끼니별 사진·공지·메뉴)과 이번 주 */
+export default function CafeteriaPage() {
+  const id = Number(useParams().id);
+  const [params, setParams] = useSearchParams();
+  const data = useMenus({ cafeteria_id: id });
+  const c = data?.cafeterias.find((x) => x.id === id);
+  const menus = menusOf(data?.days, id);
+
+  const tab = params.get('tab') === 'week' ? 'week' : 'today';
+  const q = params.get('meal') as MealType | null;
+  const meals = menus?.meals ?? [];
+  const mealType: MealType | undefined =
+    (q && meals.some((m) => m.meal_type === q) ? q : undefined) ??
+    (c && meals.find((m) => m.meal_type === mealNow(c.meal_types))?.meal_type) ??
+    meals[0]?.meal_type;
+  const meal = meals.find((m) => m.meal_type === mealType);
+  const set = (k: string, v: string) => setParams((p) => ({ ...Object.fromEntries(p), [k]: v }), { replace: true });
+
+  if (data && !c) {
+    return (
+      <div className="screen">
+        <TopBar title="식당" backTo="/" />
+        <p className="empty">없는 식당이에요.</p>
+      </div>
+    );
+  }
+
+  const open = c && statusAt(c) === 'open';
+  const rated = c && mealType && isRated(c.id, mealType);
+
+  return (
+    <div className="screen">
+      <TopBar title={c?.name ?? ''} backTo="/" />
+      <div className="screen__body screen__body--tight">
+        <Segmented
+          label="보기"
+          value={tab}
+          onChange={(v) => set('tab', v)}
+          options={[
+            { value: 'today', label: '오늘' },
+            { value: 'week', label: '이번 주' },
+          ]}
+        />
+
+        {c && tab === 'week' && <WeekView cafeteria={c} />}
+
+        {c && tab === 'today' && (
+          <>
+            {meals.length > 1 && (
+              <div className="chips" style={{ paddingTop: 16 }}>
+                {meals.map((m) => (
+                  <button
+                    key={m.meal_type}
+                    type="button"
+                    className="chip"
+                    aria-pressed={m.meal_type === mealType}
+                    onClick={() => set('meal', m.meal_type)}
+                  >
+                    {MEAL_LABEL[m.meal_type]}
+                    {m.items.some((i) => i.sold_out) && <SoldOutBadge />}
+                  </button>
+                ))}
+              </div>
+            )}
+            {!c.menu_fixed && (
+              <div style={{ paddingTop: 16 }}>
+                <MealPhoto meal={meal} className="detail-photo" />
+              </div>
+            )}
+            <div className="meta-row" style={{ paddingTop: 16 }}>
+              <span className={open ? 'meta-row__open' : 'meta-row__closed'}>
+                {open ? `운영 중 · ${statusText(c)}` : statusText(c)}
+              </span>
+            </div>
+            <div style={{ padding: '8px 0 4px' }}>
+              <Notices meal={meal} />
+            </div>
+            {!meal && data && <p className="empty">오늘 메뉴가 아직 없어요</p>}
+            {meal?.items.map((i) => (
+              <div key={i.id} className="row">
+                <span className="row__name">
+                  <span className={i.sold_out ? 'row__name--soldout' : undefined}>{i.name}</span>
+                  {i.sold_out && (
+                    <span className="row__badge">
+                      <SoldOutBadge />
+                    </span>
+                  )}
+                </span>
+              </div>
+            ))}
+          </>
+        )}
+      </div>
+
+      {c && tab === 'today' && meal && mealType && (
+        <div className="bottom-cta">
+          <Link
+            to={`/cafeterias/${c.id}/rate?meal=${mealType}`}
+            className={`btn ${rated ? 'btn--outline' : 'btn--primary'}`}
+          >
+            {rated ? (
+              <>
+                <Icon name="check" />
+                평가 남김, 수정하기
+              </>
+            ) : (
+              `오늘 ${MEAL_LABEL[mealType]} 평가하기`
+            )}
+          </Link>
+        </div>
+      )}
+    </div>
+  );
+}

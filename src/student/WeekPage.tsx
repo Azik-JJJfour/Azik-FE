@@ -1,0 +1,35 @@
+import { useSearchParams } from 'react-router-dom';
+import { TabBar, TopBar } from '../components/ui';
+import { STUDENT_TABS, useMenus } from './data';
+import WeekView from './WeekView';
+
+/** 주간 메뉴 탭: 식당을 고르고 이번 주 메뉴를 본다 */
+export default function WeekPage() {
+  const data = useMenus({});
+  const [params, setParams] = useSearchParams();
+  const list = data?.cafeterias ?? [];
+  const picked = list.find((c) => c.id === Number(params.get('c'))) ?? list[0];
+
+  return (
+    <div className="screen">
+      <TopBar title="주간 메뉴" />
+      <div className="screen__body screen__body--tight">
+        <div className="chips">
+          {list.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              className="chip"
+              aria-pressed={c.id === picked?.id}
+              onClick={() => setParams({ c: String(c.id) }, { replace: true })}
+            >
+              {c.name}
+            </button>
+          ))}
+        </div>
+        {picked && <WeekView key={picked.id} cafeteria={picked} />}
+      </div>
+      <TabBar tabs={STUDENT_TABS} />
+    </div>
+  );
+}

@@ -88,7 +88,7 @@ function MenuEditor({ initial }: { initial: CafeteriaMenus }) {
       await api.saveMenus(items);
       setSaved(drafts);
       await reload();
-      snack.show('학생 화면에 올렸어요');
+      snack.show('학생 화면에 올렸어요', { label: '보기', run: () => window.open(`/cafeterias/${cafeteria.id}?meal=${meal}`, '_blank') });
     } catch (e) {
       snack.show(failMessage(e));
     } finally {
