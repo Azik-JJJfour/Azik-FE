@@ -9,6 +9,7 @@ import { OwnerFoot } from './OwnerLayout';
 
 type Drafts = Record<string, string[]>;
 
+// 고정 메뉴(1호관 상시 메뉴)는 서버가 날마다 붙이므로 뺀다. 같이 저장하면 올릴 때마다 늘어난다
 const namesOf = (c: CafeteriaMenus): Drafts =>
   Object.fromEntries(c.meals.map((m) => [m.meal_type, m.items.filter((i) => !i.fixed).map((i) => i.name)]));
 
@@ -21,7 +22,7 @@ const splitNames = (text: string) =>
 
 /** R2 오늘 메뉴: 배식 사진과 오늘 메뉴를 학생 화면에 올린다 (1호관·6호관) */
 export default function TodayMenuPage() {
-  const { cafeteria, today } = useOwner();
+  const { cafeteria, today, date } = useOwner();
   if (cafeteria.menu_fixed) {
     return (
       <div className="screen">
@@ -36,8 +37,8 @@ export default function TodayMenuPage() {
       </div>
     );
   }
-  // 처음 불러온 오늘 메뉴로 편집을 시작한다
-  return today ? <MenuEditor initial={today} /> : <div className="screen" />;
+  // 처음 불러온 오늘 메뉴로 편집을 시작하고, 날짜가 바뀌면 새로 시작한다
+  return today ? <MenuEditor key={date} initial={today} /> : <div className="screen" />;
 }
 
 function MenuEditor({ initial }: { initial: CafeteriaMenus }) {
