@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, Outlet, useNavigate } from 'react-router-dom';
 import { api, USING_MOCK } from '../api/client';
 import { MOCK_LOGINS } from '../api/mock';
+import { kstDate } from '../api/time';
 import { ApiError, type CafeteriaMenus } from '../api/types';
 import { TabBar, TopBar } from '../components/ui';
+import { keepFresh } from '../lib/refresh';
 import { ownerTabs, useOwner, type OwnerCtx } from './context';
 import { clearSession, loadSession } from './session';
 
@@ -12,6 +14,8 @@ export default function OwnerLayout() {
   const navigate = useNavigate();
   const [session, setSession] = useState(loadSession);
   const [today, setToday] = useState<CafeteriaMenus | null>(null);
+  const [date, setDate] = useState('');
+  const loadedDate = useRef('');
 
   const logout = useCallback(() => {
     clearSession();
@@ -33,6 +37,8 @@ export default function OwnerLayout() {
     try {
       const res = await api.getMenus({ cafeteria_id: cafeteriaId });
       setToday(res.days[0]?.cafeterias[0] ?? null);
+      loadedDate.current = res.days[0]?.date ?? '';
+      setDate(loadedDate.current);
     } catch (e) {
       failMessage(e);
     }
@@ -40,11 +46,16 @@ export default function OwnerLayout() {
 
   useEffect(() => {
     reload();
+    // 밤새 켜 둔 폰에 어제 메뉴가 남지 않게 한다. 보고 있을 때는 날짜가 바뀐 경우에만 다시 불러온다
+    // (1분마다 무조건 부르면 방금 누른 품절이 옛 응답으로 잠깐 되돌아갈 수 있다)
+    return keepFresh(reload, () => {
+      if (loadedDate.current !== kstDate()) reload();
+    });
   }, [reload]);
 
   if (!session) return <LoggedOut />;
 
-  const ctx: OwnerCtx = { cafeteria: session.cafeteria, today, reload, setToday, failMessage, logout };
+  const ctx: OwnerCtx = { cafeteria: session.cafeteria, today, date, reload, setToday, failMessage, logout };
   return <Outlet context={ctx} />;
 }
 

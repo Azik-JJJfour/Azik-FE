@@ -9,6 +9,8 @@ export interface OwnerCtx {
   cafeteria: OwnerCafeteria;
   /** 오늘 내 식당 메뉴 (GET /api/menus?cafeteria_id=). 처음 불러오기 전에는 null */
   today: CafeteriaMenus | null;
+  /** today 가 어느 날짜의 메뉴인지 ("2026-12-08") */
+  date: string;
   reload: () => Promise<void>;
   setToday: Dispatch<SetStateAction<CafeteriaMenus | null>>;
   /** 실패한 요청을 넘기면 401은 로그아웃, 나머지는 문구를 돌려준다 */

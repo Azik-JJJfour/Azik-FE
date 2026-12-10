@@ -197,7 +197,7 @@ export const mockApi = {
               meal_type: mt,
               photo_url: s.photos[`${c.id}|${d}|${mt}`]?.url ?? null,
               photo_uploaded_at: s.photos[`${c.id}|${d}|${mt}`]?.at ?? null,
-              items: todays.map((i) => ({ id: i.id, name: i.name, corner: i.corner, sold_out: s.soldOuts[`${i.id}|${d}`] ?? null })),
+              items: todays.map((i) => ({ id: i.id, name: i.name, corner: i.corner, fixed: i.date === null, sold_out: s.soldOuts[`${i.id}|${d}`] ?? null })),
             };
           })
           .filter((m) => m.items.length || m.photo_url);
@@ -269,12 +269,12 @@ export const mockApi = {
   },
 
   /** PUT /api/owner/menus — 요청에 든 날짜의 메뉴를 통째로 바꾼다 (품절 기록도 같이 지움) */
-  async saveMenus(items: DraftItem[]): Promise<{ dates: string[] }> {
+  async saveMenus(items: DraftItem[], extraDates: string[]): Promise<{ dates: string[] }> {
     const c = me();
     notFixed(c);
     items.forEach((i) => checkMeal(c, i.meal_type));
     const s = load();
-    const dates = [...new Set(items.map((i) => i.date))].sort();
+    const dates = [...new Set([...items.map((i) => i.date), ...extraDates])].sort();
     const gone = new Set(s.items.filter((i) => i.cafeteria_id === c.id && i.date && dates.includes(i.date)).map((i) => i.id));
     s.items = s.items.filter((i) => !gone.has(i.id));
     for (const k of Object.keys(s.soldOuts)) if (gone.has(Number(k.split('|')[0]))) delete s.soldOuts[k];

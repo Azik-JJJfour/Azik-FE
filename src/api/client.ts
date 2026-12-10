@@ -81,7 +81,8 @@ const httpApi = {
     else fd.append('text', src.text);
     return http<{ items: DraftItem[] }>('/owner/menus/parse', { method: 'POST', body: fd }, true);
   },
-  saveMenus: (items: DraftItem[]) => http<{ dates: string[] }>('/owner/menus', json('PUT', { items }), true),
+  /** dates: 메뉴를 전부 뺀 날도 비울 수 있게, 바꿀 날짜를 같이 보낸다 */
+  saveMenus: (items: DraftItem[], dates: string[]) => http<{ dates: string[] }>('/owner/menus', json('PUT', { items, dates }), true),
   uploadPhoto: (meal_type: MealType, image: File) => {
     const fd = new FormData();
     fd.append('meal_type', meal_type);

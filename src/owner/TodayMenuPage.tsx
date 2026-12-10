@@ -9,8 +9,9 @@ import { OwnerFoot } from './OwnerLayout';
 
 type Drafts = Record<string, string[]>;
 
+// 고정 메뉴(1호관 상시 메뉴)는 서버가 날마다 붙이므로 뺀다. 같이 저장하면 올릴 때마다 늘어난다
 const namesOf = (c: CafeteriaMenus): Drafts =>
-  Object.fromEntries(c.meals.map((m) => [m.meal_type, m.items.map((i) => i.name)]));
+  Object.fromEntries(c.meals.map((m) => [m.meal_type, m.items.filter((i) => !i.fixed).map((i) => i.name)]));
 
 /** "군만두, 계란국" 처럼 쉼표나 줄바꿈으로 여러 개 */
 const splitNames = (text: string) =>
@@ -21,7 +22,7 @@ const splitNames = (text: string) =>
 
 /** R2 오늘 메뉴: 배식 사진과 오늘 메뉴를 학생 화면에 올린다 (1호관·6호관) */
 export default function TodayMenuPage() {
-  const { cafeteria, today } = useOwner();
+  const { cafeteria, today, date } = useOwner();
   if (cafeteria.menu_fixed) {
     return (
       <div className="screen">
@@ -36,8 +37,8 @@ export default function TodayMenuPage() {
       </div>
     );
   }
-  // 처음 불러온 오늘 메뉴로 편집을 시작한다
-  return today ? <MenuEditor initial={today} /> : <div className="screen" />;
+  // 처음 불러온 오늘 메뉴로 편집을 시작하고, 날짜가 바뀌면 새로 시작한다
+  return today ? <MenuEditor key={date} initial={today} /> : <div className="screen" />;
 }
 
 function MenuEditor({ initial }: { initial: CafeteriaMenus }) {
@@ -57,9 +58,10 @@ function MenuEditor({ initial }: { initial: CafeteriaMenus }) {
   const snack = useSnackbar(168);
 
   const names = drafts[meal] ?? [];
+  const fixedNames = today?.meals.find((m) => m.meal_type === meal)?.items.filter((i) => i.fixed).map((i) => i.name) ?? [];
   const photo = photos[meal];
   const dirty = JSON.stringify(drafts) !== JSON.stringify(saved);
-  const hasSoldOut = !!today?.meals.some((m) => m.items.some((i) => i.sold_out));
+  const hasSoldOut = !!today?.meals.some((m) => m.items.some((i) => i.sold_out && !i.fixed));
 
   const setNames = (m: MealType, next: string[]) => setDrafts((d) => ({ ...d, [m]: next }));
 
@@ -85,7 +87,7 @@ function MenuEditor({ initial }: { initial: CafeteriaMenus }) {
     // PUT /api/owner/menus 는 그 날짜 메뉴를 통째로 바꾸므로 모든 끼니를 같이 보낸다
     const items = cafeteria.meal_types.flatMap((m) => (drafts[m] ?? []).map((name) => ({ date, meal_type: m, name })));
     try {
-      await api.saveMenus(items);
+      await api.saveMenus(items, [date]);
       setSaved(drafts);
       await reload();
       snack.show('학생 화면에 올렸어요', { label: '보기', run: () => window.open(`/cafeterias/${cafeteria.id}?meal=${meal}`, '_blank') });
@@ -153,6 +155,16 @@ function MenuEditor({ initial }: { initial: CafeteriaMenus }) {
           <Icon name="plus" />
           메뉴 추가
         </button>
+        {fixedNames.length > 0 && (
+          <>
+            <p className="section-label" style={{ paddingTop: 24 }}>
+              매일 나오는 메뉴
+            </p>
+            <p className="sub" style={{ paddingTop: 8 }}>
+              {fixedNames.join(', ')}
+            </p>
+          </>
+        )}
       </div>
 
       <OwnerFoot>

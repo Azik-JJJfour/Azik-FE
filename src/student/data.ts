@@ -3,6 +3,7 @@ import { api } from '../api/client';
 import { kstDate } from '../api/time';
 import type { Cafeteria, CafeteriaId, CafeteriaMenus, MealType, MenusQuery } from '../api/types';
 import type { TabDef } from '../components/ui';
+import { keepFresh } from '../lib/refresh';
 
 export const STUDENT_TABS: TabDef[] = [
   { to: '/', label: '오늘', icon: 'tabHome' },
@@ -11,7 +12,7 @@ export const STUDENT_TABS: TabDef[] = [
   { to: '/claude-guide', label: 'AI 연결', icon: 'tabLink' },
 ];
 
-/** 식당 목록 + 메뉴를 같이 불러온다. 실패하면 error 에 문구 */
+/** 식당 목록 + 메뉴를 같이 불러오고, 켜 둔 동안 새로 고친다 (품절이 바뀌면 보이게). 실패하면 error 에 문구 */
 export function useMenus(query: MenusQuery) {
   const key = JSON.stringify(query);
   const [state, setState] = useState<{
@@ -23,11 +24,22 @@ export function useMenus(query: MenusQuery) {
 
   useEffect(() => {
     let alive = true;
-    Promise.all([api.getCafeterias(), api.getMenus(JSON.parse(key) as MenusQuery)])
-      .then(([cafeterias, menus]) => alive && setState({ key, cafeterias, days: menus.days }))
-      .catch((e) => alive && setState({ key, cafeterias: [], days: [], error: e instanceof Error ? e.message : String(e) }));
+    const load = () =>
+      Promise.all([api.getCafeterias(), api.getMenus(JSON.parse(key) as MenusQuery)])
+        .then(([cafeterias, menus]) => alive && setState({ key, cafeterias, days: menus.days }))
+        .catch(
+          (e) =>
+            alive &&
+            // 새로 고치다 실패하면 보고 있던 메뉴를 그대로 둔다
+            setState((s) =>
+              s?.key === key && !s.error ? s : { key, cafeterias: [], days: [], error: e instanceof Error ? e.message : String(e) },
+            ),
+        );
+    load();
+    const stop = keepFresh(load);
     return () => {
       alive = false;
+      stop();
     };
   }, [key]);
 
