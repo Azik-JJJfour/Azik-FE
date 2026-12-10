@@ -1,9 +1,9 @@
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { hoursOf, mealNow, mealStatusText } from '../api/status';
+import { byCorner, hoursOf, mealNow, mealStatusText } from '../api/status';
 import { MEAL_LABEL, type MealType } from '../api/types';
 import { Icon } from '../components/icons';
 import { Segmented, TopBar } from '../components/ui';
-import { byCorner, isRated, menusOf, useMenus } from './data';
+import { isRated, menusOf, useMenus } from './data';
 import { MealPhoto, Notices, SoldOutBadge } from './parts';
 import WeekView from './WeekView';
 

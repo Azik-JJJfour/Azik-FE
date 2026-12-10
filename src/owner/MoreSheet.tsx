@@ -1,22 +1,36 @@
 import { useState } from 'react';
-import { MEAL_LABEL } from '../api/types';
+import { api } from '../api/client';
+import { ApiError, MEAL_LABEL, type MealHour } from '../api/types';
 import { Icon } from '../components/icons';
 import { Sheet } from '../components/ui';
 import { useOwner } from './context';
 
-/**
- * R6 상단 '더보기'를 누르면 나오는 식당 메뉴.
- * ponytail: PIN 바꾸기·팀 문의는 API와 연락처가 없어서 뺐다. 생기면 운영 시간 아래에 줄을 추가
- */
-export default function MoreSheet({ onClose }: { onClose: () => void }) {
+const DOW = ['', '월', '화', '수', '목', '금', '토', '일'];
+
+/** [1,2,3,4,5] → "월~금", [6,7] → "토·일", 매일 → "매일" */
+function daysText(days: number[]): string {
+  const d = [...days].sort((a, b) => a - b);
+  if (d.length === 7) return '매일';
+  const run = d.every((x, i) => i === 0 || x === d[i - 1] + 1);
+  return run && d.length > 2 ? `${DOW[d[0]]}~${DOW[d.at(-1)!]}` : d.map((x) => DOW[x]).join('·');
+}
+
+const hourLine = (h: MealHour) =>
+  `${MEAL_LABEL[h.meal_type]} ${daysText(h.weekdays)} ${h.open}~${h.close}${h.price_label ? ` · ${h.price_label}` : ''}`;
+
+/** R6 상단 '더보기'를 누르면 나오는 식당 메뉴 */
+export default function MoreSheet({ onClose, onDone }: { onClose: () => void; onDone: (text: string) => void }) {
   const { cafeteria, logout } = useOwner();
   const [hours, setHours] = useState(false);
+  const [pin, setPin] = useState(false);
+
+  if (pin) return <PinSheet onClose={() => setPin(false)} onDone={() => onDone('PIN을 바꿨어요')} />;
 
   return (
     <Sheet onClose={onClose}>
       <div>
         <h2 className="sheet-head__title">{cafeteria.name}</h2>
-        <p className="sheet-head__sub">JBOB 식당용</p>
+        <p className="sheet-head__sub">{cafeteria.location && cafeteria.location !== cafeteria.name ? cafeteria.location : 'JBOB 식당용'}</p>
       </div>
       <div className="menu-rows">
         <button type="button" className="menu-row" aria-expanded={hours} onClick={() => setHours((v) => !v)}>
@@ -25,13 +39,99 @@ export default function MoreSheet({ onClose }: { onClose: () => void }) {
         </button>
         {hours && (
           <p className="menu-row__detail">
-            {cafeteria.meal_types.map((m) => MEAL_LABEL[m]).join(' · ')}
-            <br />
-            {cafeteria.close_time}에 운영을 마쳐요
+            {cafeteria.meal_hours?.length
+              ? cafeteria.meal_hours.map((h) => (
+                  <span key={`${h.meal_type}-${h.weekdays.join()}`} style={{ display: 'block' }}>
+                    {hourLine(h)}
+                  </span>
+                ))
+              : `${cafeteria.close_time}에 운영을 마쳐요`}
           </p>
         )}
+        <button type="button" className="menu-row" onClick={() => setPin(true)}>
+          <span>PIN 바꾸기</span>
+          <Icon name="chevron" />
+        </button>
+        {/* ponytail: 팀 연락처가 정해지면 'JBOB 팀에 문의하기' 줄을 여기에 */}
         <button type="button" className="menu-row menu-row--danger" onClick={logout}>
           <span>로그아웃</span>
+        </button>
+      </div>
+    </Sheet>
+  );
+}
+
+function pinError(e: unknown): string {
+  if (e instanceof ApiError) {
+    if (e.status === 401) return '지금 PIN이 맞지 않아요';
+    if (e.status === 429) return '여러 번 틀려서 5분 동안 잠겼어요';
+    if (e.status === 422) return '새 PIN은 숫자 6자리로 정해 주세요';
+  }
+  return e instanceof Error ? e.message : '바꾸지 못했어요. 잠시 뒤 다시 해 주세요';
+}
+
+/** PIN 바꾸기 (PUT /api/owner/pin). 이미 로그인한 다른 기기는 그대로 로그인돼 있다 */
+function PinSheet({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+  const [current, setCurrent] = useState('');
+  const [next, setNext] = useState('');
+  const [again, setAgain] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const six = (v: string) => /^[0-9]{6}$/.test(v);
+  const mismatch = again.length === 6 && next !== again;
+
+  async function save() {
+    setBusy(true);
+    setError('');
+    try {
+      await api.changePin(current, next);
+      onDone();
+    } catch (e) {
+      setError(pinError(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const field = (label: string, value: string, set: (v: string) => void) => (
+    <label>
+      <span className="field-label" style={{ marginTop: 0 }}>
+        {label}
+      </span>
+      <input
+        className="input"
+        type="password"
+        inputMode="numeric"
+        autoComplete="off"
+        maxLength={6}
+        value={value}
+        onChange={(e) => set(e.target.value.replace(/\D/g, ''))}
+      />
+    </label>
+  );
+
+  return (
+    <Sheet onClose={onClose}>
+      <h2 className="sheet__title">PIN 바꾸기</h2>
+      {field('지금 PIN', current, setCurrent)}
+      {field('새 PIN (숫자 6자리)', next, setNext)}
+      {field('새 PIN 한 번 더', again, setAgain)}
+      {(error || mismatch) && (
+        <p className="text-danger" role="alert">
+          {mismatch ? '새 PIN이 서로 달라요' : error}
+        </p>
+      )}
+      <div className="actions">
+        <button type="button" className="btn btn--outline" onClick={onClose}>
+          취소
+        </button>
+        <button
+          type="button"
+          className="btn btn--primary"
+          disabled={busy || !six(current) || !six(next) || next !== again}
+          onClick={save}
+        >
+          {busy ? '바꾸는 중' : '바꾸기'}
         </button>
       </div>
     </Sheet>

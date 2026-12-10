@@ -1,4 +1,4 @@
-import type { Cafeteria, CafeteriaStatus, Meal, MealHour, MealType } from './types';
+import type { Cafeteria, CafeteriaStatus, Meal, MealHour, MealType, MenuItem } from './types';
 import { MEAL_LABEL } from './types';
 import { hhmmOf, isoWeekday, kstDate, kstHHMM, now, toMin } from './time';
 import { euroRo } from '../lib/josa';
@@ -85,4 +85,15 @@ export function noticesOf(meal: Meal | undefined): { id: number; time: string; t
     .filter((i) => i.sold_out)
     .sort((a, b) => a.sold_out!.at.localeCompare(b.sold_out!.at))
     .map((i) => ({ id: i.id, time: hhmmOf(i.sold_out!.at), text: noticeText(i.name, i.sold_out!.substitute) }));
+}
+
+/** 교수회관처럼 코너("돌담 밥상" / "돌담 국수")가 있으면 코너별로 묶는다. 코너가 없으면 한 묶음 */
+export function byCorner(items: MenuItem[]): { corner: string | null; items: MenuItem[] }[] {
+  const groups: { corner: string | null; items: MenuItem[] }[] = [];
+  for (const i of items) {
+    const g = groups.find((x) => x.corner === i.corner);
+    if (g) g.items.push(i);
+    else groups.push({ corner: i.corner, items: [i] });
+  }
+  return groups;
 }

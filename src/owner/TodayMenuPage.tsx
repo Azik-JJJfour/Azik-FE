@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { api } from '../api/client';
-import { dateLabel, kstDate } from '../api/time';
+import { dateLabel, hhmmOf, kstDate, kstISO } from '../api/time';
 import { MEAL_LABEL, type CafeteriaMenus, type MealType } from '../api/types';
 import { Icon } from '../components/icons';
 import { Dialog, Segmented, Sheet, TopBar, useSnackbar } from '../components/ui';
@@ -45,8 +45,8 @@ function MenuEditor({ initial }: { initial: CafeteriaMenus }) {
   const [meal, setMeal] = useMealParam(cafeteria);
   const [drafts, setDrafts] = useState<Drafts>(() => namesOf(initial));
   const [saved, setSaved] = useState<Drafts>(() => namesOf(initial));
-  const [photos, setPhotos] = useState<Record<string, string | null>>(() =>
-    Object.fromEntries(initial.meals.map((m) => [m.meal_type, m.photo_url])),
+  const [photos, setPhotos] = useState<Record<string, { url: string; at: string | null } | null>>(() =>
+    Object.fromEntries(initial.meals.map((m) => [m.meal_type, m.photo_url ? { url: m.photo_url, at: m.photo_uploaded_at } : null])),
   );
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -68,7 +68,7 @@ function MenuEditor({ initial }: { initial: CafeteriaMenus }) {
     setUploading(true);
     try {
       const res = await api.uploadPhoto(meal, file);
-      setPhotos((p) => ({ ...p, [res.meal_type]: res.photo_url }));
+      setPhotos((p) => ({ ...p, [res.meal_type]: { url: res.photo_url, at: kstISO() } }));
       snack.show('배식 사진을 올렸어요');
     } catch (e) {
       snack.show(failMessage(e));
@@ -123,7 +123,8 @@ function MenuEditor({ initial }: { initial: CafeteriaMenus }) {
         <div style={{ paddingTop: 8 }}>
           {photo ? (
             <div className="photo photo-preview">
-              <img src={photo} alt={`${MEAL_LABEL[meal]} 배식 사진`} />
+              <img src={photo.url} alt={`${MEAL_LABEL[meal]} 배식 사진`} />
+              {photo.at && <span className="photo__badge">{hhmmOf(photo.at)} 올림</span>}
               <button type="button" className="photo-preview__retake" onClick={() => fileRef.current?.click()} disabled={uploading}>
                 <Icon name="camera" />
                 {uploading ? '올리는 중' : '다시 찍기'}
