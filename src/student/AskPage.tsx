@@ -1,0 +1,157 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { api } from '../api/client';
+import { ApiError } from '../api/types';
+import { Icon } from '../components/icons';
+import { Sheet, TopBar } from '../components/ui';
+import { CHAT_PER_DAY, chatRemaining, saveChatRemaining } from './data';
+
+interface Msg {
+  from: 'me' | 'bot' | 'wait';
+  text: string;
+}
+
+const SUGGESTIONS = ['오늘 6호관 점심 뭐야?', '교수회관 품절된 거 있어?', '지금 열려 있는 식당 어디야?'];
+
+/**
+ * W0~W2 JBOB에게 물어보기 (POST /api/chat, 하루 2번).
+ * 서버는 앞 대화를 기억하지 않아서 질문마다 따로 답한다. 대화는 이 화면에 있는 동안만 남는다.
+ */
+export default function AskPage() {
+  const navigate = useNavigate();
+  const [remaining, setRemaining] = useState(chatRemaining);
+  const [msgs, setMsgs] = useState<Msg[]>([]);
+  const [text, setText] = useState('');
+  const [limit, setLimit] = useState(false);
+  const endRef = useRef<HTMLDivElement>(null);
+  const waiting = msgs.at(-1)?.from === 'wait';
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: 'end' });
+  }, [msgs]);
+
+  function keepRemaining(n: number) {
+    setRemaining(n);
+    saveChatRemaining(n);
+  }
+
+  async function ask(q: string) {
+    const message = q.trim();
+    if (!message || waiting) return;
+    if (remaining <= 0) return setLimit(true);
+    setText('');
+    setMsgs((m) => [...m, { from: 'me', text: message }, { from: 'wait', text: '답을 찾고 있어요' }]);
+    const answer = (t: string) => setMsgs((m) => [...m.slice(0, -1), { from: 'bot', text: t }]);
+    try {
+      const res = await api.chat(message);
+      answer(res.reply);
+      keepRemaining(res.remaining);
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 429) {
+        keepRemaining(0);
+        setMsgs((m) => m.slice(0, -1));
+        setLimit(true);
+      } else if (e instanceof ApiError && e.status === 503) {
+        answer('지금은 답을 받지 못했어요. 횟수는 그대로예요. 잠시 뒤 다시 물어봐 주세요.');
+      } else {
+        answer(e instanceof Error ? e.message : '연결이 안 돼요. 잠시 뒤 다시 물어봐 주세요.');
+      }
+    }
+  }
+
+  return (
+    <div className="screen">
+      <TopBar title="JBOB에게 물어보기" backTo="/" meta={`오늘 ${remaining}번 남음`} />
+      <div className="screen__body" style={{ display: 'flex', flexDirection: 'column' }}>
+        {msgs.length === 0 ? (
+          <div className="ask-empty">
+            <span className="ask-empty__icon">
+              <Icon name="messageLg" />
+            </span>
+            <p className="ask-empty__title">학식, 무엇이든 물어보세요</p>
+            <p className="ask-empty__sub">오늘은 {CHAT_PER_DAY}번까지 물어볼 수 있어요</p>
+            <div className="suggestions">
+              <p className="section-label">이렇게 물어보세요</p>
+              {SUGGESTIONS.map((s) => (
+                <button key={s} type="button" className="suggestion" onClick={() => ask(s)}>
+                  {s}
+                </button>
+              ))}
+            </div>
+            <Link to="/claude-guide" className="link-btn" style={{ justifyContent: 'flex-start' }}>
+              AI 앱에 연결하면 횟수 제한이 없어요
+            </Link>
+          </div>
+        ) : (
+          <div className="chat" aria-live="polite">
+            {msgs.map((m, i) => (
+              <p key={i} className={`bubble bubble--${m.from === 'me' ? 'me' : 'bot'}${m.from === 'wait' ? ' bubble--wait' : ''}`}>
+                {m.text}
+              </p>
+            ))}
+            <div ref={endRef} />
+          </div>
+        )}
+      </div>
+
+      <form
+        className="bottom-cta"
+        onSubmit={(e) => {
+          e.preventDefault();
+          ask(text);
+        }}
+      >
+        <div className="composer">
+          <input
+            value={text}
+            maxLength={500}
+            placeholder="메시지 보내기"
+            aria-label="질문"
+            onChange={(e) => setText(e.target.value)}
+          />
+          <button type="submit" aria-label="보내기" disabled={!text.trim() || waiting}>
+            <Icon name="send" />
+          </button>
+        </div>
+      </form>
+
+      {limit && (
+        <Sheet onClose={() => setLimit(false)}>
+          <div>
+            <h2 className="sheet__title">오늘 질문 {CHAT_PER_DAY}번을 다 썼어요</h2>
+            <p className="sheet__desc sheet__desc--lg">내일 다시 {CHAT_PER_DAY}번 생겨요</p>
+          </div>
+          <div style={{ marginTop: -8 }}>
+            <div className="option">
+              <Icon name="radioOn" />
+              <span className="option__text">
+                <span className="option__title">
+                  내 AI 앱에 연결하기 <span className="tag">추천</span>
+                </span>
+                <span className="option__desc">무료로, 횟수 제한 없이 물어볼 수 있어요</span>
+              </span>
+            </div>
+            {/* ponytail: 결제 API가 없어서 '질문 10번 더 받기'(W3)는 준비 중으로만 보여준다 */}
+            <button type="button" className="option" disabled>
+              <span className="option__radio" />
+              <span className="option__text">
+                <span className="option__title">
+                  질문 10번 더 받기 <span>1,000원</span>
+                </span>
+                <span className="option__desc">결제는 준비 중이에요</span>
+              </span>
+            </button>
+          </div>
+          <div>
+            <button type="button" className="btn btn--primary" onClick={() => navigate('/claude-guide')}>
+              연결 방법 보기
+            </button>
+            <button type="button" className="link-btn" style={{ width: '100%', textDecoration: 'none' }} onClick={() => setLimit(false)}>
+              닫기
+            </button>
+          </div>
+        </Sheet>
+      )}
+    </div>
+  );
+}
