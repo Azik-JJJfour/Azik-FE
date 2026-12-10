@@ -1,5 +1,6 @@
 /* 피그마 '컬러 시안 B 녹차 그린' (src/styles.css 와 같은 값) */
 :root {
+  color-scheme: light;
   --brand: #15803d;
   --soldout: #b42318;
   --ink: #111111;
@@ -12,6 +13,36 @@
   font-family: 'Pretendard Variable', Pretendard, -apple-system, 'Noto Sans KR', sans-serif;
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
+}
+
+/* 다크 모드: Claude 가 넘겨주는 색 변수(--color-*)가 있으면 그것을, 없으면 아래 값을 쓴다.
+   초록·빨강은 어두운 배경에서 읽히도록 밝게 */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --brand: #4fb878;
+  --soldout: #f0716a;
+  --ink: var(--color-text-primary, #f2f2f0);
+  --sub: var(--color-text-secondary, #b4b4ae);
+  --muted: var(--color-text-tertiary, #8f8f8a);
+  --line: var(--color-border-tertiary, #3a3a37);
+  --surface: var(--color-background-secondary, #2f2f2c);
+  --photo: #3a3a37;
+  --bg: var(--color-background-primary, #262624);
+}
+/* 호스트가 테마를 알려주지 않으면 기기 설정을 따른다 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --brand: #4fb878;
+    --soldout: #f0716a;
+    --ink: #f2f2f0;
+    --sub: #b4b4ae;
+    --muted: #8f8f8a;
+    --line: #3a3a37;
+    --surface: #2f2f2c;
+    --photo: #3a3a37;
+    --bg: #262624;
+  }
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { background: var(--bg); }
@@ -50,7 +81,7 @@ img { display: block; }
 .rows li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 16px; line-height: 1.5; }
 .is-soldout { color: var(--muted); text-decoration: line-through; }
 .badge { padding: 2px 6px; border: 1px solid var(--soldout); border-radius: 6px; color: var(--soldout); font-size: 12px; font-weight: 700; line-height: 1.5; white-space: nowrap; }
-.badge--solid { background: var(--soldout); border-color: var(--soldout); color: #fff; padding: 2px 8px; }
+.badge--solid { background: #b42318; border-color: #b42318; color: #fff; padding: 2px 8px; }
 .menu__footer { display: flex; justify-content: flex-end; }
 .tabs { display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: var(--surface); }
 .tab { flex: 1; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 13px; color: var(--sub); text-align: center; }

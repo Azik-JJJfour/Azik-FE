@@ -1,14 +1,20 @@
 // MCP Apps 카드 (Claude 대화 속 JBOB 카드). 피그마 JBOB 'MCP Apps' 페이지 M1~M5, D1~D3.
 // 호스트(Claude)가 Azik-MCP 도구를 부르면 그 결과를 받아 그린다. 연결 규약은 @modelcontextprotocol/ext-apps 가 맡는다.
-import type { App as McpApp } from '@modelcontextprotocol/ext-apps';
+import { applyDocumentTheme, applyHostStyleVariables, type App as McpApp, type McpUiHostContext } from '@modelcontextprotocol/ext-apps';
 import { useApp } from '@modelcontextprotocol/ext-apps/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './app.css';
 import type { Current, FeedbackInput, Menus, Receipt, ToolError } from './types';
 import { CurrentView, MenuView, ReceiptView } from './views';
 
 type CallResult = Awaited<ReturnType<McpApp['callServerTool']>>;
+
+/** Claude 의 라이트/다크 테마와 색 변수를 카드에 입힌다 (app.css 의 [data-theme] 참고) */
+function applyHost(ctx: Partial<McpUiHostContext> | undefined) {
+  if (ctx?.theme) applyDocumentTheme(ctx.theme);
+  if (ctx?.styles?.variables) applyHostStyleVariables(ctx.styles.variables);
+}
 
 type View =
   | { kind: 'loading'; text: string }
@@ -40,15 +46,19 @@ function Card() {
   const [view, setView] = useState<View>({ kind: 'loading', text: 'JBOB에서 가져오는 중이에요' });
   const [input, setInput] = useState<FeedbackInput>({});
 
-  const { app, error } = useApp({
+  const { app, error, isConnected } = useApp({
     appInfo: { name: 'JBOB', version: '1.0.0' },
     capabilities: {},
     onAppCreated: (a) => {
       a.ontoolinput = (p) => setInput((p.arguments ?? {}) as FeedbackInput);
       a.ontoolresult = (res) => setView(toView(res));
       a.ontoolcancelled = () => setView({ kind: 'error', text: '요청이 취소됐어요.' });
+      a.onhostcontextchanged = (ctx) => applyHost(ctx);
     },
   });
+
+  // 처음 연결됐을 때의 테마
+  useEffect(() => applyHost(app?.getHostContext()), [app, isConnected]);
 
   /** 카드 안에서 도구를 한 번 더 불러 화면을 바꾼다 (식당 목록 → 메뉴, 메뉴 → 이번 주) */
   async function call(name: string, args: Record<string, unknown>) {
