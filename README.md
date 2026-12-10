@@ -19,6 +19,14 @@ npm run build    # 배포용 빌드 (dist/)
 
 `.env.example`을 `.env`로 복사하고 `VITE_API_BASE`에 백엔드 주소를 넣으면 실제 API를, 비워두면 가짜 데이터를 씁니다.
 
+## 배포 (Vercel)
+
+- `main`에 병합되면 운영 주소로 자동 배포되고, PR마다 미리보기 링크가 PR 댓글로 달립니다
+- 설정은 `vercel.json` (Vite 빌드, 모든 주소를 `index.html`로 보내 새로고침해도 화면이 열림)
+- 환경변수 `VITE_API_BASE`, `VITE_MCP_URL`은 Vercel 프로젝트 설정 → Environment Variables에서 바꿉니다. 바꾼 뒤에는 다시 배포해야 적용됩니다
+- `VITE_API_BASE`가 비어 있으면 배포된 사이트도 가짜 데이터로 동작합니다 (시연용)
+- PR마다 GitHub Actions(`.github/workflows/ci.yml`)가 린트와 빌드를 확인합니다
+
 ## 구조
 
 ```
