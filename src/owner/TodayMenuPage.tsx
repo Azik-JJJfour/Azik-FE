@@ -10,7 +10,7 @@ import { OwnerFoot } from './OwnerLayout';
 type Drafts = Record<string, string[]>;
 
 const namesOf = (c: CafeteriaMenus): Drafts =>
-  Object.fromEntries(c.meals.map((m) => [m.meal_type, m.items.map((i) => i.name)]));
+  Object.fromEntries(c.meals.map((m) => [m.meal_type, m.items.filter((i) => !i.fixed).map((i) => i.name)]));
 
 /** "군만두, 계란국" 처럼 쉼표나 줄바꿈으로 여러 개 */
 const splitNames = (text: string) =>
@@ -57,9 +57,10 @@ function MenuEditor({ initial }: { initial: CafeteriaMenus }) {
   const snack = useSnackbar(168);
 
   const names = drafts[meal] ?? [];
+  const fixedNames = today?.meals.find((m) => m.meal_type === meal)?.items.filter((i) => i.fixed).map((i) => i.name) ?? [];
   const photo = photos[meal];
   const dirty = JSON.stringify(drafts) !== JSON.stringify(saved);
-  const hasSoldOut = !!today?.meals.some((m) => m.items.some((i) => i.sold_out));
+  const hasSoldOut = !!today?.meals.some((m) => m.items.some((i) => i.sold_out && !i.fixed));
 
   const setNames = (m: MealType, next: string[]) => setDrafts((d) => ({ ...d, [m]: next }));
 
@@ -85,7 +86,7 @@ function MenuEditor({ initial }: { initial: CafeteriaMenus }) {
     // PUT /api/owner/menus 는 그 날짜 메뉴를 통째로 바꾸므로 모든 끼니를 같이 보낸다
     const items = cafeteria.meal_types.flatMap((m) => (drafts[m] ?? []).map((name) => ({ date, meal_type: m, name })));
     try {
-      await api.saveMenus(items);
+      await api.saveMenus(items, [date]);
       setSaved(drafts);
       await reload();
       snack.show('학생 화면에 올렸어요', { label: '보기', run: () => window.open(`/cafeterias/${cafeteria.id}?meal=${meal}`, '_blank') });
@@ -153,6 +154,16 @@ function MenuEditor({ initial }: { initial: CafeteriaMenus }) {
           <Icon name="plus" />
           메뉴 추가
         </button>
+        {fixedNames.length > 0 && (
+          <>
+            <p className="section-label" style={{ paddingTop: 24 }}>
+              매일 나오는 메뉴
+            </p>
+            <p className="sub" style={{ paddingTop: 8 }}>
+              {fixedNames.join(', ')}
+            </p>
+          </>
+        )}
       </div>
 
       <OwnerFoot>

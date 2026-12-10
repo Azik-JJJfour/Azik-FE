@@ -44,6 +44,7 @@ export interface MenuItem {
   id: number;
   name: string;
   corner: string | null; // 교수회관 코너 "돌담 밥상" / "돌담 국수". 다른 식당은 null
+  fixed: boolean; // 날짜와 상관없이 매일 나오는 고정 메뉴
   sold_out: SoldOut | null;
 }
 
