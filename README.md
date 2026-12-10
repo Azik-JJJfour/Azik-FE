@@ -29,3 +29,20 @@ src/
 ```
 
 화면별 설명은 각 기능이 올라오면서 채웁니다.
+
+## MCP Apps 카드 (Claude 대화 속 JBOB 카드)
+
+`mcp-app/`은 Claude 같은 AI 앱이 JBOB MCP 도구를 부를 때 대화 안에 뜨는 카드 화면입니다 (피그마 'MCP Apps' 페이지).
+
+```bash
+npm run build:mcp   # dist-mcp/index.html 한 장으로 빌드
+cp dist-mcp/index.html ../Azik-MCP/app/ui/jbob.html
+```
+
+빌드한 HTML을 Azik-MCP의 `app/ui/jbob.html`로 복사하면 MCP 서버가 `ui://jbob/app.html`로 내보냅니다. 카드는 도구 결과(`structuredContent`)를 받아 그리므로, 카드를 고치면 다시 빌드해서 Azik-MCP에 같이 올려야 합니다.
+
+| 도구 | 카드 |
+|---|---|
+| `get_cafeterias` | 지금 운영 중인 식당 목록 (누르면 카드 안에서 메뉴) |
+| `get_menu` | 식당 메뉴 (사진·공지·품절), 이번 주면 날짜별 메뉴 |
+| `send_feedback` | 의견 보냄 확인 |
