@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState } from 'react';
 import checkIcon from './icons/check.svg';
 import chevron from './icons/chevron.svg';
 import {
@@ -103,31 +103,53 @@ function ItemName({ item }: { item: Item }) {
   );
 }
 
-function MealCard(props: { name: string; meal: Meal; fixed: boolean; footer?: ReactNode }) {
-  const { meal } = props;
+/** 기본으로 보여줄 끼니: 운영 중 → 곧 여는 끼니 → 마지막 끼니 */
+function defaultMeal(meals: Meal[]): Meal['meal'] {
+  return (meals.find((m) => m.status === 'open') ?? meals.find((m) => m.status === 'upcoming') ?? meals[meals.length - 1]).meal;
+}
+
+/** 식당 하나: 끼니가 여러 개면 탭으로 하나씩 (카드가 길어지지 않게) */
+function CafeteriaCard(props: { name: string; meals: Meal[]; fixed: boolean; onWeek: () => void }) {
+  const [picked, setPicked] = useState(() => defaultMeal(props.meals));
+  const meal = props.meals.find((m) => m.meal === picked) ?? props.meals[0];
   const st = mealStatus(meal);
-  const info = (
-    <div className="menu__info">
-      <p className="menu__title">
-        <span>{props.name}</span>
-        <span className={st.open ? 'menu__status' : 'menu__status menu__status--off'}>{st.text}</span>
-      </p>
-      {meal.notices.map((n) => (
-        <Notice key={n} text={n} />
-      ))}
-      {props.fixed ? (
-        // M3 교수회관: 옆으로 넘기는 메뉴 카드
-        <div className="cards">
-          {meal.items.map((i) => (
-            <div key={i.name} className={`card${i.status === 'sold_out' ? ' card--soldout' : ''}`}>
-              {i.status === 'sold_out' && <span className="badge badge--solid">품절</span>}
-              <span>{i.name}</span>
-            </div>
-          ))}
+  return (
+    <section className={`menu${meal.photo_url && !props.fixed ? ' menu--photo' : ''}`}>
+      {meal.photo_url && !props.fixed && (
+        <div className="photo">
+          <img src={meal.photo_url} alt={`${MEAL_LABEL[meal.meal]} 배식 사진`} />
         </div>
-      ) : (
-        <>
-          {/* 좁을 때는 줄, 넓을 때(D1)는 칩으로 */}
+      )}
+      <div className="menu__info">
+        <p className="menu__title">
+          <span>{props.name}</span>
+          <span className={st.open ? 'menu__status' : 'menu__status menu__status--off'}>{st.text}</span>
+        </p>
+        {props.meals.length > 1 && (
+          <div className="tabs" role="group" aria-label="끼니">
+            {props.meals.map((m) => (
+              <button key={m.meal} type="button" className="tab" aria-pressed={m.meal === meal.meal} onClick={() => setPicked(m.meal)}>
+                {MEAL_LABEL[m.meal]}
+                {m.items.some((i) => i.status === 'sold_out') && <span className="tab__dot" aria-label="품절 있음" />}
+              </button>
+            ))}
+          </div>
+        )}
+        {meal.notices.map((n) => (
+          <Notice key={n} text={n} />
+        ))}
+        {props.fixed ? (
+          // M3 교수회관: 옆으로 넘기는 메뉴 카드
+          <div className="cards">
+            {meal.items.map((i) => (
+              <div key={i.name} className={`card${i.status === 'sold_out' ? ' card--soldout' : ''}`}>
+                {i.status === 'sold_out' && <span className="badge badge--solid">품절</span>}
+                <span>{i.name}</span>
+              </div>
+            ))}
+          </div>
+        ) : (
+          // 좁을 때는 줄, 넓을 때(D1)는 칩으로
           <ul className="rows">
             {meal.items.map((i) => (
               <li key={i.name}>
@@ -135,16 +157,13 @@ function MealCard(props: { name: string; meal: Meal; fixed: boolean; footer?: Re
               </li>
             ))}
           </ul>
-        </>
-      )}
-      {props.footer}
-    </div>
-  );
-  if (props.fixed) return <section className="menu">{info}</section>;
-  return (
-    <section className="menu menu--photo">
-      <div className="photo">{meal.photo_url ? <img src={meal.photo_url} alt="배식 사진" /> : '아직 사진이 올라오지 않았어요'}</div>
-      {info}
+        )}
+        <div className="menu__footer">
+          <button type="button" onClick={props.onWeek}>
+            이번 주 메뉴 보기
+          </button>
+        </div>
+      </div>
     </section>
   );
 }
@@ -152,23 +171,17 @@ function MealCard(props: { name: string; meal: Meal; fixed: boolean; footer?: Re
 export function MenuView({ data, onWeek }: { data: Menus; onWeek: (code: Day['cafeterias'][number]['cafeteria_id'], date: string) => void }) {
   if (data.days.length > 1) return <WeekView data={data} />;
   const day = data.days[0];
-  const sections = day.cafeterias.flatMap((c) => c.meals.map((m) => ({ c, m })));
-  if (!sections.length) return <p className="empty">그날 등록된 메뉴가 없어요</p>;
+  const list = day.cafeterias.filter((c) => c.meals.length);
+  if (!list.length) return <p className="empty">그날 등록된 메뉴가 없어요</p>;
   return (
     <div className="stack">
-      {sections.map(({ c, m }) => (
-        <MealCard
-          key={`${c.cafeteria_id}-${m.meal}`}
+      {list.map((c) => (
+        <CafeteriaCard
+          key={c.cafeteria_id}
           name={c.name}
-          meal={m}
+          meals={c.meals}
           fixed={c.cafeteria_id === 'faculty_hall'} // 교수회관은 메뉴가 정해져 있어 카드로 넘겨 본다
-          footer={
-            <div className="menu__footer">
-              <button type="button" onClick={() => onWeek(c.cafeteria_id, day.date)}>
-                이번 주 메뉴 보기
-              </button>
-            </div>
-          }
+          onWeek={() => onWeek(c.cafeteria_id, day.date)}
         />
       ))}
     </div>

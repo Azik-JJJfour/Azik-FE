@@ -5,9 +5,8 @@ import { useApp } from '@modelcontextprotocol/ext-apps/react';
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './app.css';
-import expand from './icons/expand.svg';
 import type { Current, FeedbackInput, Menus, Receipt, ToolError } from './types';
-import { CurrentView, Mask, MenuView, ReceiptView } from './views';
+import { CurrentView, MenuView, ReceiptView } from './views';
 
 type CallResult = Awaited<ReturnType<McpApp['callServerTool']>>;
 
@@ -40,7 +39,6 @@ function toView(res: CallResult, back?: View): View {
 function Card() {
   const [view, setView] = useState<View>({ kind: 'loading', text: 'JBOB에서 가져오는 중이에요' });
   const [input, setInput] = useState<FeedbackInput>({});
-  const [, setTick] = useState(0); // 호스트 정보(전체 화면 가능 여부)가 바뀌면 다시 그린다
 
   const { app, error } = useApp({
     appInfo: { name: 'JBOB', version: '1.0.0' },
@@ -49,7 +47,6 @@ function Card() {
       a.ontoolinput = (p) => setInput((p.arguments ?? {}) as FeedbackInput);
       a.ontoolresult = (res) => setView(toView(res));
       a.ontoolcancelled = () => setView({ kind: 'error', text: '요청이 취소됐어요.' });
-      a.onhostcontextchanged = () => setTick((t) => t + 1);
     },
   });
 
@@ -65,32 +62,15 @@ function Card() {
     }
   }
 
-  const ctx = app?.getHostContext();
-  const canExpand = ctx?.availableDisplayModes?.includes('fullscreen');
-  const full = ctx?.displayMode === 'fullscreen';
-
   return (
     <div className="app">
-      <header className="app__head">
-        <span className="app__mark">J</span>
-        <span className="app__name">JBOB</span>
-        {view.kind === 'menu' && view.back && (
-          <button type="button" className="app__back" onClick={() => setView(view.back!)}>
-            이전으로
-          </button>
-        )}
-        {canExpand && (
-          <button
-            type="button"
-            className="app__icon"
-            aria-label={full ? '작게 보기' : '크게 보기'}
-            onClick={() => app?.requestDisplayMode({ mode: full ? 'inline' : 'fullscreen' })}
-          >
-            <Mask src={expand} size={20} />
-          </button>
-        )}
-      </header>
+      {/* 카드 틀(앱 이름·확대 버튼)은 Claude 가 그려 주므로 카드는 내용만 그린다 */}
       <main className="app__body">
+        {view.kind === 'menu' && view.back && (
+          <button type="button" className="back" onClick={() => setView(view.back!)}>
+            ← 이전으로
+          </button>
+        )}
         {error && <p className="empty">JBOB 카드를 열지 못했어요.</p>}
         {!error && view.kind === 'loading' && <p className="empty">{view.text}</p>}
         {view.kind === 'error' && <p className="empty">{view.text}</p>}
