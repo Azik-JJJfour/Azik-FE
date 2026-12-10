@@ -1,15 +1,21 @@
 // 화면은 이 파일의 `api`만 부른다.
-// .env 에 VITE_API_BASE 를 넣으면 실제 백엔드로, 없으면 가짜 데이터(mock.ts)로 동작한다.
+// .env 에 VITE_API_BASE(예: http://localhost:8000)를 넣으면 실제 백엔드로, 없으면 가짜 데이터(mock.ts)로 동작한다.
+// 주소·모양은 Azik-BE docs/api-spec.md 를 따른다.
 
 import { mockApi } from './mock';
+import { ApiError } from './types';
 import type {
-  CafeteriaId,
-  CafeteriaMenus,
-  CafeteriasResponse,
-  FeedbackType,
-  ItemStatus,
-  MealCode,
+  Cafeteria,
+  ChatResult,
+  DraftItem,
+  FeedbackBody,
+  FeedbackResult,
+  LoginResult,
+  MealType,
+  MenusQuery,
   MenusResponse,
+  OwnerFeedback,
+  SoldOutResult,
 } from './types';
 import { loadSession } from '../owner/session';
 
@@ -18,78 +24,72 @@ export const USING_MOCK = !BASE;
 
 async function http<T>(path: string, init: RequestInit = {}, auth = false): Promise<T> {
   const headers = new Headers(init.headers);
-  if (!(init.body instanceof FormData) && init.body) headers.set('Content-Type', 'application/json');
+  if (init.body && !(init.body instanceof FormData)) headers.set('Content-Type', 'application/json');
   if (auth) {
     const s = loadSession();
     if (s) headers.set('Authorization', `Bearer ${s.token}`);
   }
-  const res = await fetch(`${BASE}${path}`, { ...init, headers });
+  const res = await fetch(`${BASE}/api${path}`, { ...init, headers });
   if (!res.ok) {
-    let code = `HTTP_${res.status}`;
-    try {
-      const body = await res.json();
-      code = body?.error?.code ?? code;
-    } catch {
-      /* 본문 없음 */
-    }
-    throw new Error(code);
+    // FastAPI 에러: { detail: "문구" }, 입력 검사 실패(422)는 { detail: [{ msg, ... }] }
+    const body = await res.json().catch(() => null);
+    const d = body?.detail;
+    const msg = typeof d === 'string' ? d : Array.isArray(d) ? d.map((e) => e.msg).join(', ') : `HTTP ${res.status}`;
+    throw new ApiError(res.status, msg, body);
   }
   return res.status === 204 ? (undefined as T) : res.json();
 }
 
-const q = (o: Record<string, string | undefined>) => {
-  const s = new URLSearchParams(Object.entries(o).filter(([, v]) => v) as [string, string][]).toString();
+const json = (method: string, body: unknown): RequestInit => ({ method, body: JSON.stringify(body) });
+
+const q = (o: object) => {
+  const s = new URLSearchParams(
+    Object.entries(o).filter(([, v]) => v != null && v !== '').map(([k, v]) => [k, String(v)]),
+  ).toString();
   return s ? `?${s}` : '';
 };
 
-/**
- * 실제 백엔드 호출.
- * - 학생용 GET 2개와 POST /feedback 은 노션 MCP 설계안에 적힌 주소다.
- * - /owner/** (식당용)는 노션에 아직 없어서 가정한 주소다. 백엔드 명세가 나오면 여기만 고치면 된다.
- */
-const httpApi = {
-  getCafeterias: () => http<CafeteriasResponse>('/cafeterias'),
-  getMenus: (p: { cafeteriaId?: CafeteriaId; meal?: MealCode } = {}) =>
-    p.cafeteriaId
-      ? http<MenusResponse>(`/cafeterias/${p.cafeteriaId}/menus${q({ meal: p.meal })}`)
-      : http<MenusResponse>(`/menus${q({ meal: p.meal })}`), // 가정: 전체 식당 조회 주소
-  postFeedback: (body: { type: FeedbackType; cafeteria_id?: CafeteriaId; content: string }) =>
-    http<{ id: string }>('/feedback', { method: 'POST', body: JSON.stringify({ ...body, confirmed: true }) }),
+/** 챗봇 횟수를 세는 브라우저 번호. 처음 한 번 만들어 저장해 둔다 */
+function clientId(): string {
+  const KEY = 'jbob-client-id';
+  let id = localStorage.getItem(KEY);
+  if (!id) {
+    // ponytail: randomUUID 는 https·localhost 에서만 된다. http 로 폰 테스트하면 여기서 멈춤 → 그때 대체 생성기 추가
+    id = crypto.randomUUID();
+    localStorage.setItem(KEY, id);
+  }
+  return id;
+}
 
-  // ---- 가정한 식당용 주소 ----
-  login: (cafeteriaId: CafeteriaId, pin: string) =>
-    http<{ token: string }>('/owner/login', { method: 'POST', body: JSON.stringify({ cafeteria_id: cafeteriaId, pin }) }),
-  getOwnerToday: (id: CafeteriaId) => http<CafeteriaMenus>(`/owner/cafeterias/${id}/today`, {}, true),
-  setItemStatus: (id: CafeteriaId, meal: MealCode, itemId: string, status: ItemStatus) =>
-    http<CafeteriaMenus>(
-      `/owner/cafeterias/${id}/meals/${meal}/items/${itemId}`,
-      { method: 'PATCH', body: JSON.stringify({ status }) },
-      true,
-    ),
-  setMealSoldOut: (id: CafeteriaId, meal: MealCode, soldOut: boolean) =>
-    http<CafeteriaMenus>(
-      `/owner/cafeterias/${id}/meals/${meal}/sold-out`,
-      { method: 'POST', body: JSON.stringify({ sold_out: soldOut }) },
-      true,
-    ),
-  saveTodayMenu: (
-    id: CafeteriaId,
-    meal: MealCode,
-    body: { items: { id?: string; name: string; price: number | null }[]; photo?: File | null },
-  ) => {
+const httpApi = {
+  // ---- 학생 (로그인 없음) ----
+  getCafeterias: () => http<Cafeteria[]>('/cafeterias'),
+  /** 식당용 오늘 운영 화면도 이걸 쓴다: getMenus({ cafeteria_id: 내 식당 }) */
+  getMenus: (p: MenusQuery = {}) => http<MenusResponse>(`/menus${q(p)}`),
+  postFeedback: (body: FeedbackBody) => http<FeedbackResult>('/feedbacks', json('POST', { ...body, source: 'web' })),
+  chat: (message: string) =>
+    http<ChatResult>('/chat', { ...json('POST', { message }), headers: { 'X-Client-Id': clientId() } }),
+
+  // ---- 식당 (로그인 필요) ----
+  login: (slug: string, pin: string) => http<LoginResult>('/owner/login', json('POST', { slug, pin })),
+  parseMenus: (src: { image: File } | { text: string }) => {
     const fd = new FormData();
-    fd.append('items', JSON.stringify(body.items));
-    if (body.photo) fd.append('photo', body.photo);
-    return http<CafeteriaMenus>(`/owner/cafeterias/${id}/meals/${meal}/menu`, { method: 'PUT', body: fd }, true);
+    if ('image' in src) fd.append('image', src.image);
+    else fd.append('text', src.text);
+    return http<{ items: DraftItem[] }>('/owner/menus/parse', { method: 'POST', body: fd }, true);
   },
-  postNotice: (id: CafeteriaId, meal: MealCode, text: string) =>
-    http<CafeteriaMenus>(
-      `/owner/cafeterias/${id}/meals/${meal}/notices`,
-      { method: 'POST', body: JSON.stringify({ text }) },
-      true,
-    ),
-  deleteNotice: (id: CafeteriaId, meal: MealCode, noticeId: string) =>
-    http<CafeteriaMenus>(`/owner/cafeterias/${id}/meals/${meal}/notices/${noticeId}`, { method: 'DELETE' }, true),
+  saveMenus: (items: DraftItem[]) => http<{ dates: string[] }>('/owner/menus', json('PUT', { items }), true),
+  uploadPhoto: (meal_type: MealType, image: File) => {
+    const fd = new FormData();
+    fd.append('meal_type', meal_type);
+    fd.append('image', image);
+    return http<{ meal_type: MealType; photo_url: string }>('/owner/photos', { method: 'POST', body: fd }, true);
+  },
+  setSoldOut: (menuItemId: number, substitute?: string | null) =>
+    http<SoldOutResult>(`/owner/sold-outs/${menuItemId}`, json('PUT', { substitute: substitute || null }), true),
+  clearSoldOut: (menuItemId: number) =>
+    http<void>(`/owner/sold-outs/${menuItemId}`, { method: 'DELETE' }, true),
+  getOwnerFeedbacks: () => http<OwnerFeedback[]>('/owner/feedbacks', {}, true),
 };
 
 export const api: Omit<typeof mockApi, 'reset'> = USING_MOCK ? mockApi : httpApi;

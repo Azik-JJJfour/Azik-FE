@@ -1,125 +1,82 @@
-// 백엔드가 열리기 전까지 쓰는 가짜 API.
-// 응답 모양은 노션 MCP 명세(M1 get_cafeterias, M2 get_menu)를 따른다.
+// 백엔드가 열리기 전까지 쓰는 가짜 API. 응답 모양과 규칙은 Azik-BE docs/api-spec.md 를 따른다.
 // 식당에서 바꾼 내용은 같은 브라우저의 localStorage에 저장돼서, 학생 화면에도 바로 보인다.
 
+import { ApiError } from './types';
 import type {
+  Cafeteria,
   CafeteriaId,
-  CafeteriaMenus,
-  CafeteriasResponse,
-  FeedbackType,
-  ItemStatus,
-  Meal,
-  MealCode,
-  MenuItem,
+  ChatResult,
+  DraftItem,
+  FeedbackBody,
+  FeedbackResult,
+  LoginResult,
+  MealType,
+  MenusQuery,
   MenusResponse,
+  OwnerFeedback,
+  SoldOut,
+  SoldOutResult,
 } from './types';
-import { MEAL_LABEL } from './types';
-import { kstDate, kstISO } from './time';
-import { statusAt } from './status';
+import { addDays, isoWeekday, kstDate, kstISO } from './time';
+import { loadSession } from '../owner/session';
 
-const STORAGE_KEY = 'jbob-mock-v1';
+const STORAGE_KEY = 'jbob-mock-v2';
 
-/** 시연용 PIN. 실제 PIN은 백엔드에서 관리한다. */
-export const MOCK_PINS: Record<CafeteriaId, string> = {
-  bldg6: '123456',
-  faculty_hall: '654321',
-  bldg1: '111111',
+/** 시연용 식당 링크(slug)와 PIN. 실제 값은 백엔드 seed 가 만든다. */
+export const MOCK_LOGINS: Record<string, { cafeteriaId: CafeteriaId; pin: string }> = {
+  'demo-faculty': { cafeteriaId: 1, pin: '654321' },
+  'demo-6': { cafeteriaId: 2, pin: '123456' },
+  'demo-1': { cafeteriaId: 3, pin: '111111' },
 };
 
-let seq = 0;
-const uid = (p: string) => `${p}-${Date.now().toString(36)}-${(seq++).toString(36)}`;
+const CAFETERIAS: Cafeteria[] = [
+  { id: 1, name: '교수회관', menu_fixed: true, meal_types: ['lunch'], close_time: '15:00', open_weekdays: [1, 2, 3, 4, 5] },
+  { id: 2, name: '6호관', menu_fixed: false, meal_types: ['simple', 'breakfast', 'lunch', 'dinner'], close_time: '19:00', open_weekdays: [1, 2, 3, 4, 5, 6, 7] },
+  { id: 3, name: '1호관', menu_fixed: false, meal_types: ['breakfast', 'lunch', 'dinner'], close_time: '19:00', open_weekdays: [1, 2, 3, 4, 5, 6, 7] },
+];
 
-function item(name: string, opts: Partial<MenuItem> = {}): MenuItem {
-  return { id: uid('m'), name, price: null, status: 'on_sale', tags: [], ...opts };
-}
-
-function seed(date: string): CafeteriaMenus[] {
-  return [
-    {
-      id: 'bldg6',
-      name: '6호관 식당',
-      location: '학생생활관 6호관 F동 B1',
-      status: 'closed',
-      last_updated: null,
-      meals: [
-        {
-          meal: 'breakfast_simple',
-          open_at: '08:00',
-          close_at: '09:00',
-          price_label: '1,000원',
-          photo_url: null,
-          notices: [],
-          items: [item('우리밀빵', { price: 1000 }), item('후랑크소시지'), item('요플레')],
-        },
-        {
-          meal: 'breakfast',
-          open_at: '08:00',
-          close_at: '09:30',
-          price_label: '1,000원',
-          photo_url: null,
-          notices: [],
-          items: [item('백미밥'), item('소고기무국', { tags: ['국물', '고기'] }), item('미트볼카레조림'), item('배추김치')],
-        },
-        {
-          meal: 'lunch',
-          open_at: '11:40',
-          close_at: '13:30',
-          price_label: '6,000원',
-          photo_url: null,
-          notices: [
-            { id: uid('n'), text: '탕수육 품절, 군만두로 대체해요', updated_at: `${date}T12:32:00+09:00` },
-          ],
-          items: [
-            item('간짜장', { price: 6000, tags: ['면'] }),
-            item('짬뽕국', { tags: ['국물', '매운맛'] }),
-            item('수제흑돈탕수육', { status: 'sold_out', tags: ['튀김', '고기'] }),
-            item('추가밥'),
-            item('그린샐러드&드레싱', { tags: ['채소'] }),
-          ],
-        },
-        {
-          meal: 'dinner',
-          open_at: '17:00',
-          close_at: '18:30',
-          price_label: '6,000원',
-          photo_url: null,
-          notices: [],
-          items: [item('백미밥'), item('돼지김치찌개', { tags: ['국물', '매운맛'] }), item('계란말이'), item('배추김치')],
-        },
-      ],
-    },
-    {
-      id: 'faculty_hall',
-      name: '교수회관 돌담식당',
-      location: '교수회관',
-      status: 'closed',
-      last_updated: null,
-      meals: [
-        {
-          meal: 'lunch',
-          open_at: '10:30',
-          close_at: '15:00',
-          price_label: '8,000원 (구성원 7,000원)',
-          photo_url: null,
-          notices: [],
-          items: [
-            item('돌담아래순두부', { group: '돌담 밥상', tags: ['국물'] }),
-            item('제주도새기국밥', { group: '돌담 밥상', tags: ['국물', '고기'] }),
-            item('장인떡만둣국(고기)', { group: '돌담 밥상', status: 'sold_out', tags: ['국물', '고기'] }),
-            item('장인떡만둣국(김치)', { group: '돌담 밥상', tags: ['국물', '매운맛'] }),
-            item('제주돔베고기국수', { group: '돌담 국수', tags: ['면', '고기'] }),
-            item('들기름비빔국수', { group: '돌담 국수', tags: ['면', '채소'] }),
-          ],
-        },
-      ],
-    },
-  ];
+/** date 가 null 이면 고정 메뉴 (운영 요일이면 매일 나옴) */
+interface Row {
+  id: number;
+  cafeteria_id: CafeteriaId;
+  date: string | null;
+  meal_type: MealType;
+  name: string;
 }
 
 interface Store {
   date: string;
-  cafeterias: CafeteriaMenus[];
-  feedback: { id: string; type: FeedbackType; cafeteria_id?: CafeteriaId; content: string; created_at: string }[];
+  nextId: number;
+  items: Row[];
+  soldOuts: Record<string, SoldOut>; // `${itemId}|${date}`
+  photos: Record<string, string>; // `${cafeteriaId}|${date}|${meal}`
+  feedbacks: (FeedbackBody & { id: number; status: string; created_at: string })[];
+  chatCount: number;
+}
+
+function seed(today: string): Store {
+  const s: Store = { date: today, nextId: 1, items: [], soldOuts: {}, photos: {}, feedbacks: [], chatCount: 0 };
+  const add = (cafeteria_id: CafeteriaId, date: string | null, meal_type: MealType, names: string[]) =>
+    names.map((name) => {
+      const r = { id: s.nextId++, cafeteria_id, date, meal_type, name };
+      s.items.push(r);
+      return r;
+    });
+  const faculty = add(1, null, 'lunch', ['돌담아래순두부', '제주도새기국밥', '장인떡만둣국(고기)', '장인떡만둣국(김치)', '제주돔베고기국수', '들기름비빔국수']);
+  for (const meal of ['lunch', 'dinner'] as const)
+    add(3, null, meal, ['소불고기덮밥', '바사삭등심가츠', '연어동', '새우튀김우동', '얼큰김치우동', '꼬지어묵우동', '새우튀김', '치킨가라아게']);
+  add(2, today, 'simple', ['우리밀빵', '후랑크소시지', '요플레']);
+  add(2, today, 'breakfast', ['백미밥', '소고기무국', '미트볼카레조림', '배추김치']);
+  const lunch = add(2, today, 'lunch', ['간짜장', '짬뽕국', '수제흑돈탕수육', '추가밥', '그린샐러드&드레싱']);
+  add(2, today, 'dinner', ['백미밥', '돼지김치찌개', '계란말이', '배추김치']);
+
+  s.soldOuts[`${lunch[2].id}|${today}`] = { at: `${today}T12:32:00+09:00`, substitute: '군만두' };
+  s.soldOuts[`${faculty[2].id}|${today}`] = { at: `${today}T11:50:00+09:00`, substitute: null }; // 장인떡만둣국(고기)
+  s.feedbacks.push({
+    id: 1, kind: 'cafeteria', cafeteria_id: 2, meal_type: 'lunch', status: 'accepted',
+    content: '돈가스 2개밖에 안 줘요. 5개 주세요!', created_at: `${addDays(today, -1)}T12:40:00+09:00`,
+  });
+  return s;
 }
 
 let memory: Store | null = null;
@@ -128,24 +85,17 @@ function load(): Store {
   const today = kstDate();
   if (memory && memory.date === today) return memory;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Store;
-      if (parsed.date === today) {
-        memory = parsed;
-        return parsed;
-      }
-    }
+    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as Store | null;
+    if (parsed?.date === today) return (memory = parsed);
   } catch {
     /* 저장소를 못 쓰면 메모리만 쓴다 */
   }
-  memory = { date: today, cafeterias: seed(today), feedback: [] };
+  memory = seed(today);
   save();
   return memory;
 }
 
 function save() {
-  if (!memory) return;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(memory));
   } catch {
@@ -155,134 +105,177 @@ function save() {
 
 const delay = <T,>(v: T, ms = 150) => new Promise<T>((r) => setTimeout(() => r(structuredClone(v)), ms));
 
-function findCafe(id: CafeteriaId): CafeteriaMenus {
-  const c = load().cafeterias.find((x) => x.id === id);
-  if (!c) throw new Error(`UNKNOWN_CAFETERIA: ${id}`);
+/** 토큰 대신 저장된 로그인 정보로 내 식당을 찾는다 (실제 서버의 401 과 같게) */
+function me(): Cafeteria {
+  const c = CAFETERIAS.find((x) => x.id === loadSession()?.cafeteria.id);
+  if (!c) throw new ApiError(401, '다시 로그인해 주세요.');
   return c;
 }
 
-function findMeal(id: CafeteriaId, meal: MealCode): Meal {
-  const m = findCafe(id).meals.find((x) => x.meal === meal);
-  if (!m) throw new Error(`NO_MENU: ${id} ${meal}`);
-  return m;
+function notFixed(c: Cafeteria) {
+  if (c.menu_fixed) throw new ApiError(403, '고정 메뉴 식당은 메뉴를 등록하지 않습니다.');
 }
 
-function fileToDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
+function checkMeal(c: Cafeteria, meal: MealType) {
+  if (!c.meal_types.includes(meal)) throw new ApiError(400, `이 식당에 없는 끼니입니다: ${meal}`);
+}
+
+function myItem(itemId: number): Row {
+  const it = load().items.find((i) => i.id === itemId && i.cafeteria_id === me().id);
+  if (!it) throw new ApiError(404, '이 식당의 메뉴가 아닙니다.');
+  return it;
+}
+
+const fileToDataUrl = (file: File) =>
+  new Promise<string>((resolve, reject) => {
     const r = new FileReader();
     r.onload = () => resolve(String(r.result));
     r.onerror = () => reject(r.error);
     r.readAsDataURL(file);
   });
-}
-
-function touch(c: CafeteriaMenus) {
-  c.last_updated = kstISO();
-  save();
-}
-
-function withStatus(c: CafeteriaMenus): CafeteriaMenus {
-  return { ...c, status: statusAt(c).status };
-}
 
 export const mockApi = {
   // ---------- 학생 (로그인 없음) ----------
 
-  /** GET /cafeterias?at= */
-  async getCafeterias(): Promise<CafeteriasResponse> {
-    const s = load();
-    return delay({
-      as_of: kstISO(),
-      cafeterias: s.cafeterias.map((c) => {
-        const { status, meal } = statusAt(c);
-        return {
-          id: c.id,
-          name: c.name,
-          status,
-          current_meal: status === 'open' && meal ? meal.meal : null,
-          sold_out: meal ? meal.items.filter((i) => i.status === 'sold_out').map((i) => i.name) : [],
-          notices: meal ? meal.notices.map(({ text, updated_at }) => ({ text, updated_at })) : [],
-          last_updated: c.last_updated,
-        };
-      }),
-    });
+  /** GET /api/cafeterias */
+  async getCafeterias(): Promise<Cafeteria[]> {
+    return delay(CAFETERIAS);
   },
 
-  /** GET /cafeterias/{id}/menus?date=&meal=  (id를 비우면 전체) */
-  async getMenus(params: { cafeteriaId?: CafeteriaId; meal?: MealCode } = {}): Promise<MenusResponse> {
+  /** GET /api/menus — 백엔드 get_menus 와 같은 규칙 */
+  async getMenus(p: MenusQuery = {}): Promise<MenusResponse> {
     const s = load();
-    const list = s.cafeterias
-      .filter((c) => !params.cafeteriaId || c.id === params.cafeteriaId)
-      .map(withStatus)
-      .map((c) => (params.meal ? { ...c, meals: c.meals.filter((m) => m.meal === params.meal) } : c));
-    return delay({ date: s.date, cafeterias: list });
+    let start = p.date ?? s.date;
+    let end = start;
+    if (p.from || p.to) {
+      if (p.date || !(p.from && p.to)) throw new ApiError(400, '기간은 from과 to를 함께 써야 하고, date와 같이 쓸 수 없습니다.');
+      [start, end] = [p.from, p.to];
+      if (start > end || addDays(start, 13) < end) throw new ApiError(400, '기간은 from ≤ to, 최대 14일입니다.');
+    }
+    const days: MenusResponse['days'] = [];
+    for (let d = start; d <= end; d = addDays(d, 1)) {
+      const cafeterias = CAFETERIAS.filter((c) => p.cafeteria_id == null || c.id === p.cafeteria_id).map((c) => {
+        const open = c.open_weekdays.includes(isoWeekday(d));
+        const meals = c.meal_types
+          .filter((mt) => !p.meal_type || mt === p.meal_type)
+          .map((mt) => {
+            const mine = s.items.filter((i) => i.cafeteria_id === c.id && i.meal_type === mt);
+            const todays = [...mine.filter((i) => i.date === d), ...(open ? mine.filter((i) => i.date === null) : [])];
+            return {
+              meal_type: mt,
+              photo_url: s.photos[`${c.id}|${d}|${mt}`] ?? null,
+              items: todays.map((i) => ({ id: i.id, name: i.name, sold_out: s.soldOuts[`${i.id}|${d}`] ?? null })),
+            };
+          })
+          .filter((m) => m.items.length || m.photo_url);
+        return { id: c.id, name: c.name, meals };
+      });
+      days.push({ date: d, cafeterias });
+    }
+    return delay({ days });
   },
 
-  /** POST /feedback */
-  async postFeedback(body: { type: FeedbackType; cafeteria_id?: CafeteriaId; content: string }) {
+  /** POST /api/feedbacks — 실제 서버처럼 언제나 pending 으로 답한다 */
+  async postFeedback(body: FeedbackBody): Promise<FeedbackResult> {
+    if (!body.content || body.content.length > 1000) throw new ApiError(422, '의견은 1~1000자로 써 주세요.');
+    if (body.kind === 'cafeteria' && body.cafeteria_id == null) throw new ApiError(422, '식당 의견에는 cafeteria_id가 필요합니다.');
     const s = load();
-    const entry = { id: uid('f'), created_at: kstISO(), ...body };
-    s.feedback.push(entry);
+    const id = s.feedbacks.length + 1;
+    s.feedbacks.push({ ...body, id, status: 'pending', created_at: kstISO() });
     save();
-    return delay({ id: entry.id });
+    return delay({ id, status: 'pending' as const });
+  },
+
+  /** POST /api/chat — 하루 2회 */
+  async chat(message: string): Promise<ChatResult> {
+    if (!message || message.length > 500) throw new ApiError(422, '질문은 1~500자로 써 주세요.');
+    const s = load();
+    if (s.chatCount >= 2) throw new ApiError(429, '오늘 질문 횟수를 다 썼어요.', { guide_url: '/claude-guide' });
+    s.chatCount++;
+    save();
+    return delay({ reply: `(가짜 답변) "${message}" — 서버를 연결하면 제미나이가 답해요.`, remaining: 2 - s.chatCount }, 400);
   },
 
   // ---------- 식당 (대표 폰) ----------
 
-  async login(cafeteriaId: CafeteriaId, pin: string): Promise<{ token: string }> {
+  /** POST /api/owner/login */
+  async login(slug: string, pin: string): Promise<LoginResult> {
     await delay(null, 250);
-    if (MOCK_PINS[cafeteriaId] !== pin) throw new Error('PIN_MISMATCH');
-    return { token: `mock-${cafeteriaId}` };
+    const l = MOCK_LOGINS[slug];
+    if (!l) throw new ApiError(404, '없는 식당 링크입니다.');
+    // ponytail: 5번 틀리면 잠그는 규칙은 서버에만 있다
+    if (l.pin !== pin) throw new ApiError(401, 'PIN이 올바르지 않습니다.');
+    const { open_weekdays: _, ...cafeteria } = CAFETERIAS.find((c) => c.id === l.cafeteriaId)!;
+    return { token: `mock-${l.cafeteriaId}`, cafeteria };
   },
 
-  async getOwnerToday(cafeteriaId: CafeteriaId): Promise<CafeteriaMenus> {
-    return delay(withStatus(findCafe(cafeteriaId)));
+  /** POST /api/owner/menus/parse — 글은 한 줄에 메뉴 하나로, 사진은 예시 초안으로 */
+  async parseMenus(src: { image: File } | { text: string }): Promise<{ items: DraftItem[] }> {
+    const c = me();
+    notFixed(c);
+    const meal_type = c.meal_types.includes('lunch') ? 'lunch' : c.meal_types[0];
+    const names = 'text' in src ? src.text.split('\n').map((t) => t.trim()).filter(Boolean) : ['떡갈비', '소고기무국'];
+    return delay({ items: names.map((name) => ({ date: kstDate(), meal_type, name })) }, 600);
   },
 
-  async setItemStatus(cafeteriaId: CafeteriaId, meal: MealCode, itemId: string, status: ItemStatus) {
-    const m = findMeal(cafeteriaId, meal);
-    const it = m.items.find((i) => i.id === itemId);
-    if (it) it.status = status;
-    touch(findCafe(cafeteriaId));
-    return delay(withStatus(findCafe(cafeteriaId)), 80);
+  /** PUT /api/owner/menus — 요청에 든 날짜의 메뉴를 통째로 바꾼다 (품절 기록도 같이 지움) */
+  async saveMenus(items: DraftItem[]): Promise<{ dates: string[] }> {
+    const c = me();
+    notFixed(c);
+    items.forEach((i) => checkMeal(c, i.meal_type));
+    const s = load();
+    const dates = [...new Set(items.map((i) => i.date))].sort();
+    const gone = new Set(s.items.filter((i) => i.cafeteria_id === c.id && i.date && dates.includes(i.date)).map((i) => i.id));
+    s.items = s.items.filter((i) => !gone.has(i.id));
+    for (const k of Object.keys(s.soldOuts)) if (gone.has(Number(k.split('|')[0]))) delete s.soldOuts[k];
+    for (const i of items) s.items.push({ id: s.nextId++, cafeteria_id: c.id, ...i });
+    save();
+    return delay({ dates }, 250);
   },
 
-  async setMealSoldOut(cafeteriaId: CafeteriaId, meal: MealCode, soldOut: boolean) {
-    findMeal(cafeteriaId, meal).items.forEach((i) => (i.status = soldOut ? 'sold_out' : 'on_sale'));
-    touch(findCafe(cafeteriaId));
-    return delay(withStatus(findCafe(cafeteriaId)), 80);
+  /** POST /api/owner/photos — 오늘 날짜로 저장, 같은 끼니면 덮어쓴다 */
+  async uploadPhoto(meal_type: MealType, image: File): Promise<{ meal_type: MealType; photo_url: string }> {
+    const c = me();
+    if (c.menu_fixed) throw new ApiError(403, '고정 메뉴 식당은 사진을 등록하지 않습니다.');
+    checkMeal(c, meal_type);
+    if (image.size > 10 * 1024 * 1024) throw new ApiError(413, '사진은 10MB까지 올릴 수 있습니다.');
+    if (!['image/jpeg', 'image/png'].includes(image.type)) throw new ApiError(400, 'jpg 또는 png 사진만 올릴 수 있습니다.');
+    const s = load();
+    const photo_url = await fileToDataUrl(image);
+    s.photos[`${c.id}|${s.date}|${meal_type}`] = photo_url;
+    save();
+    return delay({ meal_type, photo_url }, 250);
   },
 
-  async saveTodayMenu(
-    cafeteriaId: CafeteriaId,
-    meal: MealCode,
-    body: { items: { id?: string; name: string; price: number | null }[]; photo?: File | null },
-  ) {
-    const m = findMeal(cafeteriaId, meal);
-    m.items = body.items.map((x) => {
-      const prev = m.items.find((p) => p.id === x.id);
-      return prev ? { ...prev, name: x.name, price: x.price } : item(x.name, { price: x.price });
-    });
-    if (body.photo !== undefined) {
-      m.photo_url = body.photo ? await fileToDataUrl(body.photo) : null;
-      m.photo_uploaded_at = body.photo ? kstISO() : null;
-    }
-    touch(findCafe(cafeteriaId));
-    return delay(withStatus(findCafe(cafeteriaId)), 250);
+  /** PUT /api/owner/sold-outs/{id} — 이미 품절이면 대체 메뉴만 고친다 (시각 유지) */
+  async setSoldOut(menuItemId: number, substitute?: string | null): Promise<SoldOutResult> {
+    const it = myItem(menuItemId);
+    const s = load();
+    if (it.date !== null && it.date !== s.date) throw new ApiError(400, '오늘 메뉴만 품절로 바꿀 수 있습니다.');
+    const key = `${menuItemId}|${s.date}`;
+    s.soldOuts[key] = { at: s.soldOuts[key]?.at ?? kstISO(), substitute: substitute || null };
+    save();
+    return delay({ menu_item_id: menuItemId, ...s.soldOuts[key] }, 80);
   },
 
-  async postNotice(cafeteriaId: CafeteriaId, meal: MealCode, text: string) {
-    const m = findMeal(cafeteriaId, meal);
-    m.notices = [{ id: uid('n'), text, updated_at: kstISO() }, ...m.notices];
-    touch(findCafe(cafeteriaId));
-    return delay(withStatus(findCafe(cafeteriaId)), 200);
+  /** DELETE /api/owner/sold-outs/{id} */
+  async clearSoldOut(menuItemId: number): Promise<void> {
+    myItem(menuItemId);
+    const s = load();
+    delete s.soldOuts[`${menuItemId}|${s.date}`];
+    save();
+    await delay(null, 80);
   },
 
-  async deleteNotice(cafeteriaId: CafeteriaId, meal: MealCode, noticeId: string) {
-    const m = findMeal(cafeteriaId, meal);
-    m.notices = m.notices.filter((n) => n.id !== noticeId);
-    touch(findCafe(cafeteriaId));
-    return delay(withStatus(findCafe(cafeteriaId)), 120);
+  /** GET /api/owner/feedbacks — 관리자가 '반영'으로 고른 내 식당 의견 */
+  async getOwnerFeedbacks(): Promise<OwnerFeedback[]> {
+    const id = me().id;
+    // ponytail: 서버의 '오늘 처음 본 것만' 규칙(shown_at)은 생략. 가짜 데이터에선 반영된 것을 늘 보여준다
+    return delay(
+      load()
+        .feedbacks.filter((f) => f.kind === 'cafeteria' && f.cafeteria_id === id && f.status === 'accepted')
+        .map((f) => ({ id: f.id, meal_type: f.meal_type ?? null, content: f.content, created_at: f.created_at })),
+    );
   },
 
   /** 시연을 처음 상태로 되돌린다 */
@@ -295,5 +288,3 @@ export const mockApi = {
     }
   },
 };
-
-export { MEAL_LABEL };

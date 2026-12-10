@@ -1,4 +1,4 @@
-// 모든 시각은 KST(+09:00) 기준 (노션 공통규칙)
+// 모든 시각은 KST(+09:00) 기준 (api-spec 공통 규칙)
 
 const KST_OFFSET_MIN = 9 * 60;
 
@@ -68,6 +68,14 @@ export function toMin(hhmm: string): number {
   return h * 60 + m;
 }
 
-export function formatPrice(price: number | null): string {
-  return price == null ? '' : `${price.toLocaleString('ko-KR')}원`;
+/** "2026-12-08" → 1(월) … 7(일). 백엔드 open_weekdays 와 같은 번호 */
+export function isoWeekday(date: string): number {
+  const [y, mo, da] = date.split('-').map(Number);
+  return new Date(Date.UTC(y, mo - 1, da)).getUTCDay() || 7;
+}
+
+/** "2026-12-08" 에 n일 더하기 */
+export function addDays(date: string, n: number): string {
+  const [y, mo, da] = date.split('-').map(Number);
+  return new Date(Date.UTC(y, mo - 1, da + n)).toISOString().slice(0, 10);
 }

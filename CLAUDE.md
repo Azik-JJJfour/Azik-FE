@@ -62,6 +62,6 @@ GitHub 저장소의 코드 제출 마감은 **12월 20일(일) 23:59**다. **12�
 ## 프론트엔드 작업 메모
 
 - 화면은 `src/api/client.ts`의 `api`만 부른다. `VITE_API_BASE`가 없으면 가짜 데이터(`src/api/mock.ts`)로 동작한다.
-- 코드값(식당 id, 끼니 코드, `on_sale`/`sold_out`)은 노션 'MCP 설계안 > 공통규칙'과 Azik-BE `docs/api-spec.md`를 따른다.
+- 주소·코드값(식당 id는 숫자, 끼니는 `simple`/`breakfast`/`lunch`/`dinner`)·응답 모양은 Azik-BE `docs/api-spec.md`를 따른다. 노션 MCP 설계안과 다르면 api-spec이 기준이다.
 - 시각은 모두 KST(+09:00)로 다루고, 현재 시각은 `src/api/time.ts`의 `now()`로 얻는다.
 - 색은 피그마 '컬러 시안 > 시안 B 녹차 그린'을 `src/styles.css`의 CSS 변수로만 쓴다.
