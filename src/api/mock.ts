@@ -14,6 +14,7 @@ import type {
   MealType,
   MenusQuery,
   MenusResponse,
+  Notice,
   OwnerFeedback,
   SoldOut,
   SoldOutResult,
@@ -83,6 +84,7 @@ interface Store {
   soldOuts: Record<string, SoldOut>; // `${itemId}|${date}`
   photos: Record<string, { url: string; at: string }>; // `${cafeteriaId}|${date}|${meal}`
   notes?: Record<string, string>; // `${cafeteriaId}|${date}|${meal}` → 안내 문구
+  notices?: (Notice & { cafeteria_id: CafeteriaId; date: string; meal_type: MealType })[]; // 끼니 전체 긴급공지
   feedbacks: (FeedbackBody & { id: number; status: string; created_at: string })[];
   chatCount: number;
 }
@@ -198,12 +200,15 @@ export const mockApi = {
             return {
               meal_type: mt,
               note: s.notes?.[`${c.id}|${d}|${mt}`] ?? null,
+              notices: (s.notices ?? [])
+                .filter((n) => n.cafeteria_id === c.id && n.date === d && n.meal_type === mt)
+                .map(({ id, at, content }) => ({ id, at, content })),
               photo_url: s.photos[`${c.id}|${d}|${mt}`]?.url ?? null,
               photo_uploaded_at: s.photos[`${c.id}|${d}|${mt}`]?.at ?? null,
               items: todays.map((i) => ({ id: i.id, name: i.name, corner: i.corner, fixed: i.date === null, sold_out: s.soldOuts[`${i.id}|${d}`] ?? null })),
             };
           })
-          .filter((m) => m.items.length || m.photo_url || m.note);
+          .filter((m) => m.items.length || m.photo_url || m.note || m.notices.length);
         return { id: c.id, name: c.name, meals };
       });
       days.push({ date: d, cafeterias });
@@ -327,6 +332,28 @@ export const mockApi = {
     myItem(menuItemId);
     const s = load();
     delete s.soldOuts[`${menuItemId}|${s.date}`];
+    save();
+    await delay(null, 80);
+  },
+
+  /** POST /api/owner/notices — 오늘 날짜로 올린다. 메뉴가 없는 끼니에도 올릴 수 있다 */
+  async postNotice(meal_type: MealType, content: string): Promise<Notice & { meal_type: MealType }> {
+    const c = me();
+    checkMeal(c, meal_type);
+    content = content.trim();
+    if (!content || content.length > 100) throw new ApiError(422, '공지는 1~100자로 써 주세요.');
+    const s = load();
+    const n = { id: s.nextId++, at: kstISO(), content };
+    (s.notices ??= []).push({ ...n, cafeteria_id: c.id, date: s.date, meal_type });
+    save();
+    return delay({ ...n, meal_type }, 80);
+  },
+
+  /** DELETE /api/owner/notices/{id} — 남의 식당 공지나 이미 내린 공지면 아무것도 지우지 않는다 */
+  async deleteNotice(id: number): Promise<void> {
+    const c = me();
+    const s = load();
+    s.notices = (s.notices ?? []).filter((n) => !(n.id === id && n.cafeteria_id === c.id));
     save();
     await delay(null, 80);
   },

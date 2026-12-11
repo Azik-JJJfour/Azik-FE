@@ -48,9 +48,17 @@ export interface MenuItem {
   sold_out: SoldOut | null;
 }
 
+/** 식당이 그 끼니 전체에 직접 쓴 긴급공지 ("30분 일찍 마감합니다"). 그날 올린 것만 온다 */
+export interface Notice {
+  id: number;
+  at: string; // ISO 8601 (+09:00)
+  content: string; // 1~100자
+}
+
 export interface Meal {
   meal_type: MealType;
   note: string | null; // 식당이 적은 안내 "50개 한정", "미운영". 메뉴 없이 안내만 있을 수도 있다
+  notices: Notice[]; // 올린 순서대로. 메뉴 없이 공지만 있을 수도 있다
   photo_url: string | null;
   photo_uploaded_at: string | null;
   items: MenuItem[];

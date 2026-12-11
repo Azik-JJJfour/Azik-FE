@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import { dateLabel, kstDate, kstISO } from '../api/time';
@@ -33,7 +33,40 @@ function shouldAskA2hs(firstLogin: boolean): boolean {
   }
 }
 
-/** R3 품절: 끼니별 메뉴를 판매중/품절로 바꾼다 */
+const MAX_SUB = 20;
+
+/** 품절 칸 바로 아래에서 대신 나오는 메뉴를 적는다. 비우고 저장하면 대체 메뉴가 지워진다 */
+function SubstituteForm({ item, onSave }: { item: MenuItem; onSave: (substitute: string | null) => void }) {
+  const saved = item.sold_out?.substitute ?? '';
+  const [text, setText] = useState(saved);
+  const value = text.trim();
+  return (
+    <form
+      className="sub-form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (value !== saved) onSave(value || null);
+      }}
+    >
+      <span className="section-label" aria-hidden="true">
+        대체 메뉴
+      </span>
+      <input
+        className="input"
+        aria-label={`${item.name} 대신 나오는 메뉴`}
+        value={text}
+        maxLength={MAX_SUB}
+        placeholder="예: 군만두"
+        onChange={(e) => setText(e.target.value)}
+      />
+      <button type="submit" className="btn-sm" disabled={value === saved}>
+        저장
+      </button>
+    </form>
+  );
+}
+
+/** R3 품절: 끼니별 메뉴를 판매중/품절로 바꾸고, 품절이면 대체 메뉴를 적는다 */
 export default function SoldOutPage() {
   const { cafeteria, today, setToday, reload, failMessage } = useOwner();
   const navigate = useNavigate();
@@ -79,6 +112,10 @@ export default function SoldOutPage() {
     });
   }
 
+  async function saveSubstitute(item: MenuItem, substitute: string | null) {
+    if (await apply(item, true, substitute)) snack.show(substitute ? '대체 메뉴를 학생 화면에 올렸어요' : '대체 메뉴를 지웠어요');
+  }
+
   async function soldOutAll() {
     setConfirmAll(false);
     const targets = items.filter((i) => !i.sold_out);
@@ -121,12 +158,15 @@ export default function SoldOutPage() {
               <div key={g.corner ?? '-'}>
                 {g.corner && <p className="section-label corner-label">{g.corner}</p>}
                 {g.items.map((item) => (
-                  <div key={item.id} className="row">
-                    <span className={`row__name row__name--bold${item.sold_out ? ' is-soldout' : ''}`}>{item.name}</span>
-                    <button type="button" className="toggle" aria-pressed={!!item.sold_out} onClick={() => toggle(item)}>
-                      {item.sold_out ? '품절' : '판매중'}
-                    </button>
-                  </div>
+                  <Fragment key={item.id}>
+                    <div className="row">
+                      <span className={`row__name row__name--bold${item.sold_out ? ' is-soldout' : ''}`}>{item.name}</span>
+                      <button type="button" className="toggle" aria-pressed={!!item.sold_out} onClick={() => toggle(item)}>
+                        {item.sold_out ? '품절' : '판매중'}
+                      </button>
+                    </div>
+                    {item.sold_out && <SubstituteForm item={item} onSave={(s) => saveSubstitute(item, s)} />}
+                  </Fragment>
                 ))}
               </div>
             ))}
