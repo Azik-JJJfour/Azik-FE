@@ -50,6 +50,7 @@ export interface MenuItem {
 
 export interface Meal {
   meal_type: MealType;
+  note: string | null; // 식당이 적은 안내 "50개 한정", "미운영". 메뉴 없이 안내만 있을 수도 있다
   photo_url: string | null;
   photo_uploaded_at: string | null;
   items: MenuItem[];
@@ -105,6 +106,13 @@ export interface DraftItem {
   date: string;
   meal_type: MealType;
   name: string;
+}
+
+/** 끼니별 안내 문구 (parse 응답·메뉴 저장 공통) */
+export interface DraftNote {
+  date: string;
+  meal_type: MealType;
+  note: string;
 }
 
 export interface SoldOutResult {

@@ -10,8 +10,11 @@ import { InlineMenu, MealPhoto, MenuCards, Notices } from './parts';
 
 /** 카드에 보여줄 끼니: 운영 시간으로 고른 지금 끼니, 그 끼니 메뉴가 없으면 메뉴가 있는 첫 끼니 */
 function cardMeal(c: Cafeteria, menus: CafeteriaMenus | undefined): Meal | undefined {
-  const want = mealNow(c);
-  return menus?.meals.find((m) => m.meal_type === want) ?? menus?.meals.find((m) => m.items.length);
+  const want = menus?.meals.find((m) => m.meal_type === mealNow(c));
+  if (want?.items.length) return want;
+  // 간편식은 안내만 있고 조식은 파는 시간처럼, 지금 하는 다른 끼니에 메뉴가 있으면 그쪽을 보여준다
+  const open = menus?.meals.find((m) => m.items.length && mealState(c, m.meal_type) === 'open');
+  return open ?? want ?? menus?.meals.find((m) => m.items.length);
 }
 
 /** S1 학생 홈: 지금 운영 중인 식당(또는 전체)의 오늘 메뉴 */
@@ -99,7 +102,7 @@ function CafeCard({ c, meal }: { c: Cafeteria; meal: Meal | undefined }) {
       )}
       <CafeTitle c={c} />
       <Notices meal={meal} />
-      {!c.menu_fixed && (meal?.items.length ? <InlineMenu items={meal.items} /> : <p className="sub">오늘 메뉴가 아직 없어요</p>)}
+      {!c.menu_fixed && (meal?.items.length ? <InlineMenu items={meal.items} /> : !meal?.note && <p className="sub">오늘 메뉴가 아직 없어요</p>)}
       {meal && hoursOf(c, meal.meal_type)?.price_label && <p className="cafe-card__price">{hoursOf(c, meal.meal_type)!.price_label}</p>}
     </Link>
   );
@@ -116,7 +119,7 @@ function ClosedRow({ c, meal }: { c: Cafeteria; meal: Meal | undefined }) {
         <span className="cafe-row__right">{statusText(c)}</span>
       </span>
       <span className="cafe-row__menu" style={{ display: 'block' }}>
-        {summary || '오늘 메뉴가 아직 없어요'}
+        {summary || meal?.note || '오늘 메뉴가 아직 없어요'}
       </span>
     </Link>
   );

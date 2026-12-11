@@ -108,7 +108,7 @@ export default function CafeteriaPage() {
         )}
       </div>
 
-      {c && tab === 'today' && meal && mealType && (
+      {c && tab === 'today' && !!meal?.items.length && mealType && (
         <div className="bottom-cta">
           <Link
             to={`/cafeterias/${c.id}/rate?meal=${mealType}`}

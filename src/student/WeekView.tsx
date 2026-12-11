@@ -21,7 +21,7 @@ export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
   const data = useMenus({ from: monday, to: days[6], cafeteria_id: cafeteria.id });
 
   const day = data?.days.find((d) => d.date === picked);
-  const meals = menusOf(day ? [day] : undefined, cafeteria.id)?.meals.filter((m) => m.items.length) ?? [];
+  const meals = menusOf(day ? [day] : undefined, cafeteria.id)?.meals.filter((m) => m.items.length || m.note) ?? [];
 
   return (
     <>
@@ -52,6 +52,7 @@ export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
               {picked === today && mealState(cafeteria, m.meal_type) === 'open' && <span className="badge-now">지금</span>}
               <span className="week-meal__hours">{hoursText(hoursOf(cafeteria, m.meal_type, picked))}</span>
             </div>
+            {m.note && <p className="notice">{m.note}</p>}
             <div className="item-chips">
               {m.items.map((i) => (
                 <span key={i.id} className={`item-chip${i.sold_out ? ' is-soldout' : ''}`}>

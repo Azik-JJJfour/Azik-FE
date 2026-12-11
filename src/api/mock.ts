@@ -7,6 +7,7 @@ import type {
   CafeteriaId,
   ChatResult,
   DraftItem,
+  DraftNote,
   FeedbackBody,
   FeedbackResult,
   LoginResult,
@@ -81,6 +82,7 @@ interface Store {
   items: Row[];
   soldOuts: Record<string, SoldOut>; // `${itemId}|${date}`
   photos: Record<string, { url: string; at: string }>; // `${cafeteriaId}|${date}|${meal}`
+  notes?: Record<string, string>; // `${cafeteriaId}|${date}|${meal}` → 안내 문구
   feedbacks: (FeedbackBody & { id: number; status: string; created_at: string })[];
   chatCount: number;
 }
@@ -195,12 +197,13 @@ export const mockApi = {
             const todays = [...mine.filter((i) => i.date === d), ...(open ? mine.filter((i) => i.date === null) : [])];
             return {
               meal_type: mt,
+              note: s.notes?.[`${c.id}|${d}|${mt}`] ?? null,
               photo_url: s.photos[`${c.id}|${d}|${mt}`]?.url ?? null,
               photo_uploaded_at: s.photos[`${c.id}|${d}|${mt}`]?.at ?? null,
               items: todays.map((i) => ({ id: i.id, name: i.name, corner: i.corner, fixed: i.date === null, sold_out: s.soldOuts[`${i.id}|${d}`] ?? null })),
             };
           })
-          .filter((m) => m.items.length || m.photo_url);
+          .filter((m) => m.items.length || m.photo_url || m.note);
         return { id: c.id, name: c.name, meals };
       });
       days.push({ date: d, cafeterias });
@@ -260,16 +263,23 @@ export const mockApi = {
   },
 
   /** POST /api/owner/menus/parse — 글은 한 줄에 메뉴 하나로, 사진은 예시 초안으로 */
-  async parseMenus(src: { image: File } | { text: string }): Promise<{ items: DraftItem[] }> {
+  async parseMenus(src: { image: File } | { text: string }): Promise<{ items: DraftItem[]; notes: DraftNote[] }> {
     const c = me();
     notFixed(c);
     const meal_type = c.meal_types.includes('lunch') ? 'lunch' : c.meal_types[0];
-    const names = 'text' in src ? src.text.split('\n').map((t) => t.trim()).filter(Boolean) : ['떡갈비', '소고기무국'];
-    return delay({ items: names.map((name) => ({ date: kstDate(), meal_type, name })) }, 600);
+    if ('image' in src) {
+      const monday = addDays(kstDate(), 8 - isoWeekday(kstDate())); // 다음 주 월요일부터 7일치
+      const items = Array.from({ length: 7 }, (_, i) => addDays(monday, i)).flatMap((date) =>
+        ['백미밥', '소고기무국', '떡갈비', '배추김치'].map((name) => ({ date, meal_type, name })),
+      );
+      return delay({ items, notes: [{ date: monday, meal_type, note: '50개 한정' }] }, 1500);
+    }
+    const names = src.text.split('\n').map((t) => t.trim()).filter(Boolean);
+    return delay({ items: names.map((name) => ({ date: kstDate(), meal_type, name })), notes: [] }, 600);
   },
 
   /** PUT /api/owner/menus — 요청에 든 날짜의 메뉴를 통째로 바꾼다 (품절 기록도 같이 지움) */
-  async saveMenus(items: DraftItem[], extraDates: string[]): Promise<{ dates: string[] }> {
+  async saveMenus(items: DraftItem[], extraDates: string[], notes?: DraftNote[]): Promise<{ dates: string[] }> {
     const c = me();
     notFixed(c);
     items.forEach((i) => checkMeal(c, i.meal_type));
@@ -279,6 +289,10 @@ export const mockApi = {
     s.items = s.items.filter((i) => !gone.has(i.id));
     for (const k of Object.keys(s.soldOuts)) if (gone.has(Number(k.split('|')[0]))) delete s.soldOuts[k];
     for (const i of items) s.items.push({ id: s.nextId++, cafeteria_id: c.id, corner: null, ...i });
+    if (notes) {
+      const kept = Object.entries(s.notes ?? {}).filter(([k]) => !dates.some((d) => k.startsWith(`${c.id}|${d}|`)));
+      s.notes = Object.fromEntries([...kept, ...notes.map((n) => [`${c.id}|${n.date}|${n.meal_type}`, n.note])]);
+    }
     save();
     return delay({ dates }, 250);
   },

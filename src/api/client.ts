@@ -8,6 +8,7 @@ import type {
   Cafeteria,
   ChatResult,
   DraftItem,
+  DraftNote,
   FeedbackBody,
   FeedbackResult,
   LoginResult,
@@ -79,10 +80,12 @@ const httpApi = {
     const fd = new FormData();
     if ('image' in src) fd.append('image', src.image);
     else fd.append('text', src.text);
-    return http<{ items: DraftItem[] }>('/owner/menus/parse', { method: 'POST', body: fd }, true);
+    return http<{ items: DraftItem[]; notes: DraftNote[] }>('/owner/menus/parse', { method: 'POST', body: fd }, true);
   },
   /** dates: 메뉴를 전부 뺀 날도 비울 수 있게, 바꿀 날짜를 같이 보낸다 */
-  saveMenus: (items: DraftItem[], dates: string[]) => http<{ dates: string[] }>('/owner/menus', json('PUT', { items, dates }), true),
+  // notes 를 안 보내면 그 날짜의 안내 문구는 그대로 남는다
+  saveMenus: (items: DraftItem[], dates: string[], notes?: DraftNote[]) =>
+    http<{ dates: string[] }>('/owner/menus', json('PUT', { items, dates, notes }), true),
   uploadPhoto: (meal_type: MealType, image: File) => {
     const fd = new FormData();
     fd.append('meal_type', meal_type);
