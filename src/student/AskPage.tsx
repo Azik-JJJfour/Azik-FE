@@ -24,6 +24,18 @@ export default function AskPage() {
   const [text, setText] = useState('');
   const [limit, setLimit] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  // 글이 길어지면 입력칸을 늘린다 (최대 5줄, 그 뒤로는 칸 안에서 스크롤)
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 120)}px`;
+  }, [text]);
+
+
+  
   const waiting = msgs.at(-1)?.from === 'wait';
 
   useEffect(() => {
@@ -101,13 +113,21 @@ export default function AskPage() {
           ask(text);
         }}
       >
-        <div className="composer">
-          <input
+          <textarea
+            ref={inputRef}
+            rows={1}
             value={text}
             maxLength={500}
             placeholder="메시지 보내기"
             aria-label="질문"
             onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => {
+              // Enter는 보내기, Shift+Enter는 줄바꿈 (한글 조합 중인 Enter는 무시)
+              if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                e.currentTarget.form?.requestSubmit();
+              }
+            }}
           />
           <button type="submit" aria-label="보내기" disabled={!text.trim() || waiting}>
             <Icon name="send" />
