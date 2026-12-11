@@ -49,7 +49,7 @@ src/
 | 주소 | 화면 |
 |---|---|
 | `/` | S1 학생 홈 (지금 운영 중 / 전체) |
-| `/cafeterias/:id` | S2 식당 상세 (오늘 / 이번 주) |
+| `/cafeterias/:id` | S2 식당 상세 (오늘 / 주간) |
 | `/cafeterias/:id/rate?meal=` | S3 메뉴 평가 |
 | `/week` | 주간 메뉴 탭 |
 | `/feedback` | S4 건의, 오류 신고 |

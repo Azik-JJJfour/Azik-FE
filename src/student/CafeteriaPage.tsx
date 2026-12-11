@@ -7,7 +7,7 @@ import { isRated, menusOf, useMenus } from './data';
 import { MealPhoto, Notices, SoldOutBadge } from './parts';
 import WeekView from './WeekView';
 
-/** S2 식당 상세: 오늘(끼니별 사진·공지·메뉴)과 이번 주 */
+/** S2 식당 상세: 오늘(끼니별 사진·공지·메뉴)과 주간 메뉴 */
 export default function CafeteriaPage() {
   const id = Number(useParams().id);
   const [params, setParams] = useSearchParams();
@@ -49,7 +49,7 @@ export default function CafeteriaPage() {
           onChange={(v) => set('tab', v)}
           options={[
             { value: 'today', label: '오늘' },
-            { value: 'week', label: '이번 주' },
+            { value: 'week', label: '주간' },
           ]}
         />
 
