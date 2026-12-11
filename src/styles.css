@@ -279,6 +279,7 @@ a { color: inherit; text-decoration: none; }
 .ask-entry__count { font-size: 12px; font-weight: 700; color: var(--muted); }
 .cafe-card { display: flex; flex-direction: column; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--line); }
 .cafe-card__photo { height: 112px; }
+.cafe-card__photo:has(img) { height: auto; aspect-ratio: 4 / 3; }
 .cafe-title { display: flex; align-items: center; gap: 8px; }
 .cafe-title__name { font-size: 18px; font-weight: 700; line-height: 1.35; }
 .cafe-title__status { font-size: 12px; font-weight: 700; line-height: 1.5; color: var(--brand); }
