@@ -3,11 +3,11 @@ import { TabBar, TopBar } from '../components/ui';
 import { STUDENT_TABS, useMenus } from './data';
 import WeekView from './WeekView';
 
-/** 주간 메뉴 탭: 식당을 고르고 이번 주·다음 주 메뉴를 본다 */
+/** 주간 메뉴 탭: 식당을 고르고 이번 주·다음 주 메뉴를 본다. 메뉴가 늘 같은 식당(교수회관)은 뺀다 */
 export default function WeekPage() {
   const data = useMenus({});
   const [params, setParams] = useSearchParams();
-  const list = data?.cafeterias ?? [];
+  const list = data?.cafeterias.filter((c) => !c.menu_fixed) ?? [];
   const picked = list.find((c) => c.id === Number(params.get('c'))) ?? list[0];
 
   return (
