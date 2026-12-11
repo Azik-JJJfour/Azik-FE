@@ -86,7 +86,7 @@ export default function AskPage() {
           <div className="chat" aria-live="polite">
             {msgs.map((m, i) => (
               <p key={i} className={`bubble bubble--${m.from === 'me' ? 'me' : 'bot'}${m.from === 'wait' ? ' bubble--wait' : ''}`}>
-                {m.text}
+                {m.from === 'bot' ? <Bold text={m.text} /> : m.text}
               </p>
             ))}
             <div ref={endRef} />
@@ -153,5 +153,12 @@ export default function AskPage() {
         </Sheet>
       )}
     </div>
+  );
+}
+
+/** 답변 속 **굵게** 표시를 실제 굵은 글씨로 바꾼다 */
+function Bold({ text }: { text: string }) {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+    part.startsWith('**') && part.endsWith('**') && part.length > 4 ? <strong key={i}>{part.slice(2, -2)}</strong> : part,
   );
 }
