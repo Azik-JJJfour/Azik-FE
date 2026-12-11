@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api } from '../api/client';
 import { dateLabel, hhmmOf, kstDate, kstISO } from '../api/time';
 import { MEAL_LABEL, type CafeteriaMenus, type MealType } from '../api/types';
 import { Icon } from '../components/icons';
-import { Dialog, Segmented, Sheet, TopBar, useSnackbar } from '../components/ui';
+import { Dialog, Segmented, TopBar, useSnackbar } from '../components/ui';
 import { useMealParam, useOwner } from './context';
+import { AddSheet, EditSheet } from './MenuSheets';
 import { OwnerFoot } from './OwnerLayout';
 
 type Drafts = Record<string, string[]>;
@@ -12,13 +14,6 @@ type Drafts = Record<string, string[]>;
 // 고정 메뉴(1호관 상시 메뉴)는 서버가 날마다 붙이므로 뺀다. 같이 저장하면 올릴 때마다 늘어난다
 const namesOf = (c: CafeteriaMenus): Drafts =>
   Object.fromEntries(c.meals.map((m) => [m.meal_type, m.items.filter((i) => !i.fixed).map((i) => i.name)]));
-
-/** "군만두, 계란국" 처럼 쉼표나 줄바꿈으로 여러 개 */
-const splitNames = (text: string) =>
-  text
-    .split(/[,\n]/)
-    .map((t) => t.trim())
-    .filter(Boolean);
 
 /** R2 오늘 메뉴: 배식 사진과 오늘 메뉴를 학생 화면에 올린다 (1호관·6호관) */
 export default function TodayMenuPage() {
@@ -102,6 +97,11 @@ function MenuEditor({ initial }: { initial: CafeteriaMenus }) {
     <div className="screen">
       <TopBar title="오늘 메뉴" meta={`${cafeteria.name}, ${dateLabel(kstDate())}`} />
       <div className="screen__body">
+        <Link to="/owner/menu/week" className="week-entry">
+          <Icon name="tabWeek" />
+          <span>주간 식단표 등록</span>
+          <Icon name="chevron" />
+        </Link>
         {cafeteria.meal_types.length > 1 && (
           <Segmented
             label="끼니"
@@ -223,92 +223,5 @@ function MenuEditor({ initial }: { initial: CafeteriaMenus }) {
         </Dialog>
       )}
     </div>
-  );
-}
-
-/** R2-1 메뉴 고치기 */
-function EditSheet(props: { name: string; onClose: () => void; onSave: (v: string) => void; onRemove: () => void }) {
-  const [value, setValue] = useState(props.name);
-  return (
-    <Sheet onClose={props.onClose}>
-      <h2 className="sheet__title">메뉴 고치기</h2>
-      <label>
-        <span className="field-label" style={{ marginTop: 0 }}>
-          메뉴 이름
-        </span>
-        <input className="input" value={value} onChange={(e) => setValue(e.target.value)} autoFocus />
-      </label>
-      <button type="button" className="text-danger" onClick={props.onRemove}>
-        이 메뉴 빼기
-      </button>
-      <div className="actions">
-        <button type="button" className="btn btn--outline" onClick={props.onClose}>
-          취소
-        </button>
-        <button type="button" className="btn btn--primary" disabled={!value.trim()} onClick={() => props.onSave(value.trim())}>
-          저장
-        </button>
-      </div>
-    </Sheet>
-  );
-}
-
-/** R2-3 메뉴 한 번에 입력: 쉼표나 엔터로 여러 개 */
-function AddSheet(props: { onClose: () => void; onAdd: (names: string[]) => void }) {
-  const [chips, setChips] = useState<string[]>([]);
-  const [text, setText] = useState('');
-  const all = [...chips, ...splitNames(text)];
-
-  function onChange(v: string) {
-    // 쉼표를 치는 순간 앞부분을 칩으로 만든다
-    if (/[,\n]/.test(v)) {
-      const parts = v.split(/[,\n]/);
-      setChips((c) => [...c, ...parts.slice(0, -1).map((t) => t.trim()).filter(Boolean)]);
-      setText(parts.at(-1) ?? '');
-    } else setText(v);
-  }
-
-  return (
-    <Sheet onClose={props.onClose}>
-      <h2 className="sheet__title">메뉴 추가</h2>
-      <label>
-        <span className="field-label" style={{ marginTop: 0 }}>
-          메뉴 이름 <span className="muted" style={{ fontWeight: 400 }}>쉼표나 엔터로 여러 개</span>
-        </span>
-        <input
-          className="input"
-          value={text}
-          placeholder="군만두, 계란국"
-          autoFocus
-          onChange={(e) => onChange(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
-              e.preventDefault();
-              onChange(`${text},`);
-            }
-          }}
-        />
-      </label>
-      {chips.length > 0 && (
-        <div className="tag-chips">
-          {chips.map((c, i) => (
-            <span key={`${i}-${c}`} className="tag-chip">
-              {c}
-              <button type="button" aria-label={`${c} 지우기`} onClick={() => setChips(chips.filter((_, j) => j !== i))}>
-                <Icon name="remove" />
-              </button>
-            </span>
-          ))}
-        </div>
-      )}
-      <div className="actions">
-        <button type="button" className="btn btn--outline" onClick={props.onClose}>
-          취소
-        </button>
-        <button type="button" className="btn btn--primary" disabled={!all.length} onClick={() => props.onAdd(all)}>
-          {all.length ? `${all.length}개 추가` : '추가'}
-        </button>
-      </div>
-    </Sheet>
   );
 }

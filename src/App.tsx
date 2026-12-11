@@ -5,6 +5,7 @@ import OwnerLayout from './owner/OwnerLayout';
 import OwnerLogin from './owner/OwnerLogin';
 import SoldOutPage from './owner/SoldOutPage';
 import TodayMenuPage from './owner/TodayMenuPage';
+import WeekMenuPage from './owner/WeekMenuPage';
 import CafeteriaPage from './student/CafeteriaPage';
 import AskPage from './student/AskPage';
 import StudentFeedbackPage from './student/FeedbackPage';
@@ -32,6 +33,7 @@ export default function App() {
           <Route index element={<Navigate to="soldout" replace />} />
           <Route path="soldout" element={<SoldOutPage />} />
           <Route path="menu" element={<TodayMenuPage />} />
+          <Route path="menu/week" element={<WeekMenuPage />} />
           <Route path="notice" element={<NoticePage />} />
           <Route path="feedback" element={<FeedbackPage />} />
         </Route>
