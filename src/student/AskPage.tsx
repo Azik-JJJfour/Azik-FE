@@ -113,6 +113,7 @@ export default function AskPage() {
           ask(text);
         }}
       >
+        <div className="composer">
           <textarea
             ref={inputRef}
             rows={1}
