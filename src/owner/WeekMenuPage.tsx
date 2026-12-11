@@ -15,6 +15,9 @@ interface MealDraft {
 }
 type Menus = Record<string, ByMeal<MealDraft>>; // 날짜 → 끼니 → 메뉴와 안내
 
+/** 그 날짜에 메뉴나 안내가 하나라도 있는지 */
+const isFilled = (day: ByMeal<MealDraft> | undefined) => Object.values(day ?? {}).some((m) => m.names.length || m.note);
+
 const DOW = ['월', '화', '수', '목', '금', '토', '일'];
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 
@@ -65,11 +68,14 @@ function WeekEditor() {
       const menus: Menus = build((meal) => ({ names: names(meal, false), note: meal?.note ?? '' }));
       setSaved(menus);
       setDrafts(menus);
+      // 이번 주 남은 날에 메뉴가 없고 다음 주만 등록돼 있으면 다음 주를 먼저 보여준다
+      const first = days.find((d) => d >= today && isFilled(menus[d]));
+      if (first && first >= days[7]) setPicked(first);
       setFixed(build((meal) => names(meal, true)));
     } catch (e) {
       setLoadError(failMessage(e));
     }
-  }, [days, cafeteria.id, cafeteria.meal_types, failMessage]);
+  }, [days, today, cafeteria.id, cafeteria.meal_types, failMessage]);
 
   useEffect(() => {
     load();
@@ -168,6 +174,11 @@ function WeekEditor() {
   const week = days.indexOf(picked) < 7 ? 'this' : 'next';
   const shown = week === 'this' ? days.slice(0, 7) : days.slice(7);
   const past = picked < today;
+  const registered = (d: string) => isFilled(saved?.[d]);
+  const count = (list: string[]) => {
+    const n = list.filter(registered).length;
+    return n ? `, ${n}일 등록됨` : '';
+  };
   const menus = drafts[picked] ?? {};
   const editingName = editing && menus[editing.meal]?.names[editing.index];
 
@@ -214,8 +225,8 @@ function WeekEditor() {
                 value={week}
                 onChange={(w) => setPicked(w === 'next' ? days[7] : today)}
                 options={[
-                  { value: 'this', label: '이번 주' },
-                  { value: 'next', label: '다음 주' },
+                  { value: 'this', label: `이번 주${count(days.slice(0, 7))}` },
+                  { value: 'next', label: `다음 주${count(days.slice(7))}` },
                 ]}
               />
             </div>
@@ -224,9 +235,9 @@ function WeekEditor() {
                 <button
                   key={d}
                   type="button"
-                  className={`week__day${d === today ? ' week__day--today' : ''}${dirty.includes(d) ? ' week__day--filled' : ''}`}
+                  className={`week__day${d === today ? ' week__day--today' : ''}${dirty.includes(d) ? ' week__day--dirty' : registered(d) ? ' week__day--filled' : ''}`}
                   aria-pressed={d === picked}
-                  aria-label={`${dateLabel(d)}${dirty.includes(d) ? ' 아직 안 올림' : ''}`}
+                  aria-label={`${dateLabel(d)}${dirty.includes(d) ? ' 아직 안 올림' : registered(d) ? ' 등록됨' : ''}`}
                   onClick={() => setPicked(d)}
                 >
                   {DOW[i]}
@@ -235,6 +246,10 @@ function WeekEditor() {
                 </button>
               ))}
             </div>
+            <p className="week-legend">
+              <span className="week-legend__item week__day--filled"><span className="dot" /> 등록됨</span>
+              {hasDirty && <span className="week-legend__item week__day--dirty"><span className="dot" /> 아직 안 올림</span>}
+            </p>
             <p className="sub" style={{ fontSize: 14, lineHeight: 1.5 }}>
               {past ? '지난 메뉴는 고칠 수 없어요' : '메뉴를 누르면 고치거나 뺄 수 있어요'}
             </p>
