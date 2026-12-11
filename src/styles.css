@@ -148,6 +148,13 @@ a { color: inherit; text-decoration: none; }
 }
 .toggle[aria-pressed='true'] { background: var(--soldout); border-color: var(--soldout); color: #fff; }
 
+/* 품절 칸 바로 아래 대체 메뉴 입력. 위 품절 줄과 한 덩어리로 보이게 줄 사이 선을 입력 아래로 옮긴다 */
+.row:has(+ .sub-form) { border-bottom: 0; padding-bottom: 8px; }
+.sub-form { display: flex; align-items: center; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.sub-form .input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; }
+.sub-form .btn-sm { height: 44px; padding: 0 16px; }
+.sub-form .btn-sm:disabled { color: var(--faint); }
+
 /* 스낵바 */
 .snackbar {
   position: fixed; left: 50%; transform: translateX(-50%); z-index: 30;
