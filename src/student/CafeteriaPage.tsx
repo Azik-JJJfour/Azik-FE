@@ -7,7 +7,7 @@ import { isRated, menusOf, useMenus } from './data';
 import { MealPhoto, Notices, SoldOutBadge } from './parts';
 import WeekView from './WeekView';
 
-/** S2 식당 상세: 오늘(끼니별 사진·공지·메뉴)과 주간 메뉴 */
+/** S2 식당 상세: 오늘(끼니별 사진·공지·메뉴)과 주간 메뉴. 메뉴가 늘 같은 식당(교수회관)은 오늘만 */
 export default function CafeteriaPage() {
   const id = Number(useParams().id);
   const [params, setParams] = useSearchParams();
@@ -15,7 +15,7 @@ export default function CafeteriaPage() {
   const c = data?.cafeterias.find((x) => x.id === id);
   const menus = menusOf(data?.days, id);
 
-  const tab = params.get('tab') === 'week' ? 'week' : 'today';
+  const tab = params.get('tab') === 'week' && !c?.menu_fixed ? 'week' : 'today';
   const q = params.get('meal') as MealType | null;
   const meals = menus?.meals ?? [];
   const mealType: MealType | undefined =
@@ -43,15 +43,17 @@ export default function CafeteriaPage() {
       {/* 교수회관처럼 위치가 이름과 같으면 한 번만 */}
       <TopBar title={c?.name ?? ''} backTo="/" meta={c?.location && c.location !== c.name ? c.location : undefined} />
       <div className="screen__body screen__body--tight">
-        <Segmented
-          label="보기"
-          value={tab}
-          onChange={(v) => set('tab', v)}
-          options={[
-            { value: 'today', label: '오늘' },
-            { value: 'week', label: '주간' },
-          ]}
-        />
+        {c && !c.menu_fixed && (
+          <Segmented
+            label="보기"
+            value={tab}
+            onChange={(v) => set('tab', v)}
+            options={[
+              { value: 'today', label: '오늘' },
+              { value: 'week', label: '주간' },
+            ]}
+          />
+        )}
 
         {c && tab === 'week' && <WeekView cafeteria={c} />}
 
