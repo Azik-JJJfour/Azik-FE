@@ -382,9 +382,9 @@ a { color: inherit; text-decoration: none; }
 .ask-empty__sub { font-size: 16px; color: var(--sub); line-height: 1.5; }
 .suggestions { display: flex; flex-direction: column; gap: 8px; padding-top: 24px; }
 .suggestion { height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: var(--radius); text-align: left; font-size: 16px; }
-.composer { height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 16px; border: 1px solid var(--line); border-radius: var(--radius); }
+.composer { min-height: 52px; display: flex; align-items: flex-end; gap: 8px; padding: 7px 8px 7px 16px; border: 1px solid var(--line); border-radius: var(--radius); }
 .composer:focus-within { border-color: var(--ink); }
-.composer input { flex: 1; min-width: 0; border: 0; outline: none; font-size: 16px; }
+.composer textarea { flex: 1; min-width: 0; border: 0; outline: none; resize: none; background: none; font: inherit; font-size: 16px; line-height: 24px; padding: 6px 0; max-height: 120px; }
 .composer button { width: 36px; height: 36px; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; flex-shrink: 0; }
 .composer button:disabled { background: var(--line-strong); }
 .option { display: flex; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--line); text-align: left; width: 100%; }
