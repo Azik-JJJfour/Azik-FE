@@ -15,6 +15,7 @@ import type {
   MealType,
   MenusQuery,
   MenusResponse,
+  Notice,
   OwnerFeedback,
   SoldOutResult,
 } from './types';
@@ -96,6 +97,10 @@ const httpApi = {
     http<SoldOutResult>(`/owner/sold-outs/${menuItemId}`, json('PUT', { substitute: substitute || null }), true),
   clearSoldOut: (menuItemId: number) =>
     http<void>(`/owner/sold-outs/${menuItemId}`, { method: 'DELETE' }, true),
+  /** 끼니 전체에 알리는 긴급공지. 날짜는 서버가 오늘로 넣는다 */
+  postNotice: (meal_type: MealType, content: string) =>
+    http<Notice & { meal_type: MealType }>('/owner/notices', json('POST', { meal_type, content }), true),
+  deleteNotice: (id: number) => http<void>(`/owner/notices/${id}`, { method: 'DELETE' }, true),
   getOwnerFeedbacks: () => http<OwnerFeedback[]>('/owner/feedbacks', {}, true),
 };
 

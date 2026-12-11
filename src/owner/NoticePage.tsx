@@ -1,112 +1,89 @@
 import { useState } from 'react';
 import { api } from '../api/client';
-import { noticesOf, noticeText } from '../api/status';
-import { kstHHMM, kstISO } from '../api/time';
+import { hhmmOf, kstHHMM } from '../api/time';
 import { MEAL_LABEL } from '../api/types';
 import { Segmented, TopBar, useSnackbar } from '../components/ui';
-import { useMealParam, useOwner, withSoldOut } from './context';
+import { useMealParam, useOwner } from './context';
 import { OwnerFoot } from './OwnerLayout';
 
-const MAX_SUB = 20;
+const MAX_LEN = 100; // api-spec: 공지는 1~100자
 
 /**
- * R4 긴급 공지. api-spec 에서 공지는 따로 저장하지 않고 품절 기록(대체 메뉴 포함)으로 만든다.
- * 그래서 '어떤 메뉴가 품절됐는지 + 대신 나오는 메뉴'를 고르면 학생 화면에 "12:32 탕수육 품절, 군만두로 대체해요"가 뜬다.
+ * R4 긴급 공지: 고른 끼니 전체에 알릴 글을 올린다 ("30분 일찍 마감합니다").
+ * 메뉴 하나의 품절·대체 메뉴는 품절 화면에서 적는다.
  */
 export default function NoticePage() {
-  const { cafeteria, today, setToday, failMessage } = useOwner();
+  const { cafeteria, today, reload, failMessage } = useOwner();
   const [meal, setMeal] = useMealParam(cafeteria);
-  const [pick, setPick] = useState<number | null>(null);
-  const [sub, setSub] = useState('');
+  const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const snack = useSnackbar(168);
 
-  const mealData = today?.meals.find((m) => m.meal_type === meal);
-  const onSale = mealData?.items.filter((i) => !i.sold_out) ?? [];
-  const picked = onSale.find((i) => i.id === pick);
-  const posted = noticesOf(mealData);
+  const posted = today?.meals.find((m) => m.meal_type === meal)?.notices ?? [];
+  const content = text.trim();
+  const manyMeals = cafeteria.meal_types.length > 1;
 
-  function changeMeal(m: typeof meal) {
-    setMeal(m);
-    setPick(null);
-  }
-
-  async function post() {
-    if (!picked) return;
+  // 메뉴가 없던 끼니는 오늘 데이터에 아직 없어서, 화면에서 고쳐 넣지 않고 서버에서 다시 불러온다
+  async function send(work: Promise<unknown>, done: string) {
     setBusy(true);
-    const substitute = sub.trim() || null;
     try {
-      const res = await api.setSoldOut(picked.id, substitute);
-      setToday((c) => c && withSoldOut(c, picked.id, { at: res.at ?? kstISO(), substitute }));
-      setPick(null);
-      setSub('');
-      snack.show('학생 화면에 공지를 올렸어요');
+      await work;
+      await reload();
+      snack.show(done);
+      return true;
     } catch (e) {
       snack.show(failMessage(e));
+      return false;
     } finally {
       setBusy(false);
     }
   }
 
-  async function takeDown(id: number) {
-    try {
-      await api.clearSoldOut(id);
-      setToday((c) => c && withSoldOut(c, id, null));
-      snack.show('공지를 내리고 다시 판매중으로 바꿨어요');
-    } catch (e) {
-      snack.show(failMessage(e));
-    }
+  async function post() {
+    if (content && (await send(api.postNotice(meal, content), '학생 화면에 공지를 올렸어요'))) setText('');
   }
 
   return (
     <div className="screen">
       <TopBar title="긴급 공지" meta={`${cafeteria.name} ${MEAL_LABEL[meal]}`} />
       <div className="screen__body">
-        {cafeteria.meal_types.length > 1 && (
-          <div style={{ paddingBottom: 20 }}>
-            <Segmented
-              label="끼니"
-              value={meal}
-              onChange={changeMeal}
-              options={cafeteria.meal_types.map((m) => ({ value: m, label: MEAL_LABEL[m] }))}
-            />
-          </div>
+        {manyMeals && (
+          <Segmented
+            label="끼니"
+            value={meal}
+            onChange={setMeal}
+            options={cafeteria.meal_types.map((m) => ({ value: m, label: MEAL_LABEL[m] }))}
+          />
         )}
 
-        <p className="section-label">어떤 메뉴가 품절됐나요</p>
-        <div className="chips" style={{ paddingTop: 8 }}>
-          {onSale.length === 0 && <p className="sub">{mealData ? '모든 메뉴가 이미 품절이에요' : '오늘 메뉴가 없어요'}</p>}
-          {onSale.map((i) => (
-            <button key={i.id} type="button" className="chip" aria-pressed={i.id === pick} onClick={() => setPick(i.id)}>
-              {i.name}
-            </button>
-          ))}
-        </div>
-
         <label>
-          <span className="label-row">
-            <span className="section-label">대신 나오는 메뉴 (선택)</span>
+          <span className="label-row" style={manyMeals ? undefined : { paddingTop: 0 }}>
+            <span className="section-label">{MEAL_LABEL[meal]} 전체에 알릴 내용</span>
             <span className="counter">
-              {sub.length}/{MAX_SUB}
+              {text.length}/{MAX_LEN}
             </span>
           </span>
-          <input
-            className="input"
-            value={sub}
-            maxLength={MAX_SUB}
-            placeholder="예: 군만두"
-            onChange={(e) => setSub(e.target.value)}
+          <textarea
+            className="textarea"
+            rows={3}
+            value={text}
+            maxLength={MAX_LEN}
+            placeholder="예: 30분 일찍 마감합니다"
+            onChange={(e) => setText(e.target.value)}
           />
         </label>
+        <p className="muted" style={{ paddingTop: 8, fontSize: 12 }}>
+          메뉴 하나가 품절이면 품절 탭에서 바로 대체 메뉴를 적어요
+        </p>
 
-        {picked && (
+        {content && (
           <>
             <p className="section-label" style={{ paddingTop: 28 }}>
               학생 화면에는 이렇게 보여요
             </p>
             <p className="notice" style={{ marginTop: 8 }}>
               <b>{kstHHMM()}</b>
-              {noticeText(picked.name, sub.trim() || null)}
+              {content}
             </p>
           </>
         )}
@@ -124,23 +101,23 @@ export default function NoticePage() {
             {posted.map((n) => (
               <div key={n.id} className="notice-list__row">
                 <span>
-                  <b>{n.time}</b>
-                  {n.text}
+                  <b>{hhmmOf(n.at)}</b>
+                  {n.content}
                 </span>
-                <button type="button" className="btn-sm" onClick={() => takeDown(n.id)}>
+                <button type="button" className="btn-sm" disabled={busy} onClick={() => send(api.deleteNotice(n.id), '공지를 내렸어요')}>
                   내리기
                 </button>
               </div>
             ))}
             <p className="muted" style={{ paddingTop: 8, fontSize: 12 }}>
-              내리면 그 메뉴는 다시 판매중이 돼요
+              오늘만 보이고, 내일이면 저절로 내려가요
             </p>
           </div>
         )}
       </div>
 
       <OwnerFoot>
-        <button type="button" className="btn btn--primary" disabled={!picked || busy} onClick={post}>
+        <button type="button" className="btn btn--primary" disabled={!content || busy} onClick={post}>
           {busy ? '올리는 중' : '공지 올리기'}
         </button>
       </OwnerFoot>

@@ -73,18 +73,22 @@ export function partOfDay(d: Date = now()): string {
 
 export const mealLabel = (m: MealType) => MEAL_LABEL[m];
 
-/** 긴급공지 문구. api-spec: 공지는 화면이 sold_out 으로 만든다. 대체 메뉴가 없으면 "떡갈비 품절"만 */
+/** 품절 공지 문구. api-spec: 품절 공지는 화면이 sold_out 으로 만든다. 대체 메뉴가 없으면 "떡갈비 품절"만 */
 export function noticeText(name: string, substitute: string | null): string {
   return substitute ? `${name} 품절, ${euroRo(substitute)} 대체해요` : `${name} 품절`;
 }
 
-/** 끼니의 품절 메뉴를 시각 순 공지로 */
-export function noticesOf(meal: Meal | undefined): { id: number; time: string; text: string }[] {
+/** 학생에게 보여줄 긴급공지를 시각 순으로: 식당이 끼니 전체에 쓴 공지 + 품절(대체 메뉴) */
+export function noticesOf(meal: Meal | undefined): { key: string; time: string; text: string }[] {
   if (!meal) return [];
-  return meal.items
-    .filter((i) => i.sold_out)
-    .sort((a, b) => a.sold_out!.at.localeCompare(b.sold_out!.at))
-    .map((i) => ({ id: i.id, time: hhmmOf(i.sold_out!.at), text: noticeText(i.name, i.sold_out!.substitute) }));
+  return [
+    ...meal.notices.map((n) => ({ key: `n${n.id}`, at: n.at, text: n.content })),
+    ...meal.items
+      .filter((i) => i.sold_out)
+      .map((i) => ({ key: `s${i.id}`, at: i.sold_out!.at, text: noticeText(i.name, i.sold_out!.substitute) })),
+  ]
+    .sort((a, b) => a.at.localeCompare(b.at))
+    .map((n) => ({ key: n.key, time: hhmmOf(n.at), text: n.text }));
 }
 
 /** 교수회관처럼 코너("돌담 밥상" / "돌담 국수")가 있으면 코너별로 묶는다. 코너가 없으면 한 묶음 */

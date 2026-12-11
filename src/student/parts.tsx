@@ -13,7 +13,7 @@ export function MealPhoto({ meal, className }: { meal: Meal | undefined; classNa
   );
 }
 
-/** 식당이 적은 안내(50개 한정, 미운영)와 긴급공지 (품절 + 대체 메뉴) */
+/** 식당이 적은 안내(50개 한정, 미운영)와 긴급공지 (끼니 전체 공지 + 품절·대체 메뉴) */
 export function Notices({ meal }: { meal: Meal | undefined }) {
   const list = noticesOf(meal);
   if (!list.length && !meal?.note) return null;
@@ -21,7 +21,7 @@ export function Notices({ meal }: { meal: Meal | undefined }) {
     <div className="notices">
       {meal?.note && <p className="notice">{meal.note}</p>}
       {list.map((n) => (
-        <p key={n.id} className="notice">
+        <p key={n.key} className="notice">
           <b>{n.time}</b>
           {n.text}
         </p>
