@@ -340,7 +340,7 @@ a { color: inherit; text-decoration: none; }
 .rate-intro h2 { font-size: 24px; font-weight: 700; line-height: 1.35; }
 .rate-item { display: flex; flex-direction: column; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .rate-item__row { display: flex; align-items: center; gap: 8px; }
-.rate-item__name { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; line-height: 1.5; }
+.rate-item__name { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
 .rate-item__name small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
 /* 보이는 높이 40px, 터치 영역은 위아래로 넓혀 44px (피그마 평가 버튼 설명) */
 .rate-btn {
