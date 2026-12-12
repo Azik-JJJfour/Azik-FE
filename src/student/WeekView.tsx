@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { hoursOf, hoursText, mealState } from '../api/status';
 import { addDays, dateLabel, isoWeekday, kstDate } from '../api/time';
 import { MEAL_LABEL, type Cafeteria } from '../api/types';
 import { DayStrip } from '../components/DayStrip';
+import { Icon } from '../components/icons';
 import { menusOf, useMenus } from './data';
 
 /** 이번 주·다음 주(월~일) 날짜 줄과 고른 날의 끼니별 메뉴. 날짜 줄은 좌우로 밀어 주를 넘긴다 */
@@ -20,6 +22,7 @@ export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
     w === 1 ? (days.slice(7).find((d) => !off(d)) ?? days[7]) : off(today) ? (days.slice(0, 7).find((d) => !off(d)) ?? today) : today;
   const [picked, setPicked] = useState(() => firstOf(0));
   const data = useMenus({ from: monday, to: days[13], cafeteria_id: cafeteria.id });
+  const location = useLocation();
 
   const day = data?.days.find((d) => d.date === picked);
   const meals = menusOf(day ? [day] : undefined, cafeteria.id)?.meals.filter((m) => m.items.length || m.note) ?? [];
@@ -55,6 +58,19 @@ export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
             </ul>
           </div>
         ))}
+        {meals.length > 0 && (
+          <Link
+            className="report-row"
+            to={`/feedback?${new URLSearchParams({
+              kind: 'bug',
+              about: `${cafeteria.name} · ${dateLabel(picked)} 메뉴`,
+              back: location.pathname + location.search,
+            })}`}
+          >
+            메뉴가 실제와 달라요
+            <Icon name="chevron" />
+          </Link>
+        )}
       </div>
     </>
   );
