@@ -8,7 +8,7 @@ import { Icon } from '../components/icons';
 import { TabBar, TopBar } from '../components/ui';
 import { primeKeyboard } from '../lib/keyboard';
 import { chatRemaining, STUDENT_TABS, useMenus } from './data';
-import { InlineMenu, MealPhoto, MenuCards, Notices } from './parts';
+import { EmptyMenu, InlineMenu, MealPhoto, MenuCards, Notices } from './parts';
 
 /** 카드에 보여줄 끼니: 운영 시간으로 고른 지금 끼니, 그 끼니 메뉴가 없으면 메뉴가 있는 첫 끼니 */
 function cardMeal(c: Cafeteria, menus: CafeteriaMenus | undefined): Meal | undefined {
@@ -106,14 +106,16 @@ function CafeCard({ c, meal }: { c: Cafeteria; meal: Meal | undefined }) {
   const to = `/cafeterias/${c.id}${meal ? `?meal=${meal.meal_type}` : ''}`;
   return (
     <Link to={to} className="cafe-card">
-      {c.menu_fixed ? (
-        meal && <MenuCards items={meal.items} />
+      {!meal?.items.length && !meal?.note ? (
+        <EmptyMenu closed={statusText(c) === '오늘 휴무'} small />
+      ) : c.menu_fixed ? (
+        <MenuCards items={meal.items} />
       ) : (
         <MealPhoto meal={meal} className="cafe-card__photo" />
       )}
       <CafeTitle c={c} />
       <Notices meal={meal} />
-      {!c.menu_fixed && (meal?.items.length ? <InlineMenu items={meal.items} /> : !meal?.note && <p className="sub">오늘 메뉴가 아직 없어요</p>)}
+      {!c.menu_fixed && !!meal?.items.length && <InlineMenu items={meal.items} />}      
       {meal && hoursOf(c, meal.meal_type)?.price_label && <p className="cafe-card__price">{hoursOf(c, meal.meal_type)!.price_label}</p>}
     </Link>
   );
