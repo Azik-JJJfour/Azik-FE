@@ -57,9 +57,10 @@ const CAFETERIAS: Cafeteria[] = [
     ],
   },
   {
-    id: 3, name: '1호관', menu_fixed: false, meal_types: ['breakfast', 'lunch', 'dinner'], close_time: '19:00', open_weekdays: EVERYDAY,
+    id: 3, name: '1호관', menu_fixed: false, meal_types: ['simple', 'breakfast', 'lunch', 'dinner'], close_time: '19:00', open_weekdays: EVERYDAY,
     location: '기숙사 1호관 1층',
     meal_hours: [
+      hour('simple', [1, 2, 3, 4, 5, 7], '07:30', '09:30', '1,000원'),
       hour('breakfast', [1, 2, 3, 4, 5, 7], '07:30', '09:30', '1,000원'),
       hour('lunch', EVERYDAY, '11:00', '14:00', '6,000원'),
       hour('dinner', EVERYDAY, '17:00', '19:00', '6,000원'),
@@ -268,11 +269,11 @@ export const mockApi = {
   },
 
   /** POST /api/owner/menus/parse — 글은 한 줄에 메뉴 하나로, 사진은 예시 초안으로 */
-  async parseMenus(src: { image: File } | { text: string }): Promise<{ items: DraftItem[]; notes: DraftNote[] }> {
+  async parseMenus(src: { images: File[] } | { text: string }): Promise<{ items: DraftItem[]; notes: DraftNote[] }> {
     const c = me();
     notFixed(c);
     const meal_type = c.meal_types.includes('lunch') ? 'lunch' : c.meal_types[0];
-    if ('image' in src) {
+    if ('images' in src) {
       const monday = addDays(kstDate(), 8 - isoWeekday(kstDate())); // 다음 주 월요일부터 7일치
       const items = Array.from({ length: 7 }, (_, i) => addDays(monday, i)).flatMap((date) =>
         ['백미밥', '소고기무국', '떡갈비', '배추김치'].map((name) => ({ date, meal_type, name })),
