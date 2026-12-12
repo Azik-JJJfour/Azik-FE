@@ -77,7 +77,7 @@ export default function CafeteriaPage() {
             )}
             {!c.menu_fixed && (
               <div style={{ paddingTop: 16 }}>
-                <MealPhoto meal={meal} className="detail-photo" />
+                <MealPhoto key={mealType} meal={meal} className="detail-photo" swipe />
               </div>
             )}
             <div className="meta-row" style={{ paddingTop: 16 }}>

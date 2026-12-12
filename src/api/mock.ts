@@ -16,6 +16,7 @@ import type {
   MenusResponse,
   Notice,
   OwnerFeedback,
+  Photo,
   SoldOut,
   SoldOutResult,
 } from './types';
@@ -77,12 +78,26 @@ interface Row {
   corner: string | null;
 }
 
+interface MockPhoto {
+  id?: number;
+  url: string;
+  at: string;
+  main?: boolean;
+}
+
+/** 대표 사진이 맨 앞, 나머지는 올린 순서 (백엔드와 같게) */
+function photosAt(s: Store, key: string): Photo[] {
+  const v = s.photos[key];
+  const list = (Array.isArray(v) ? v : v ? [v] : []).map((p, i) => ({ ...p, id: p.id ?? -1 - i }));
+  return [...list.filter((p) => p.main), ...list.filter((p) => !p.main)].map(({ id, url, at }) => ({ id, url, at }));
+}
+
 interface Store {
   date: string;
   nextId: number;
   items: Row[];
   soldOuts: Record<string, SoldOut>; // `${itemId}|${date}`
-  photos: Record<string, { url: string; at: string }>; // `${cafeteriaId}|${date}|${meal}`
+  photos: Record<string, MockPhoto[] | MockPhoto>; // `${cafeteriaId}|${date}|${meal}`. 예전에 저장된 값은 한 장짜리
   notes?: Record<string, string>; // `${cafeteriaId}|${date}|${meal}` → 안내 문구
   notices?: (Notice & { cafeteria_id: CafeteriaId; date: string; meal_type: MealType })[]; // 끼니 전체 긴급공지
   feedbacks: (FeedbackBody & { id: number; status: string; created_at: string })[];
@@ -203,8 +218,9 @@ export const mockApi = {
               notices: (s.notices ?? [])
                 .filter((n) => n.cafeteria_id === c.id && n.date === d && n.meal_type === mt)
                 .map(({ id, at, content }) => ({ id, at, content })),
-              photo_url: s.photos[`${c.id}|${d}|${mt}`]?.url ?? null,
-              photo_uploaded_at: s.photos[`${c.id}|${d}|${mt}`]?.at ?? null,
+              photos: photosAt(s, `${c.id}|${d}|${mt}`),
+              photo_url: photosAt(s, `${c.id}|${d}|${mt}`)[0]?.url ?? null,
+              photo_uploaded_at: photosAt(s, `${c.id}|${d}|${mt}`)[0]?.at ?? null,
               items: todays.map((i) => ({ id: i.id, name: i.name, corner: i.corner, fixed: i.date === null, sold_out: s.soldOuts[`${i.id}|${d}`] ?? null })),
             };
           })
@@ -302,18 +318,45 @@ export const mockApi = {
     return delay({ dates }, 250);
   },
 
-  /** POST /api/owner/photos — 오늘 날짜로 저장, 같은 끼니면 덮어쓴다 */
-  async uploadPhoto(meal_type: MealType, image: File): Promise<{ meal_type: MealType; photo_url: string }> {
+  /** POST /api/owner/photos — 오늘 날짜로 끼니마다 5장까지 쌓는다 */
+  async uploadPhoto(meal_type: MealType, image: File): Promise<{ id: number; meal_type: MealType; photo_url: string }> {
     const c = me();
     if (c.menu_fixed) throw new ApiError(403, '고정 메뉴 식당은 사진을 등록하지 않습니다.');
     checkMeal(c, meal_type);
     if (image.size > 10 * 1024 * 1024) throw new ApiError(413, '사진은 10MB까지 올릴 수 있습니다.');
     if (!['image/jpeg', 'image/png'].includes(image.type)) throw new ApiError(400, 'jpg 또는 png 사진만 올릴 수 있습니다.');
     const s = load();
+    const key = `${c.id}|${s.date}|${meal_type}`;
+    const v = s.photos[key];
+    const raw = Array.isArray(v) ? v : v ? [v] : [];
+    if (raw.length >= 5) throw new ApiError(409, '사진은 끼니마다 5장까지 올릴 수 있습니다. 한 장을 지우고 올려 주세요.');
     const photo_url = await fileToDataUrl(image);
-    s.photos[`${c.id}|${s.date}|${meal_type}`] = { url: photo_url, at: kstISO() };
+    const id = s.nextId++;
+    s.photos[key] = [...raw, { id, url: photo_url, at: kstISO() }];
     save();
-    return delay({ meal_type, photo_url }, 250);
+    return delay({ id, meal_type, photo_url }, 250);
+  },
+
+  /** PUT /api/owner/photos/{id}/main */
+  async setMainPhoto(id: number): Promise<void> {
+    const s = load();
+    const key = Object.keys(s.photos).find((k) => k.startsWith(`${me().id}|`) && photosAt(s, k).some((p) => p.id === id));
+    if (!key) throw new ApiError(404, '사진을 찾을 수 없습니다.');
+    s.photos[key] = photosAt(s, key).map((p) => ({ ...p, main: p.id === id }));
+    save();
+    return delay(undefined);
+  },
+
+  /** DELETE /api/owner/photos/{id} — 대표를 지우면 남은 사진 중 먼저 올린 것이 대표 */
+  async deletePhoto(id: number): Promise<void> {
+    const s = load();
+    for (const key of Object.keys(s.photos).filter((k) => k.startsWith(`${me().id}|`))) {
+      const v = s.photos[key];
+      const raw = (Array.isArray(v) ? v : [v]).map((p, i) => ({ ...p, id: p.id ?? -1 - i }));
+      s.photos[key] = raw.filter((p) => p.id !== id);
+    }
+    save();
+    return delay(undefined);
   },
 
   /** PUT /api/owner/sold-outs/{id} — 이미 품절이면 대체 메뉴만 고친다 (시각 유지) */
