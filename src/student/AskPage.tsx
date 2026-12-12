@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import { ApiError } from '../api/types';
 import { Icon } from '../components/icons';
 import { Sheet, TabBar, TopBar } from '../components/ui';
+import { handOffKeyboard } from '../lib/keyboard';
 import { CHAT_PER_DAY, chatRemaining, saveChatRemaining, STUDENT_TABS } from './data';
 
 interface Msg {
@@ -11,7 +12,8 @@ interface Msg {
   text: string;
 }
 
-const SUGGESTIONS = ['오늘 6호관 점심 뭐야?', '교수회관 품절된 거 있어?', '지금 열려 있는 식당 어디야?'];
+// 챗봇은 오늘 메뉴·품절·운영 시간·가격을 안다. '이런 것도 물어볼 수 있네' 싶게 내 사정을 담은 질문으로 보여준다
+const SUGGESTIONS = ['2시에 수업 끝나는데 점심 먹을 데 있어?', '5천 원으로 오늘 점심 해결할 수 있어?', '매운 거 못 먹는데 6호관 저녁 괜찮아?'];
 
 // 대화는 다른 탭에 다녀와도 남게 브라우저 창을 닫기 전까지 sessionStorage 에 둔다.
 // 답을 기다리다 다른 탭으로 가도 답이 오면 여기에 들어가서, 돌아오면 보인다
@@ -52,6 +54,7 @@ function subscribe(l: () => void) {
  */
 export default function AskPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [remaining, setRemaining] = useState(chatRemaining);
   const msgs = useSyncExternalStore(subscribe, () => chat);
   const [text, setText] = useState('');
@@ -65,17 +68,26 @@ export default function AskPage() {
     if (endRef.current) window.scrollTo({ top: document.documentElement.scrollHeight });
   }
 
-  // 글이 길어지면 입력칸을 늘린다 (최대 5줄, 그 뒤로는 칸 안에서 스크롤)
+  // 글이 길어지면 입력칸을 늘린다. 5줄(줄 높이 24px × 5 + 위아래 여백 12px)까지 늘고, 그 뒤로는 칸 안에서 스크롤
   useEffect(() => {
     const el = inputRef.current;
     if (!el) return;
     const before = el.style.height;
     el.style.height = 'auto';
-    el.style.height = `${Math.min(el.scrollHeight, 120)}px`;
+    el.style.height = `${Math.min(el.scrollHeight, 24 * 5 + 12)}px`;
     if (el.style.height !== before) scrollToEnd();
   }, [text]);
 
   const waiting = msgs.at(-1)?.from === 'wait';
+
+  // 홈 입력칸을 눌러 들어왔으면 바로 입력칸에 커서를 두어 키보드 위에 붙인다.
+  // 뒤로·앞으로 다시 와도 키보드가 뜨지 않게 표시는 지운다
+  const [focusOnOpen] = useState(() => !!(location.state as { focus?: boolean } | null)?.focus);
+  useEffect(() => {
+    if (!focusOnOpen) return;
+    handOffKeyboard(inputRef.current);
+    navigate(location.pathname, { replace: true, state: null });
+  }, [focusOnOpen, navigate, location.pathname]);
 
   useEffect(() => {
     scrollToEnd();
@@ -162,14 +174,9 @@ export default function AskPage() {
               maxLength={500}
               placeholder="메시지 보내기"
               aria-label="질문"
+              // Enter는 줄바꿈. 보내기는 오른쪽 버튼으로만
+              enterKeyHint="enter"
               onChange={(e) => setText(e.target.value)}
-              onKeyDown={(e) => {
-                // Enter는 보내기, Shift+Enter는 줄바꿈 (한글 조합 중인 Enter는 무시)
-                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
-                  e.preventDefault();
-                  e.currentTarget.form?.requestSubmit();
-                }
-              }}
             />
             <button type="submit" aria-label="보내기" disabled={!text.trim() || waiting}>
               <Icon name="send" />

@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { flushSync } from 'react-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { hoursOf, mealNow, mealState, partOfDay, statusAt, statusText } from '../api/status';
 import { dateLabel, kstDate } from '../api/time';
 import { MEAL_LABEL, type Cafeteria, type CafeteriaMenus, type Meal } from '../api/types';
 import { Icon } from '../components/icons';
 import { TabBar, TopBar } from '../components/ui';
+import { primeKeyboard } from '../lib/keyboard';
 import { chatRemaining, STUDENT_TABS, useMenus } from './data';
 import { InlineMenu, MealPhoto, MenuCards, Notices } from './parts';
 
@@ -20,7 +22,16 @@ function cardMeal(c: Cafeteria, menus: CafeteriaMenus | undefined): Meal | undef
 /** S1 학생 홈: 지금 운영 중인 식당(또는 전체)의 오늘 메뉴 */
 export default function HomePage() {
   const data = useMenus({});
+  const navigate = useNavigate();
   const [all, setAll] = useState(false);
+
+  // 누르면 채팅 탭으로 넘어가며 이 칸이 키보드 위 입력칸 자리로 내려가 붙는다 (CSS view-transition-name: ask-input)
+  function openChat() {
+    primeKeyboard();
+    const go = () => navigate('/ask', { state: { focus: true } });
+    if (document.startViewTransition) document.startViewTransition(() => flushSync(go));
+    else go();
+  }
 
   const rows = (data?.cafeterias ?? []).map((c) => ({ c, menus: data?.days[0]?.cafeterias.find((m) => m.id === c.id) }));
   const shown = all ? rows : rows.filter((r) => statusAt(r.c) === 'open');
@@ -30,11 +41,11 @@ export default function HomePage() {
       <TopBar brand meta={`${dateLabel(kstDate())} ${partOfDay()}`} />
       <div className="screen__body screen__body--tight">
         <div style={{ paddingBottom: 12 }}>
-          <Link to="/ask" className="ask-entry">
+          <button type="button" className="ask-entry" onClick={openChat}>
             <Icon name="message" />
             <span>JBOB에게 물어보기</span>
             <span className="ask-entry__count">오늘 {chatRemaining()}번</span>
-          </Link>
+          </button>
         </div>
         <div className="chips">
           <button type="button" className="chip" aria-pressed={!all} onClick={() => setAll(false)}>
