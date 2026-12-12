@@ -323,6 +323,8 @@ a { color: inherit; text-decoration: none; }
 .days__head { display: flex; align-items: center; gap: 4px; padding-top: 16px; }
 .days__label { flex: 1; display: flex; gap: 8px; font-size: 14px; font-weight: 700; line-height: 1.5; }
 .days__label span { font-weight: 400; color: var(--sub); }
+.days__today { position: relative; height: 28px; padding: 0 10px; margin-right: 4px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--brand); }
+.days__today::after { content: ''; position: absolute; inset: -8px -2px; }
 .days__nav { position: relative; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); }
 .days__nav::after { content: ''; position: absolute; inset: -4px; }
 .days__nav:disabled { opacity: 0.3; cursor: default; }

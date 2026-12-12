@@ -12,6 +12,7 @@ export interface DayOptions {
 
 /**
  * 월요일부터 7일씩 끊은 날짜 줄. 폰에서는 한 주씩 좌우로 밀어 넘기고, 마우스로는 위쪽 화살표로 넘긴다.
+ * 다른 날을 보고 있으면 '오늘' 버튼으로 바로 돌아온다.
  * 다른 주로 넘기면 onWeek(주 번호)를 불러 그 주의 날을 고르게 한다.
  */
 export function DayStrip(props: {
@@ -81,6 +82,11 @@ export function DayStrip(props: {
             {md(dates[0])} – {md(dates[dates.length - 1])}
           </span>
         </p>
+        {picked !== today && days.includes(today) && !day?.(today).disabled && (
+          <button type="button" className="days__today" onClick={() => onPick(today)}>
+            오늘
+          </button>
+        )}
         <button type="button" className="days__nav days__nav--prev" aria-label="이전 주" disabled={shown === 0} onClick={() => onWeek(shown - 1)}>
           <Icon name="chevron" />
         </button>
