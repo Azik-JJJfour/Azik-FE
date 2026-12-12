@@ -343,8 +343,10 @@ a { color: inherit; text-decoration: none; }
 .week-meal__head { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; line-height: 1.5; }
 .badge-now { padding: 2px 8px; border-radius: 6px; background: var(--brand-soft); color: var(--brand); font-size: 12px; font-weight: 700; line-height: 1.5; }
 .item-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.item-chip { padding: 4px 12px; border-radius: 8px; background: var(--surface); font-size: 14px; line-height: 1.5; }
-.item-chip.is-soldout { text-decoration: line-through; }
+/* 학생 주간 메뉴: 한 줄에 메뉴 하나. 품절은 이름에 취소선, 줄 끝에 빨간 '품절' */
+.week-menu { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.week-menu li { display: flex; gap: 8px; font-size: 16px; line-height: 1.5; word-break: keep-all; }
+.week-menu li > b { margin-left: auto; flex-shrink: 0; font-size: 14px; color: var(--soldout); }
 
 /* S3 메뉴 평가 */
 .rate-intro { display: flex; flex-direction: column; gap: 8px; padding-bottom: 12px; }

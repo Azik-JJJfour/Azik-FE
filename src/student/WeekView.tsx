@@ -45,13 +45,14 @@ export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
               <span className="week-meal__hours">{hoursText(hoursOf(cafeteria, m.meal_type, picked))}</span>
             </div>
             {m.note && <p className="notice">{m.note}</p>}
-            <div className="item-chips">
+            <ul className="week-menu">
               {m.items.map((i) => (
-                <span key={i.id} className={`item-chip${i.sold_out ? ' is-soldout' : ''}`}>
-                  {i.name}
-                </span>
+                <li key={i.id}>
+                  <span className={i.sold_out ? 'is-soldout' : undefined}>{i.name}</span>
+                  {i.sold_out && <b>품절</b>}
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         ))}
       </div>
