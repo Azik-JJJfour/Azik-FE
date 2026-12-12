@@ -3,8 +3,9 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import { addDays, dateLabel, isoWeekday, kstDate } from '../api/time';
 import { MEAL_LABEL, type Meal, type MealType } from '../api/types';
+import { DayStrip } from '../components/DayStrip';
 import { Icon } from '../components/icons';
-import { Dialog, Segmented, TopBar, useSnackbar } from '../components/ui';
+import { Dialog, TopBar, useSnackbar } from '../components/ui';
 import { useOwner } from './context';
 import { AddSheet, EditSheet } from './MenuSheets';
 
@@ -18,7 +19,6 @@ type Menus = Record<string, ByMeal<MealDraft>>; // 날짜 → 끼니 → 메뉴�
 /** 그 날짜에 메뉴나 안내가 하나라도 있는지 */
 const isFilled = (day: ByMeal<MealDraft> | undefined) => Object.values(day ?? {}).some((m) => m.names.length || m.note);
 
-const DOW = ['월', '화', '수', '목', '금', '토', '일'];
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 
 /** R2-4 주간 식단표: 식단표 사진을 올리면 이번 주·다음 주 메뉴가 채워지고, 고쳐서 학생 화면에 올린다 */
@@ -172,8 +172,6 @@ function WeekEditor() {
     }
   }
 
-  const week = days.indexOf(picked) < 7 ? 'this' : 'next';
-  const shown = week === 'this' ? days.slice(0, 7) : days.slice(7);
   const past = picked < today;
   const registered = (d: string) => isFilled(saved?.[d]);
   const count = (list: string[]) => {
@@ -220,33 +218,19 @@ function WeekEditor() {
               </button>
             )}
 
-            <div style={{ paddingTop: 16 }}>
-              <Segmented
-                label="주"
-                value={week}
-                onChange={(w) => setPicked(w === 'next' ? days[7] : today)}
-                options={[
-                  { value: 'this', label: `이번 주${count(days.slice(0, 7))}` },
-                  { value: 'next', label: `다음 주${count(days.slice(7))}` },
-                ]}
-              />
-            </div>
-            <div className="week" role="group" aria-label="날짜">
-              {shown.map((d, i) => (
-                <button
-                  key={d}
-                  type="button"
-                  className={`week__day${d === today ? ' week__day--today' : ''}${dirty.includes(d) ? ' week__day--dirty' : registered(d) ? ' week__day--filled' : ''}`}
-                  aria-pressed={d === picked}
-                  aria-label={`${dateLabel(d)}${dirty.includes(d) ? ' 아직 안 올림' : registered(d) ? ' 등록됨' : ''}`}
-                  onClick={() => setPicked(d)}
-                >
-                  {DOW[i]}
-                  <span className="week__date">{Number(d.slice(8))}</span>
-                  <span className="dot" />
-                </button>
-              ))}
-            </div>
+            <DayStrip
+              days={days}
+              today={today}
+              picked={picked}
+              onPick={setPicked}
+              onWeek={(w) => setPicked(w === 1 ? days[7] : today)}
+              weekNote={count}
+              dot
+              day={(d) => ({
+                className: dirty.includes(d) ? 'week__day--dirty' : registered(d) ? 'week__day--filled' : undefined,
+                label: `${dateLabel(d)}${dirty.includes(d) ? ' 아직 안 올림' : registered(d) ? ' 등록됨' : ''}`,
+              })}
+            />
             <p className="week-legend">
               <span className="week-legend__item week__day--filled"><span className="dot" /> 등록됨</span>
               {hasDirty && <span className="week-legend__item week__day--dirty"><span className="dot" /> 아직 안 올림</span>}
