@@ -43,7 +43,7 @@ const CAFETERIAS: Cafeteria[] = [
   {
     id: 1, name: '교수회관', menu_fixed: true, meal_types: ['lunch'], close_time: '15:00', open_weekdays: WEEKDAYS,
     location: '교수회관',
-    meal_hours: [hour('lunch', WEEKDAYS, '10:30', '15:00', '8,000원 (구성원 7,000원)')],
+    meal_hours: [hour('lunch', WEEKDAYS, '10:30', '15:00', '8,000원 (잇츠미 조합원 7,000원)')],
   },
   {
     id: 2, name: '6호관', menu_fixed: false, meal_types: ['simple', 'breakfast', 'lunch', 'dinner'], close_time: '19:00', open_weekdays: EVERYDAY,
