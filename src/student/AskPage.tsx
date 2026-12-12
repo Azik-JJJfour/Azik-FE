@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import { ApiError } from '../api/types';
 import { Icon } from '../components/icons';
 import { Sheet, TabBar, TopBar } from '../components/ui';
+import { handOffKeyboard } from '../lib/keyboard';
 import { CHAT_PER_DAY, chatRemaining, saveChatRemaining, STUDENT_TABS } from './data';
 
 interface Msg {
@@ -52,6 +53,7 @@ function subscribe(l: () => void) {
  */
 export default function AskPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [remaining, setRemaining] = useState(chatRemaining);
   const msgs = useSyncExternalStore(subscribe, () => chat);
   const [text, setText] = useState('');
@@ -76,6 +78,15 @@ export default function AskPage() {
   }, [text]);
 
   const waiting = msgs.at(-1)?.from === 'wait';
+
+  // 홈 입력칸을 눌러 들어왔으면 바로 입력칸에 커서를 두어 키보드 위에 붙인다.
+  // 뒤로·앞으로 다시 와도 키보드가 뜨지 않게 표시는 지운다
+  const [focusOnOpen] = useState(() => !!(location.state as { focus?: boolean } | null)?.focus);
+  useEffect(() => {
+    if (!focusOnOpen) return;
+    handOffKeyboard(inputRef.current);
+    navigate(location.pathname, { replace: true, state: null });
+  }, [focusOnOpen, navigate, location.pathname]);
 
   useEffect(() => {
     scrollToEnd();
