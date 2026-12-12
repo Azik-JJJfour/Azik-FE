@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { Icon } from '../components/icons';
 import { TopBar, useSnackbar } from '../components/ui';
@@ -13,10 +13,16 @@ const KINDS: { value: Kind; label: string; placeholder: string }[] = [
 
 /**
  * S4 건의, 오류 신고. 백엔드 종류는 service 하나라 오류 신고는 글 앞에 [오류 신고]를 붙인다.
+ * 주간 메뉴의 '알려주기'로 오면 ?kind=bug&about=어느 메뉴&back=돌아갈 주소 가 붙는다. about 은 글 앞에 함께 보낸다
  * ponytail: 화면 캡처 첨부(S4-2)는 API가 사진을 받지 않아서 뺐다
  */
 export default function FeedbackPage() {
-  const [kind, setKind] = useState<Kind>('idea');
+  const [params] = useSearchParams();
+  const [kind, setKind] = useState<Kind>(params.get('kind') === 'bug' ? 'bug' : 'idea');
+  const about = params.get('about')?.slice(0, 60) ?? '';
+  // 다른 사이트로 나가는 주소는 받지 않는다
+  const back = params.get('back');
+  const backTo = back?.startsWith('/') && !back.startsWith('//') ? back : '/more';
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
@@ -25,7 +31,8 @@ export default function FeedbackPage() {
   async function send() {
     setSending(true);
     try {
-      const content = kind === 'bug' ? `[오류 신고] ${text.trim()}` : text.trim();
+      const body = about ? `[${about}] ${text.trim()}` : text.trim();
+      const content = kind === 'bug' ? `[오류 신고] ${body}` : body;
       await api.postFeedback({ kind: 'service', content });
       setSent(true);
     } catch (e) {
@@ -38,7 +45,7 @@ export default function FeedbackPage() {
   if (sent) {
     return (
       <div className="screen">
-        <TopBar title="건의, 오류 신고" backTo="/more" />
+        <TopBar title="건의, 오류 신고" backTo={backTo} />
         <div className="done">
           <Icon name="checkCircle" />
           <p className="done__title">{kind === 'bug' ? '오류 신고를 보냈어요' : '건의를 보냈어요'}</p>
@@ -56,7 +63,7 @@ export default function FeedbackPage() {
   const current = KINDS.find((k) => k.value === kind)!;
   return (
     <div className="screen">
-      <TopBar title="건의, 오류 신고" backTo="/more" />
+      <TopBar title="건의, 오류 신고" backTo={backTo} />
       <div className="screen__body">
         <p className="section-label">종류</p>
         <div className="chips" style={{ paddingTop: 8 }}>
@@ -68,11 +75,12 @@ export default function FeedbackPage() {
         </div>
         <label style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 24 }}>
           <span className="section-label">내용</span>
+          {about && <span className="about-chip">{about}</span>}
           <textarea
             className="textarea"
             style={{ height: 150 }}
             maxLength={1000}
-            placeholder={current.placeholder}
+            placeholder={about ? '실제로는 어떤 메뉴였는지 알려주세요' : current.placeholder}
             value={text}
             onChange={(e) => setText(e.target.value)}
           />
