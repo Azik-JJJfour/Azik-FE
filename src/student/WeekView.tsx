@@ -1,13 +1,11 @@
 import { useState } from 'react';
 import { hoursOf, hoursText, mealState } from '../api/status';
-import { addDays, isoWeekday, kstDate } from '../api/time';
+import { addDays, dateLabel, isoWeekday, kstDate } from '../api/time';
 import { MEAL_LABEL, type Cafeteria } from '../api/types';
-import { Segmented } from '../components/ui';
+import { DayStrip } from '../components/DayStrip';
 import { menusOf, useMenus } from './data';
 
-const DOW = ['월', '화', '수', '목', '금', '토', '일'];
-
-/** 이번 주·다음 주(월~일) 날짜 줄과 고른 날의 끼니별 메뉴 */
+/** 이번 주·다음 주(월~일) 날짜 줄과 고른 날의 끼니별 메뉴. 날짜 줄은 좌우로 밀어 주를 넘긴다 */
 export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
   const today = kstDate();
   const monday = addDays(today, 1 - isoWeekday(today));
@@ -18,45 +16,24 @@ export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
       ? !cafeteria.meal_hours.some((h) => h.weekdays.includes(isoWeekday(d)))
       : !cafeteria.open_weekdays.includes(isoWeekday(d));
   // 오늘이 쉬는 날이면 이번 주에서 여는 첫날을 먼저 보여준다
-  const firstOf = (w: string) =>
-    w === 'next' ? (days.slice(7).find((d) => !off(d)) ?? days[7]) : off(today) ? (days.slice(0, 7).find((d) => !off(d)) ?? today) : today;
-  const [picked, setPicked] = useState(() => firstOf('this'));
+  const firstOf = (w: number) =>
+    w === 1 ? (days.slice(7).find((d) => !off(d)) ?? days[7]) : off(today) ? (days.slice(0, 7).find((d) => !off(d)) ?? today) : today;
+  const [picked, setPicked] = useState(() => firstOf(0));
   const data = useMenus({ from: monday, to: days[13], cafeteria_id: cafeteria.id });
-  const week = picked < days[7] ? 'this' : 'next';
 
   const day = data?.days.find((d) => d.date === picked);
   const meals = menusOf(day ? [day] : undefined, cafeteria.id)?.meals.filter((m) => m.items.length || m.note) ?? [];
 
   return (
     <>
-      <div style={{ padding: '12px 0' }}>
-        <Segmented
-          label="주"
-          value={week}
-          onChange={(w) => setPicked(firstOf(w))}
-          options={[
-            { value: 'this', label: '이번 주' },
-            { value: 'next', label: '다음 주' },
-          ]}
-        />
-      </div>
-      <div className="week" role="group" aria-label={`${week === 'this' ? '이번' : '다음'} 주 날짜`}>
-        {(week === 'this' ? days.slice(0, 7) : days.slice(7)).map((d, i) => (
-          <button
-            key={d}
-            type="button"
-            className={`week__day${d === today ? ' week__day--today' : ''}`}
-            aria-pressed={d === picked}
-            aria-current={d === today ? 'date' : undefined}
-            aria-label={off(d) ? `${DOW[i]}요일 휴무` : undefined}
-            disabled={off(d)}
-            onClick={() => setPicked(d)}
-          >
-            {DOW[i]}
-            <span className="week__date">{Number(d.slice(8))}</span>
-          </button>
-        ))}
-      </div>
+      <DayStrip
+        days={days}
+        today={today}
+        picked={picked}
+        onPick={setPicked}
+        onWeek={(w) => setPicked(firstOf(w))}
+        day={(d) => (off(d) ? { disabled: true, label: `${dateLabel(d)} 휴무` } : {})}
+      />
 
       <div style={{ paddingTop: 16 }}>
         {data && meals.length === 0 && <p className="empty">아직 올라온 메뉴가 없어요</p>}
