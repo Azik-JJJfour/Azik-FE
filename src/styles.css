@@ -237,8 +237,18 @@ a { color: inherit; text-decoration: none; }
   height: 180px; width: 100%; border: 1px dashed var(--line-strong); border-radius: var(--radius); background: var(--bg);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 700;
 }
-.photo-drop > span:last-child { padding-top: 8px; }
+.photo-drop > span:first-of-type { padding-top: 8px; }
+.photo-drop > .photo-drop__hint { font-size: 12px; font-weight: 400; color: var(--sub); padding-top: 0; }
 .photo-preview { position: relative; height: 180px; }
+/* 식당: 배식 사진 여러 장 */
+.photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.photo-grid__item { aspect-ratio: 1; padding: 0; }
+.photo-grid__item .photo__badge { top: 6px; left: 6px; }
+.photo-grid__add {
+  aspect-ratio: 1; border: 1px dashed var(--line-strong); border-radius: var(--radius); background: var(--bg);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 700;
+}
+.photo-viewer { aspect-ratio: 4 / 3; }
 .photo-preview__retake {
   position: absolute; right: 12px; bottom: 12px; height: 36px; padding: 0 12px; border-radius: 999px; background: var(--bg);
   display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; border: 1px solid var(--line);
@@ -450,6 +460,20 @@ a { color: inherit; text-decoration: none; }
 
 /* 백엔드 새 필드 (#16): 사진 올린 시각, 가격, 운영 시간, 메뉴 코너 */
 .photo { position: relative; }
+/* 배식 사진 여러 장: 옆으로 밀면 한 장씩 멈춘다 */
+.photo-swipe { display: block; }
+.photo-swipe__track {
+  display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.photo-swipe__track::-webkit-scrollbar { display: none; }
+.photo-swipe__track img { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+.photo-swipe__count {
+  position: absolute; top: 12px; right: 12px; padding: 2px 8px; border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 12px; font-weight: 700; line-height: 1.5;
+}
+.photo-swipe__dots { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 6px; pointer-events: none; }
+.photo-swipe__dots span { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, 0.6); }
+.photo-swipe__dots span.is-on { background: #fff; }
 .photo__badge {
   position: absolute; top: 12px; left: 12px; padding: 2px 8px; border-radius: 6px;
   background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 12px; font-weight: 700; line-height: 1.5;
