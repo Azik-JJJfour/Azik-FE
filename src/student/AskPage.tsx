@@ -26,20 +26,26 @@ export default function AskPage() {
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
+  // 대화가 있으면 문서 끝까지 내린다. 입력창이 화면 아래에 붙어 있어서
+  // 마지막 말풍선을 화면 끝에 맞추면 입력창에 가린다
+  function scrollToEnd() {
+    if (endRef.current) window.scrollTo({ top: document.documentElement.scrollHeight });
+  }
+
   // 글이 길어지면 입력칸을 늘린다 (최대 5줄, 그 뒤로는 칸 안에서 스크롤)
   useEffect(() => {
     const el = inputRef.current;
     if (!el) return;
+    const before = el.style.height;
     el.style.height = 'auto';
     el.style.height = `${Math.min(el.scrollHeight, 120)}px`;
+    if (el.style.height !== before) scrollToEnd();
   }, [text]);
 
-
-  
   const waiting = msgs.at(-1)?.from === 'wait';
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ block: 'end' });
+    scrollToEnd();
   }, [msgs]);
 
   function keepRemaining(n: number) {
