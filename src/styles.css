@@ -183,7 +183,7 @@ a { color: inherit; text-decoration: none; }
 .input {
   width: 100%; height: 52px; border: 1px solid var(--line); border-radius: var(--radius); padding: 0 16px; font-size: 16px; outline: none;
 }
-.input:focus { border-color: var(--ink); }
+.input:focus { border-color: var(--line-strong); }
 
 .empty { padding: 40px 0; text-align: center; color: var(--sub); font-size: 14px; line-height: 1.6; }
 .muted { color: var(--muted); }
@@ -355,7 +355,7 @@ a { color: inherit; text-decoration: none; }
   width: 100%; border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; font-size: 16px; line-height: 1.5;
   resize: none; outline: none; display: block;
 }
-.textarea:focus { border-color: var(--ink); }
+.textarea:focus { border-color: var(--line-strong); }
 .done { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: var(--pad); text-align: center; }
 .done__title { font-size: 24px; font-weight: 700; line-height: 1.35; }
 .done__sub { font-size: 14px; color: var(--sub); line-height: 1.5; }
@@ -390,7 +390,7 @@ a { color: inherit; text-decoration: none; }
 .suggestions { display: flex; flex-direction: column; gap: 8px; padding-top: 24px; }
 .suggestion { height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: var(--radius); text-align: left; font-size: 16px; }
 .composer { min-height: 52px; display: flex; align-items: flex-end; gap: 8px; padding: 7px 8px 7px 16px; border: 1px solid var(--line); border-radius: var(--radius); }
-.composer:focus-within { border-color: var(--ink); }
+.composer:focus-within { border-color: var(--line-strong); }
 .composer textarea { flex: 1; min-width: 0; border: 0; outline: none; resize: none; background: none; font: inherit; font-size: 16px; line-height: 24px; padding: 6px 0; max-height: 120px; }
 .composer button { width: 36px; height: 36px; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; flex-shrink: 0; }
 .composer button:disabled { background: var(--line-strong); }
