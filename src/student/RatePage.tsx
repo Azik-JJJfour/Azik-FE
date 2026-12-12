@@ -117,7 +117,7 @@ export default function RatePage() {
             <div key={i.id} className="rate-item">
               <div className="rate-item__row">
                 <span className="rate-item__name">
-                  {i.name}
+                  {breakAfterAmp(i.name)}
                   {i.sold_out && <small>지금은 품절이에요</small>}
                 </span>
                 <button type="button" className="rate-btn" aria-pressed={r?.vote === 'good'} onClick={() => vote(i.id, 'good')}>
@@ -181,4 +181,9 @@ export default function RatePage() {
       {snack.node}
     </div>
   );
+}
+
+/** '그린샐러드&드레싱'처럼 긴 이름이 단어 중간이 아니라 & 뒤에서 줄을 바꾸게 한다 */
+function breakAfterAmp(name: string) {
+  return name.split('&').flatMap((part, i) => (i ? ['&', <wbr key={i} />, part] : [part]));
 }
