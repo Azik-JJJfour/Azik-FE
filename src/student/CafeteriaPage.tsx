@@ -1,10 +1,10 @@
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { byCorner, hoursOf, mealNow, mealStatusText } from '../api/status';
+import { byCorner, hoursOf, mealNow, mealStatusText, statusText } from '../api/status';
 import { MEAL_LABEL, type MealType } from '../api/types';
 import { Icon } from '../components/icons';
 import { Segmented, TopBar } from '../components/ui';
 import { isRated, menusOf, useMenus } from './data';
-import { MealPhoto, Notices, SoldOutBadge } from './parts';
+import { EmptyMenu, MealPhoto, Notices, SoldOutBadge } from './parts';
 import WeekView from './WeekView';
 
 /** S2 식당 상세: 오늘(끼니별 사진·공지·메뉴)과 주간 메뉴. 메뉴가 늘 같은 식당(교수회관)은 오늘만 */
@@ -87,7 +87,7 @@ export default function CafeteriaPage() {
             <div style={{ padding: '8px 0 4px' }}>
               <Notices meal={meal} />
             </div>
-            {!meal && data && <p className="empty">오늘 메뉴가 아직 없어요</p>}
+            {!meal && data && <EmptyMenu closed={statusText(c) === '오늘 휴무'} />}
             {meal &&
               byCorner(meal.items).map((g) => (
                 <div key={g.corner ?? '-'}>
