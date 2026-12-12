@@ -68,13 +68,13 @@ export default function AskPage() {
     if (endRef.current) window.scrollTo({ top: document.documentElement.scrollHeight });
   }
 
-  // 글이 길어지면 입력칸을 늘린다 (최대 5줄, 그 뒤로는 칸 안에서 스크롤)
+  // 글이 길어지면 입력칸을 늘린다. 5줄(줄 높이 24px × 5 + 위아래 여백 12px)까지 늘고, 그 뒤로는 칸 안에서 스크롤
   useEffect(() => {
     const el = inputRef.current;
     if (!el) return;
     const before = el.style.height;
     el.style.height = 'auto';
-    el.style.height = `${Math.min(el.scrollHeight, 120)}px`;
+    el.style.height = `${Math.min(el.scrollHeight, 24 * 5 + 12)}px`;
     if (el.style.height !== before) scrollToEnd();
   }, [text]);
 
@@ -174,14 +174,9 @@ export default function AskPage() {
               maxLength={500}
               placeholder="메시지 보내기"
               aria-label="질문"
+              // Enter는 줄바꿈. 보내기는 오른쪽 버튼으로만
+              enterKeyHint="enter"
               onChange={(e) => setText(e.target.value)}
-              onKeyDown={(e) => {
-                // Enter는 보내기, Shift+Enter는 줄바꿈 (한글 조합 중인 Enter는 무시)
-                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
-                  e.preventDefault();
-                  e.currentTarget.form?.requestSubmit();
-                }
-              }}
             />
             <button type="submit" aria-label="보내기" disabled={!text.trim() || waiting}>
               <Icon name="send" />
