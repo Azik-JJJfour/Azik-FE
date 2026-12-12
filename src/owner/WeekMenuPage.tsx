@@ -78,6 +78,7 @@ function WeekEditor() {
   }, [days, today, cafeteria.id, cafeteria.meal_types, failMessage]);
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- 서버에서 불러와 맞추는 effect라 괜찮다
     load();
   }, [load]);
 

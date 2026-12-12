@@ -183,7 +183,7 @@ a { color: inherit; text-decoration: none; }
 .input {
   width: 100%; height: 52px; border: 1px solid var(--line); border-radius: var(--radius); padding: 0 16px; font-size: 16px; outline: none;
 }
-.input:focus { border-color: var(--ink); }
+.input:focus { border-color: var(--line-strong); }
 
 .empty { padding: 40px 0; text-align: center; color: var(--sub); font-size: 14px; line-height: 1.6; }
 .muted { color: var(--muted); }
@@ -340,7 +340,7 @@ a { color: inherit; text-decoration: none; }
 .rate-intro h2 { font-size: 24px; font-weight: 700; line-height: 1.35; }
 .rate-item { display: flex; flex-direction: column; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .rate-item__row { display: flex; align-items: center; gap: 8px; }
-.rate-item__name { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; line-height: 1.5; }
+.rate-item__name { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
 .rate-item__name small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
 /* 보이는 높이 40px, 터치 영역은 위아래로 넓혀 44px (피그마 평가 버튼 설명) */
 .rate-btn {
@@ -355,7 +355,7 @@ a { color: inherit; text-decoration: none; }
   width: 100%; border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; font-size: 16px; line-height: 1.5;
   resize: none; outline: none; display: block;
 }
-.textarea:focus { border-color: var(--ink); }
+.textarea:focus { border-color: var(--line-strong); }
 .done { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: var(--pad); text-align: center; }
 .done__title { font-size: 24px; font-weight: 700; line-height: 1.35; }
 .done__sub { font-size: 14px; color: var(--sub); line-height: 1.5; }
@@ -374,7 +374,9 @@ a { color: inherit; text-decoration: none; }
 .guide-step__body p { padding-top: 4px; font-size: 14px; font-weight: 400; color: var(--sub); }
 .url-box { margin-top: 12px; display: flex; align-items: center; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; font-weight: 400; }
 .url-box code { flex: 1; min-width: 0; font: inherit; font-size: 16px; overflow-wrap: anywhere; }
-.url-box button { font-size: 14px; font-weight: 700; white-space: nowrap; }
+/* 글자는 작게 두고 터치 영역만 44×44px로 넓힌다 */
+.url-box button { position: relative; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.url-box button::after { content: ''; position: absolute; inset: 50% auto auto 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
 .url-box button:disabled { color: var(--muted); }
 
 /* W JBOB에게 물어보기 */
@@ -390,7 +392,7 @@ a { color: inherit; text-decoration: none; }
 .suggestions { display: flex; flex-direction: column; gap: 8px; padding-top: 24px; }
 .suggestion { height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: var(--radius); text-align: left; font-size: 16px; }
 .composer { min-height: 52px; display: flex; align-items: flex-end; gap: 8px; padding: 7px 8px 7px 16px; border: 1px solid var(--line); border-radius: var(--radius); }
-.composer:focus-within { border-color: var(--ink); }
+.composer:focus-within { border-color: var(--line-strong); }
 .composer textarea { flex: 1; min-width: 0; border: 0; outline: none; resize: none; background: none; font: inherit; font-size: 16px; line-height: 24px; padding: 6px 0; max-height: 120px; }
 .composer button { width: 36px; height: 36px; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; flex-shrink: 0; }
 .composer button:disabled { background: var(--line-strong); }
