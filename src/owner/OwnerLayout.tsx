@@ -1,18 +1,25 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link, Outlet, useNavigate } from 'react-router-dom';
+import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { api, USING_MOCK } from '../api/client';
 import { MOCK_LOGINS } from '../api/mock';
 import { kstDate } from '../api/time';
 import { ApiError, type CafeteriaMenus } from '../api/types';
 import { TabBar, TopBar } from '../components/ui';
 import { keepFresh } from '../lib/refresh';
-import { ownerTabs, useOwner, type OwnerCtx } from './context';
+import A2hsSheet from './A2hsSheet';
+import { ownerHome, ownerTabs, useOwner, type OwnerCtx } from './context';
 import { clearSession, loadSession } from './session';
 
 /** 로그인한 식당만 들어오는 화면들의 틀 */
 export default function OwnerLayout() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [session, setSession] = useState(loadSession);
+  const firstLogin = !!(location.state as { firstLogin?: boolean } | null)?.firstLogin;
+  // 새로고침하면 다시 뜨지 않게 로그인 표시를 지운다
+  useEffect(() => {
+    if (firstLogin) navigate(location.pathname + location.search, { replace: true });
+  }, [firstLogin, navigate, location.pathname, location.search]);
   const [today, setToday] = useState<CafeteriaMenus | null>(null);
   const [date, setDate] = useState('');
   const loadedDate = useRef('');
@@ -57,7 +64,18 @@ export default function OwnerLayout() {
   if (!session) return <LoggedOut />;
 
   const ctx: OwnerCtx = { cafeteria: session.cafeteria, today, date, reload, setToday, failMessage, logout };
-  return <Outlet context={ctx} />;
+  return (
+    <>
+      <Outlet context={ctx} />
+      <A2hsSheet firstLogin={firstLogin} />
+    </>
+  );
+}
+
+/** /owner 로 들어오면 지금 시간에 맞는 첫 화면으로 보낸다 */
+export function OwnerIndex() {
+  const { cafeteria } = useOwner();
+  return <Navigate to={ownerHome(cafeteria)} replace />;
 }
 
 function LoggedOut() {
