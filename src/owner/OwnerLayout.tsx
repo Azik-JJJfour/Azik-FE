@@ -45,6 +45,7 @@ export default function OwnerLayout() {
   }, [cafeteriaId, failMessage]);
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- 서버에서 불러와 맞추는 effect라 괜찮다
     reload();
     // 밤새 켜 둔 폰에 어제 메뉴가 남지 않게 한다. 보고 있을 때는 날짜가 바뀐 경우에만 다시 불러온다
     // (1분마다 무조건 부르면 방금 누른 품절이 옛 응답으로 잠깐 되돌아갈 수 있다)
