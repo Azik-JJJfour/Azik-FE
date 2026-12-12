@@ -3,8 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import { ApiError } from '../api/types';
 import { Icon } from '../components/icons';
-import { Sheet, TopBar } from '../components/ui';
-import { CHAT_PER_DAY, chatRemaining, saveChatRemaining } from './data';
+import { Sheet, TabBar, TopBar } from '../components/ui';
+import { CHAT_PER_DAY, chatRemaining, saveChatRemaining, STUDENT_TABS } from './data';
 
 interface Msg {
   from: 'me' | 'bot' | 'wait';
@@ -14,7 +14,7 @@ interface Msg {
 const SUGGESTIONS = ['오늘 6호관 점심 뭐야?', '교수회관 품절된 거 있어?', '지금 열려 있는 식당 어디야?'];
 
 /**
- * W0~W2 JBOB에게 물어보기 (POST /api/chat, 하루 2번).
+ * W0~W2 JBOB 채팅 탭 (POST /api/chat, 하루 2번).
  * 서버는 앞 대화를 기억하지 않아서 질문마다 따로 답한다. 대화는 이 화면에 있는 동안만 남는다.
  */
 export default function AskPage() {
@@ -79,7 +79,7 @@ export default function AskPage() {
 
   return (
     <div className="screen">
-      <TopBar title="JBOB에게 물어보기" backTo="/" meta={`오늘 ${remaining}번 남음`} />
+      <TopBar title="JBOB 채팅" meta={`오늘 ${remaining}번 남음`} />
       <div className="screen__body" style={{ display: 'flex', flexDirection: 'column' }}>
         {msgs.length === 0 ? (
           <div className="ask-empty">
@@ -112,35 +112,39 @@ export default function AskPage() {
         )}
       </div>
 
-      <form
-        className="bottom-cta"
-        onSubmit={(e) => {
-          e.preventDefault();
-          ask(text);
-        }}
-      >
-        <div className="composer">
-          <textarea
-            ref={inputRef}
-            rows={1}
-            value={text}
-            maxLength={500}
-            placeholder="메시지 보내기"
-            aria-label="질문"
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => {
-              // Enter는 보내기, Shift+Enter는 줄바꿈 (한글 조합 중인 Enter는 무시)
-              if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
-                e.preventDefault();
-                e.currentTarget.form?.requestSubmit();
-              }
-            }}
-          />
-          <button type="submit" aria-label="보내기" disabled={!text.trim() || waiting}>
-            <Icon name="send" />
-          </button>
-        </div>
-      </form>
+      {/* 입력창과 하단 탭을 한 덩어리로 화면 아래에 붙인다 */}
+      <div className="ask-dock">
+        <form
+          className="bottom-cta"
+          onSubmit={(e) => {
+            e.preventDefault();
+            ask(text);
+          }}
+        >
+          <div className="composer">
+            <textarea
+              ref={inputRef}
+              rows={1}
+              value={text}
+              maxLength={500}
+              placeholder="메시지 보내기"
+              aria-label="질문"
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => {
+                // Enter는 보내기, Shift+Enter는 줄바꿈 (한글 조합 중인 Enter는 무시)
+                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  e.currentTarget.form?.requestSubmit();
+                }
+              }}
+            />
+            <button type="submit" aria-label="보내기" disabled={!text.trim() || waiting}>
+              <Icon name="send" />
+            </button>
+          </div>
+        </form>
+        <TabBar tabs={STUDENT_TABS} />
+      </div>
 
       {limit && (
         <Sheet onClose={() => setLimit(false)}>

@@ -29,7 +29,7 @@ export default function GuidePage() {
 
   return (
     <div className="screen">
-      <TopBar title="AI 앱에서 JBOB 쓰기" />
+      <TopBar title="AI 앱에서 JBOB 쓰기" backTo="/more" />
       <div className="screen__body guide">
         <h2 className="guide__hero">
           "오늘 6호관 점심 뭐야?"

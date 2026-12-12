@@ -38,7 +38,7 @@ export default function FeedbackPage() {
   if (sent) {
     return (
       <div className="screen">
-        <TopBar title="건의, 오류 신고" closeTo="/" />
+        <TopBar title="건의, 오류 신고" backTo="/more" />
         <div className="done">
           <Icon name="checkCircle" />
           <p className="done__title">{kind === 'bug' ? '오류 신고를 보냈어요' : '건의를 보냈어요'}</p>
@@ -56,7 +56,7 @@ export default function FeedbackPage() {
   const current = KINDS.find((k) => k.value === kind)!;
   return (
     <div className="screen">
-      <TopBar title="건의, 오류 신고" closeTo="/" />
+      <TopBar title="건의, 오류 신고" backTo="/more" />
       <div className="screen__body">
         <p className="section-label">종류</p>
         <div className="chips" style={{ paddingTop: 8 }}>

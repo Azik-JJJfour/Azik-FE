@@ -8,8 +8,8 @@ import { keepFresh } from '../lib/refresh';
 export const STUDENT_TABS: TabDef[] = [
   { to: '/', label: '오늘', icon: 'tabHome' },
   { to: '/week', label: '주간 메뉴', icon: 'tabWeek' },
-  { to: '/feedback', label: '건의', icon: 'tabFeedback' },
-  { to: '/claude-guide', label: 'AI 연결', icon: 'tabLink' },
+  { to: '/ask', label: 'JBOB 채팅', icon: 'tabFeedback' },
+  { to: '/more', label: '더보기', icon: 'more', also: ['/claude-guide', '/feedback'] },
 ];
 
 /** 식당 목록 + 메뉴를 같이 불러오고, 켜 둔 동안 새로 고친다 (품절이 바뀌면 보이게). 실패하면 error 에 문구 */

@@ -37,16 +37,18 @@ export interface TabDef {
   to: string;
   label: string;
   icon: IconName;
+  /** 이 탭 안의 하위 화면 주소 (더보기 → AI 연결 방법 등) */
+  also?: string[];
 }
 
-/** 지금 주소가 탭 주소로 시작하면 그 탭을 켠다 ('/'는 정확히 같을 때만) */
+/** 지금 주소가 탭 주소(또는 그 탭의 하위 화면)로 시작하면 그 탭을 켠다 ('/'는 정확히 같을 때만) */
 export function TabBar({ tabs }: { tabs: TabDef[] }) {
   const { pathname } = useLocation();
-  const on = (to: string) => (to === '/' ? pathname === '/' : pathname.startsWith(to));
+  const on = (t: TabDef) => (t.to === '/' ? pathname === '/' : [t.to, ...(t.also ?? [])].some((p) => pathname.startsWith(p)));
   return (
     <nav className="tabbar" aria-label="메뉴">
       {tabs.map((t) => (
-        <Link key={t.to} to={t.to} className="tabbar__item" aria-current={on(t.to) ? 'page' : undefined}>
+        <Link key={t.to} to={t.to} className="tabbar__item" aria-current={on(t) ? 'page' : undefined}>
           <Icon name={t.icon} />
           {t.label}
         </Link>
