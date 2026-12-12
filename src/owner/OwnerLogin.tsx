@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { ApiError } from '../api/types';
 import { Sheet } from '../components/ui';
+import { ownerHome } from './context';
 import { saveSession } from './session';
 
 const LEN = 6;
@@ -43,8 +44,9 @@ export default function OwnerLogin() {
     if (next.length < LEN) return;
     setBusy(true);
     try {
-      saveSession(await api.login(slug, next));
-      navigate('/owner/soldout', { replace: true, state: { firstLogin: true } });
+      const session = await api.login(slug, next);
+      saveSession(session);
+      navigate(ownerHome(session.cafeteria), { replace: true, state: { firstLogin: true } });
     } catch (e) {
       setError(errorText(e));
       setPin('');
