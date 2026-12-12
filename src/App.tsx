@@ -11,6 +11,7 @@ import AskPage from './student/AskPage';
 import StudentFeedbackPage from './student/FeedbackPage';
 import GuidePage from './student/GuidePage';
 import HomePage from './student/HomePage';
+import MorePage from './student/MorePage';
 import RatePage from './student/RatePage';
 import WeekPage from './student/WeekPage';
 
@@ -26,6 +27,7 @@ export default function App() {
         <Route path="/feedback" element={<StudentFeedbackPage />} />
         <Route path="/claude-guide" element={<GuidePage />} />
         <Route path="/ask" element={<AskPage />} />
+        <Route path="/more" element={<MorePage />} />
 
         {/* 식당 (대표 폰) */}
         <Route path="/owner/login/:slug" element={<OwnerLogin />} />
