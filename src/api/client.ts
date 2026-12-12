@@ -77,9 +77,10 @@ const httpApi = {
   getOwnerCafeteriaName: (slug: string) => http<{ name: string }>(`/owner/cafeterias/${encodeURIComponent(slug)}`),
   login: (slug: string, pin: string) => http<LoginResult>('/owner/login', json('POST', { slug, pin })),
   changePin: (current_pin: string, new_pin: string) => http<void>('/owner/pin', json('PUT', { current_pin, new_pin }), true),
-  parseMenus: (src: { image: File } | { text: string }) => {
+  /** 메뉴판 사진(여러 장 가능)이나 글을 읽어 초안을 받는다 */
+  parseMenus: (src: { images: File[] } | { text: string }) => {
     const fd = new FormData();
-    if ('image' in src) fd.append('image', src.image);
+    if ('images' in src) src.images.forEach((f) => fd.append('image', f));
     else fd.append('text', src.text);
     return http<{ items: DraftItem[]; notes: DraftNote[] }>('/owner/menus/parse', { method: 'POST', body: fd }, true);
   },
