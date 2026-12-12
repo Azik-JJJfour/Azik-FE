@@ -91,8 +91,11 @@ const httpApi = {
     const fd = new FormData();
     fd.append('meal_type', meal_type);
     fd.append('image', image);
-    return http<{ meal_type: MealType; photo_url: string }>('/owner/photos', { method: 'POST', body: fd }, true);
+    return http<{ id: number; meal_type: MealType; photo_url: string }>('/owner/photos', { method: 'POST', body: fd }, true);
   },
+  /** 같은 끼니 사진 중 학생 화면 맨 앞에 보일 사진 */
+  setMainPhoto: (id: number) => http<void>(`/owner/photos/${id}/main`, { method: 'PUT' }, true),
+  deletePhoto: (id: number) => http<void>(`/owner/photos/${id}`, { method: 'DELETE' }, true),
   setSoldOut: (menuItemId: number, substitute?: string | null) =>
     http<SoldOutResult>(`/owner/sold-outs/${menuItemId}`, json('PUT', { substitute: substitute || null }), true),
   clearSoldOut: (menuItemId: number) =>
