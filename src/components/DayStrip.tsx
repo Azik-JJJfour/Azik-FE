@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
+import { Icon } from './icons';
 
 const DOW = ['월', '화', '수', '목', '금', '토', '일'];
 const WEEK_NAME = ['이번 주', '다음 주'];
@@ -10,7 +11,7 @@ export interface DayOptions {
 }
 
 /**
- * 월요일부터 7일씩 끊은 날짜 줄. 한 주씩 좌우로 밀어 넘기고, 옆 주 날짜가 화면 가장자리에 살짝 보인다.
+ * 월요일부터 7일씩 끊은 날짜 줄. 폰에서는 한 주씩 좌우로 밀어 넘기고, 마우스로는 위쪽 화살표로 넘긴다.
  * 다른 주로 넘기면 onWeek(주 번호)를 불러 그 주의 날을 고르게 한다.
  */
 export function DayStrip(props: {
@@ -67,20 +68,30 @@ export function DayStrip(props: {
   }, []);
 
   const md = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8))}`;
+  const shown = Math.max(pickedWeek, 0);
+  const dates = weeks[shown] ?? [];
 
   return (
-    <div ref={ref} className="days">
-      {weeks.map((dates, w) => (
-        <div key={dates[0]} className="days__week" role="group" aria-label={`${WEEK_NAME[w] ?? ''} 날짜`}>
-          <p className="days__label">
-            {WEEK_NAME[w]}
-            {weekNote?.(dates)}
-            <span>
-              {md(dates[0])} – {md(dates[dates.length - 1])}
-            </span>
-          </p>
-          <div className="days__row">
-            {dates.map((d, i) => {
+    <>
+      <div className="days__head">
+        <p className="days__label" aria-live="polite">
+          {WEEK_NAME[shown]}
+          {weekNote?.(dates)}
+          <span>
+            {md(dates[0])} – {md(dates[dates.length - 1])}
+          </span>
+        </p>
+        <button type="button" className="days__nav days__nav--prev" aria-label="이전 주" disabled={shown === 0} onClick={() => onWeek(shown - 1)}>
+          <Icon name="chevron" />
+        </button>
+        <button type="button" className="days__nav" aria-label="다음 주" disabled={shown === weeks.length - 1} onClick={() => onWeek(shown + 1)}>
+          <Icon name="chevron" />
+        </button>
+      </div>
+      <div ref={ref} className="days">
+        {weeks.map((list, w) => (
+          <div key={list[0]} className="days__week" role="group" aria-label={`${WEEK_NAME[w] ?? ''} 날짜`}>
+            {list.map((d, i) => {
               const o = day?.(d) ?? {};
               return (
                 <button
@@ -100,8 +111,8 @@ export function DayStrip(props: {
               );
             })}
           </div>
-        </div>
-      ))}
-    </div>
+        ))}
+      </div>
+    </>
   );
 }
