@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { ApiError } from '../api/types';
@@ -7,7 +7,6 @@ import { ownerHome } from './context';
 import { saveSession } from './session';
 
 const LEN = 6;
-const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
 function errorText(e: unknown): string {
   if (e instanceof ApiError) {
@@ -18,7 +17,10 @@ function errorText(e: unknown): string {
   return '연결이 안 돼요. 잠시 뒤 다시 눌러주세요';
 }
 
-/** R1 식당 로그인: 식당 전용 링크(/owner/login/:slug) + PIN 6자리 */
+/**
+ * R1 식당 로그인: 식당 전용 링크(/owner/login/:slug) + PIN 6자리.
+ * 6칸 위에 보이지 않는 숫자 입력칸을 겹쳐 두어, 칸을 누르면 휴대폰 숫자 키보드가 올라온다 (붙여넣기·PC 키보드도 된다)
+ */
 export default function OwnerLogin() {
   const { slug = '' } = useParams();
   const navigate = useNavigate();
@@ -27,6 +29,7 @@ export default function OwnerLogin() {
   const [busy, setBusy] = useState(false);
   const [help, setHelp] = useState(false);
   const [name, setName] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   // 링크만으로 어느 식당인지 보여준다 (GET /api/owner/cafeterias/{slug})
   useEffect(() => {
@@ -36,9 +39,10 @@ export default function OwnerLogin() {
       .catch((e) => setError(errorText(e)));
   }, [slug]);
 
-  async function press(k: string) {
-    if (busy || pin.length >= LEN) return;
-    const next = pin + k;
+  async function type(value: string) {
+    if (busy) return;
+    // 숫자만 6자리까지 (붙여넣은 '123 456' 같은 것도 받는다)
+    const next = value.replace(/\D/g, '').slice(0, LEN);
     setError('');
     setPin(next);
     if (next.length < LEN) return;
@@ -52,6 +56,8 @@ export default function OwnerLogin() {
       setPin('');
     } finally {
       setBusy(false);
+      // 틀렸으면 바로 다시 칠 수 있게 커서를 돌려놓는다
+      requestAnimationFrame(() => inputRef.current?.focus());
     }
   }
 
@@ -69,34 +75,36 @@ export default function OwnerLogin() {
           PIN 6자리를 눌러주세요
         </h1>
 
-        <div className={`pin__boxes${error ? ' pin__boxes--error' : ''}`} aria-label={`${pin.length}자리 입력됨`}>
-          {Array.from({ length: LEN }, (_, i) => (
-            <span key={i} className={`pin__box${i < pin.length ? ' pin__box--filled' : ''}`}>
-              {i < pin.length ? '•' : ''}
-            </span>
-          ))}
-        </div>
+        <label className="pin__field">
+          <span className={`pin__boxes${error ? ' pin__boxes--error' : ''}`} aria-hidden="true">
+            {Array.from({ length: LEN }, (_, i) => (
+              <span key={i} className={`pin__box${i < pin.length ? ' pin__box--filled' : ''}${i === pin.length ? ' pin__box--current' : ''}`}>
+                {i < pin.length ? '•' : ''}
+              </span>
+            ))}
+          </span>
+          <input
+            ref={inputRef}
+            className="pin__input"
+            value={pin}
+            onChange={(e) => type(e.target.value)}
+            inputMode="numeric"
+            pattern="[0-9]*"
+            autoComplete="off"
+            autoFocus
+            disabled={busy}
+            aria-label="PIN 6자리"
+            aria-invalid={!!error}
+          />
+        </label>
+        {!error && <p className="pin__hint">{busy ? '확인하고 있어요' : '칸을 누르면 숫자 키보드가 나와요'}</p>}
         {error && (
           <p className="pin__error" role="alert">
             {error}
           </p>
         )}
 
-        <div className="keypad">
-          {KEYS.map((k) => (
-            <button key={k} type="button" className="key" onClick={() => press(k)} disabled={busy}>
-              {k}
-            </button>
-          ))}
-          <span />
-          <button type="button" className="key" onClick={() => press('0')} disabled={busy}>
-            0
-          </button>
-          <button type="button" className="key key--text" onClick={() => setPin((p) => p.slice(0, -1))} disabled={busy}>
-            지우기
-          </button>
-        </div>
-        <button type="button" className="link-btn" style={{ width: '100%' }} onClick={() => setHelp(true)}>
+        <button type="button" className="link-btn pin__help" style={{ width: '100%' }} onClick={() => setHelp(true)}>
           PIN을 잊었어요
         </button>
       </div>
