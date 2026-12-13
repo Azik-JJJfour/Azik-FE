@@ -319,6 +319,30 @@ a { color: inherit; text-decoration: none; }
 .clamp-4 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
 .more-btn { align-self: stretch; height: 44px; border: 1px solid var(--line); border-radius: var(--radius); font-size: 14px; font-weight: 700; color: var(--sub); }
 .more-btn span { font-weight: 400; color: var(--muted); }
+/* 학생 의견 보고서·메뉴 상세 공통
+   위계: 섹션 제목(18px) → 날짜·인원(14px) → 끼니(14px 굵게 회색) → 메뉴 줄(16px) → 안내(12~13px 회색)
+   좋은 결과는 브랜드 초록, 아쉬운 결과는 회색 (빨강은 품절에만 쓴다). 색만으로 구분하지 않게 아이콘·글자를 같이 쓴다 */
+.report { display: flex; flex-direction: column; font-variant-numeric: tabular-nums; }
+/* 날짜·인원·의견 수: 가운뎃점 대신 간격으로 나눈다 */
+.report-head__meta { display: flex; flex-wrap: wrap; gap: 2px 12px; padding-top: 6px; font-size: 14px; color: var(--ink); line-height: 1.5; }
+.report-head__meta span + span { color: var(--sub); }
+/* 섹션(끼니, 학생 리뷰 …) 사이는 상자 없이 제목·여백·얇은 선으로만 나눈다 */
+.report-sec { margin-top: 32px; padding-top: 28px; border-top: 1px solid var(--line); }
+.report-sec__title { display: flex; align-items: baseline; gap: 8px; font-size: 18px; font-weight: 700; line-height: 1.4; }
+.report-sec__count { margin-left: auto; font-size: 14px; font-weight: 400; color: var(--sub); }
+.report-reasons { margin-top: 16px; }
+.report-reasons__label { font-size: 13px; font-weight: 700; color: var(--sub); line-height: 1.5; }
+.report-reasons__chips { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 8px; }
+.report-reasons .tag-chip { height: 30px; }
+/* 메뉴 상세: 좋아요·아쉬워요 두 칸과 아쉬운 이유 */
+.menu-review__head { display: flex; flex-direction: column; gap: 12px; padding: 4px 0 4px; }
+.menu-review__head .report-reasons { margin-top: 0; }
+.menu-stat { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.menu-stat__cell { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: var(--radius); background: var(--surface); }
+.menu-stat__cell > span { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; color: var(--sub); }
+.menu-stat__cell b { font-size: 24px; line-height: 1.3; }
+.menu-stat__cell--good { background: var(--brand-soft); }
+.menu-stat__cell--good span, .menu-stat__cell--good b { color: var(--brand); }
 
 .empty__title { font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
 .demo-links { margin-top: 8px; }
