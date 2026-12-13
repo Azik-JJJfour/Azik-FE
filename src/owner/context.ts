@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { useOutletContext, useSearchParams } from 'react-router-dom';
-import { mealNow } from '../api/status';
+import { mealNow, statusAt } from '../api/status';
 import { hhmmOf } from '../api/time';
 import type { CafeteriaMenus, MealType, OwnerCafeteria, SoldOut } from '../api/types';
 import type { TabDef } from '../components/ui';
@@ -22,12 +22,17 @@ export const useOwner = () => useOutletContext<OwnerCtx>();
 
 export function ownerTabs(c: OwnerCafeteria): TabDef[] {
   return [
-    { to: '/owner/soldout', label: '품절', icon: 'tabSoldout' },
     // 교수회관(고정 메뉴)은 메뉴·사진을 올리지 않는다 (api-spec)
     ...(c.menu_fixed ? [] : [{ to: '/owner/menu', label: '오늘 메뉴', icon: 'tabMenu' } as TabDef]),
+    { to: '/owner/soldout', label: '품절', icon: 'tabSoldout' },
     { to: '/owner/notice', label: '공지', icon: 'tabNotice' },
     { to: '/owner/feedback', label: '학생 의견', icon: 'tabFeedback' },
   ];
+}
+
+/** 앱을 열면 먼저 볼 화면. 배식 중이면 품절, 아니면 메뉴·사진을 올리는 오늘 메뉴 (교수회관은 늘 품절) */
+export function ownerHome(c: OwnerCafeteria): string {
+  return c.menu_fixed || statusAt(c) === 'open' ? '/owner/soldout' : '/owner/menu';
 }
 
 /** 지금 고른 끼니 (?meal=). 없으면 운영 시간으로 고른 지금 끼니 */
