@@ -1,7 +1,7 @@
 // 백엔드가 열리기 전까지 쓰는 가짜 API. 응답 모양과 규칙은 Azik-BE docs/api-spec.md 를 따른다.
 // 식당에서 바꾼 내용은 같은 브라우저의 localStorage에 저장돼서, 학생 화면에도 바로 보인다.
 
-import { ApiError } from './types';
+import { ApiError, MEAL_LABEL } from './types';
 import type {
   Cafeteria,
   CafeteriaId,
@@ -24,7 +24,7 @@ import { addDays, isoWeekday, kstDate, kstISO } from './time';
 import { loadSession } from '../owner/session';
 
 // v3: 끼니별 운영 시간·메뉴 코너·사진 시각이 생겨 저장 모양이 바뀌었다
-const STORAGE_KEY = 'jbob-mock-v3';
+const STORAGE_KEY = 'jbob-mock-v4';
 
 /** 시연용 식당 링크(slug)와 PIN. 실제 값은 백엔드 seed 가 만든다. */
 export const MOCK_LOGINS: Record<string, { cafeteriaId: CafeteriaId; pin: string }> = {
@@ -127,6 +127,27 @@ function seed(today: string): Store {
   s.feedbacks.push({
     id: 1, kind: 'cafeteria', cafeteria_id: 2, meal_type: 'lunch', status: 'accepted',
     content: '돈가스 2개밖에 안 줘요. 5개 주세요!', created_at: `${addDays(today, -1)}T12:40:00+09:00`,
+  });
+  // 식당 학생 의견 보고서 시연용: 학생 화면 메뉴 평가와 같은 모양의 글 (6호관 오늘 중식·석식)
+  const rated: [MealType, string, string[]][] = [
+    ['lunch', '12:08', ['간짜장: 좋아요', '수제흑돈탕수육: 좋아요', '짬뽕국: 아쉬워요, 짰어요', '한 줄 의견: 짬뽕국이 좀 짜요']],
+    ['lunch', '12:15', ['간짜장: 좋아요', '수제흑돈탕수육: 좋아요']],
+    ['lunch', '12:21', ['수제흑돈탕수육: 좋아요', '짬뽕국: 아쉬워요, 짰어요']],
+    ['lunch', '12:30', ['간짜장: 아쉬워요, 양이 적어요', '수제흑돈탕수육: 좋아요', '한 줄 의견: 탕수육 또 나왔으면 좋겠어요']],
+    ['lunch', '12:36', ['짬뽕국: 아쉬워요, 식었어요', '그린샐러드&드레싱: 좋아요']],
+    ['lunch', '12:44', ['간짜장: 좋아요', '수제흑돈탕수육: 좋아요', '짬뽕국: 아쉬워요, 짰어요']],
+    ['lunch', '12:52', ['추가밥: 좋아요', '짬뽕국: 아쉬워요, 기타: 면이 불었어요']],
+    ['dinner', '17:40', ['돼지김치찌개: 좋아요', '계란말이: 좋아요']],
+    ['dinner', '17:58', ['계란말이: 좋아요', '한 줄 의견: 계란말이 맛있어요']],
+  ];
+  for (const [meal, hhmm, lines] of rated)
+    s.feedbacks.push({
+      id: s.feedbacks.length + 1, kind: 'cafeteria', cafeteria_id: 2, meal_type: meal, status: 'accepted',
+      content: [`[${MEAL_LABEL[meal]} 메뉴 평가]`, ...lines].join('\n'), created_at: `${today}T${hhmm}:00+09:00`,
+    });
+  s.feedbacks.push({
+    id: s.feedbacks.length + 1, kind: 'cafeteria', cafeteria_id: 2, meal_type: 'lunch', status: 'accepted',
+    content: '배식 줄이 너무 길어요. 12시 반쯤엔 20분 기다렸어요', created_at: `${today}T12:58:00+09:00`,
   });
   return s;
 }
