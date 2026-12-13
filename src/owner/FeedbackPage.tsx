@@ -7,6 +7,7 @@ import { TopBar } from '../components/ui';
 import { useOwner } from './context';
 import { num, type ItemScore, type MealReport } from './feedbackReport';
 import { OwnerFoot } from './OwnerLayout';
+import ReportDoc from './ReportDoc';
 import ReviewList from './ReviewList';
 import { menuPath, useFeedbacks } from './useFeedbacks';
 
@@ -14,6 +15,17 @@ import { menuPath, useFeedbacks } from './useFeedbacks';
 function longDate(date: string): string {
   const [, mo, da] = date.split('-').map(Number);
   return `${mo}월 ${da}일 ${dateLabel(date).slice(-3)}`;
+}
+
+/**
+ * 보고서를 PDF로 저장: 브라우저 인쇄 창을 연다 (폰에서도 'PDF로 저장' 가능). 인쇄할 때는 화면 대신 문서판(ReportDoc)이 나온다.
+ * 저장할 파일 이름이 되도록 잠깐 문서 제목을 바꾼다
+ */
+function savePdf(cafeteriaName: string) {
+  const before = document.title;
+  document.title = `JBOB 학생 의견 ${cafeteriaName} ${kstDate()}`;
+  window.addEventListener('afterprint', () => (document.title = before), { once: true });
+  window.print();
 }
 
 /**
@@ -87,9 +99,15 @@ export default function FeedbackPage() {
               </h2>
               <ReviewList reviews={report.reviews} />
             </section>
+
+            {/* 다 읽고 나서 저장하는 기능이라 맨 아래에 */}
+            <button type="button" className="btn btn--outline report-save" onClick={() => savePdf(cafeteria.name)}>
+              보고서 PDF로 저장
+            </button>
           </div>
         )}
       </div>
+      {report && report.total > 0 && <ReportDoc cafeteria={cafeteria.name} report={report} />}
       <OwnerFoot />
     </div>
   );

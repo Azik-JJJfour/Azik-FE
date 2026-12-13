@@ -366,6 +366,7 @@ a { color: inherit; text-decoration: none; }
 .score__row { display: flex; align-items: center; gap: 6px; font-size: 16px; line-height: 1.5; }
 .score__row > .icon { flex-shrink: 0; color: var(--muted); }
 .score__name { flex: 1; min-width: 0; margin-right: 4px; font-weight: 700; word-break: keep-all; overflow-wrap: anywhere; }
+.report-save { margin-top: 32px; }
 
 .empty__title { font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
 .demo-links { margin-top: 8px; }
@@ -602,3 +603,41 @@ button.notice--edit { width: 100%; text-align: left; }
 .more-list .menu-row { padding: 12px 0; }
 .more-list .menu-row:last-child { border-bottom: 1px solid var(--line); }
 .more-list .menu-row small { display: block; padding-top: 2px; font-size: 14px; color: var(--sub); word-break: keep-all; }
+
+/* 학생 의견 보고서 문서판: 화면에서는 숨기고, 인쇄(PDF로 저장)할 때만 화면 대신 보인다 */
+.report-doc { display: none; }
+@media print {
+  @page { size: A4; margin: 16mm 14mm 18mm; @bottom-center { content: counter(page) ' / ' counter(pages); font-size: 9pt; color: #767676; } }
+  :root, body { background: #fff; }
+  body:has(.report-doc) .screen > :not(.report-doc) { display: none !important; }
+  body:has(.report-doc) .screen { max-width: none; min-height: 0; }
+  .report-doc { display: block; color: var(--ink); font-size: 10.5pt; line-height: 1.55; font-variant-numeric: tabular-nums; }
+  .report-doc * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .doc-head { padding-bottom: 10pt; margin-bottom: 14pt; border-bottom: 2pt solid var(--ink); }
+  .doc-head__brand { font-size: 9pt; font-weight: 700; letter-spacing: 0.08em; color: var(--brand); }
+  .doc-head h1 { font-size: 20pt; line-height: 1.3; }
+  .doc-head h1 { margin-bottom: 8pt; }
+  .doc-meta th { width: 12%; }
+  .doc-lead { margin-bottom: 8pt; font-size: 11.5pt; font-weight: 700; }
+  .doc-note { margin-top: 6pt; font-size: 10pt; }
+  .doc-total td { font-weight: 700; background: var(--surface); }
+  .doc-said { display: block; padding-top: 2pt; color: var(--sub); }
+  .report-doc section { margin-bottom: 16pt; }
+  .report-doc h2 { margin-bottom: 6pt; font-size: 13pt; }
+  .report-doc h2 span, .report-doc h3 span { font-size: 10pt; font-weight: 400; color: var(--sub); }
+  .doc-meal { margin-bottom: 10pt; break-inside: avoid; }
+  .report-doc h3 { margin-bottom: 4pt; font-size: 11pt; }
+  .report-doc table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .report-doc th, .report-doc td { padding: 5pt 7pt; border: 0.75pt solid var(--line-strong); text-align: left; vertical-align: top; overflow-wrap: anywhere; word-break: keep-all; }
+  .report-doc th { background: var(--surface); font-weight: 700; }
+  .doc-kv th { width: 22%; }
+  .report-doc .name { width: 24%; }
+  .report-doc .num { width: 10%; text-align: right; }
+  .report-doc .ratio { width: 11%; }
+  .report-doc h2, .report-doc h3 { break-after: avoid; }
+  .report-doc thead { display: table-header-group; }
+  .report-doc .time { width: 17%; white-space: nowrap; }
+  .report-doc .meal { width: 10%; }
+  .report-doc tr { break-inside: avoid; }
+  .doc-foot { padding-top: 8pt; border-top: 0.75pt solid var(--line-strong); font-size: 9pt; color: var(--sub); }
+}
