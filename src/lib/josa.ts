@@ -18,3 +18,11 @@ export function euroRo(word: string): string {
   const jong = (last.charCodeAt(0) - 0xac00) % 28;
   return `${word}${jong === 0 || jong === 8 ? '로' : '으로'}`;
 }
+
+/** 받침에 따라 은/는 붙이기: "탕수육은", "짬뽕국은", "샐러드는" */
+export function eunNeun(word: string): string {
+  const last = word.trim().replace(/[^가-힣]+$/, '').slice(-1);
+  if (!last || last < '가' || last > '힣') return `${word}은(는)`;
+  const hasBatchim = (last.charCodeAt(0) - 0xac00) % 28 !== 0;
+  return `${word}${hasBatchim ? '은' : '는'}`;
+}

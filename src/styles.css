@@ -284,6 +284,89 @@ a { color: inherit; text-decoration: none; }
 .fb-item { padding: 16px 0; border-bottom: 1px solid var(--line); }
 .fb-item__meta { font-size: 12px; color: var(--muted); line-height: 1.5; }
 .fb-item__text { padding-top: 8px; font-size: 16px; line-height: 1.5; white-space: pre-line; word-break: keep-all; }
+/* 학생 리뷰 카드 (배민 사장님 리뷰처럼: 시각 → 평가한 메뉴 → 글) */
+.reviews { display: flex; flex-direction: column; gap: 12px; padding-top: 16px; }
+.reviews__filter { display: flex; align-items: center; gap: 8px; }
+/* 끼니 칩이 많으면 칩만 옆으로 넘기고, '글 리뷰' 체크는 오른쪽에 그대로 */
+.reviews__meals { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.reviews__meals::-webkit-scrollbar { display: none; }
+.reviews__meals .chip { flex-shrink: 0; padding: 0 12px; gap: 4px; }
+.reviews__filter .filter-check { margin-left: auto; flex-shrink: 0; }
+.reviews__total { font-size: 14px; color: var(--sub); }
+.chip__count { margin-left: 2px; font-weight: 400; color: var(--muted); }
+.chip[aria-pressed='true'] .chip__count { color: inherit; }
+.filter-check { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; font-size: 14px; color: var(--sub); }
+.filter-check[aria-pressed='true'] { color: var(--ink); font-weight: 700; }
+.filter-check__box { width: 20px; height: 20px; border: 1.5px solid var(--line-strong); border-radius: 6px; display: grid; place-items: center; flex-shrink: 0; }
+.filter-check__box .icon { width: 14px !important; height: 14px !important; color: #fff; }
+.filter-check[aria-pressed='true'] .filter-check__box { border-color: var(--brand); background: var(--brand); }
+.reviews__list { list-style: none; }
+.review { display: flex; flex-direction: column; gap: 8px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.review:first-child { padding-top: 4px; }
+.review__meta { display: flex; gap: 8px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+.review__votes { display: flex; flex-wrap: wrap; gap: 6px; }
+.vote { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; min-height: 28px; padding: 3px 10px; border-radius: 14px; background: var(--surface); font-size: 13px; line-height: 1.5; color: var(--ink); overflow-wrap: anywhere; }
+.vote .icon { flex-shrink: 0; color: var(--sub); }
+.vote--good { background: var(--brand-soft); }
+.vote--good .icon { color: var(--brand); }
+.vote--strong { font-weight: 700; box-shadow: inset 0 0 0 1px var(--line-strong); }
+.vote__why { margin-left: 2px; color: var(--sub); font-weight: 400; }
+.review__text { display: block; width: 100%; font-size: 16px; line-height: 1.5; white-space: pre-line; word-break: keep-all; overflow-wrap: anywhere; text-align: left; }
+.review__toggle { display: inline-block; padding-top: 4px; font-size: 13px; font-weight: 700; color: var(--sub); text-decoration: underline; }
+.review__etc { font-size: 14px; line-height: 1.5; color: var(--ink); word-break: keep-all; overflow-wrap: anywhere; }
+.review__etc b { margin-right: 4px; color: var(--sub); }
+/* 긴 글은 4줄까지 (누르면 펼친다) */
+.clamp-4 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.more-btn { align-self: stretch; height: 44px; border: 1px solid var(--line); border-radius: var(--radius); font-size: 14px; font-weight: 700; color: var(--sub); }
+.more-btn span { font-weight: 400; color: var(--muted); }
+/* 학생 의견 보고서·메뉴 상세 공통
+   위계: 섹션 제목(18px) → 날짜·인원(14px) → 끼니(14px 굵게 회색) → 메뉴 줄(16px) → 안내(12~13px 회색)
+   좋은 결과는 브랜드 초록, 아쉬운 결과는 회색 (빨강은 품절에만 쓴다). 색만으로 구분하지 않게 아이콘·글자를 같이 쓴다 */
+.report { display: flex; flex-direction: column; font-variant-numeric: tabular-nums; }
+/* 날짜·인원·의견 수: 가운뎃점 대신 간격으로 나눈다 */
+.report-head__meta { display: flex; flex-wrap: wrap; gap: 2px 12px; padding-top: 6px; font-size: 14px; color: var(--ink); line-height: 1.5; }
+.report-head__meta span + span { color: var(--sub); }
+/* 섹션(끼니, 학생 리뷰 …) 사이는 상자 없이 제목·여백·얇은 선으로만 나눈다 */
+.report-sec { margin-top: 32px; padding-top: 28px; border-top: 1px solid var(--line); }
+.report-sec__title { display: flex; align-items: baseline; gap: 8px; font-size: 18px; font-weight: 700; line-height: 1.4; }
+.report-sec__count { margin-left: auto; font-size: 14px; font-weight: 400; color: var(--sub); }
+.report-reasons { margin-top: 16px; }
+.report-reasons__label { font-size: 13px; font-weight: 700; color: var(--sub); line-height: 1.5; }
+.report-reasons__chips { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 8px; }
+.report-reasons .tag-chip { height: 30px; }
+/* 메뉴 상세: 좋아요·아쉬워요 두 칸과 아쉬운 이유 */
+.menu-review__head { display: flex; flex-direction: column; gap: 12px; padding: 4px 0 4px; }
+.menu-review__head .report-reasons { margin-top: 0; }
+.menu-stat { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.menu-stat__cell { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: var(--radius); background: var(--surface); }
+.menu-stat__cell > span { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; color: var(--sub); }
+.menu-stat__cell b { font-size: 24px; line-height: 1.3; }
+.menu-stat__cell--good { background: var(--brand-soft); }
+.menu-stat__cell--good span, .menu-stat__cell--good b { color: var(--brand); }
+/* 학생 의견 보고서: 오늘 한눈에 → 끼니별 메뉴 줄 */
+.report-head { padding: 4px 0 4px; }
+/* 요약 맨 아래: 언제 기준인지와 반영 안내 (작게) */
+.report-live { padding-top: 16px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+.report-items { display: flex; flex-direction: column; gap: 14px; padding-top: 16px; }
+/* '오늘 한눈에': 끼니마다 인기 메뉴·아쉬운 메뉴 한 줄씩 (아래 메뉴 줄과 같은 모양) */
+.glance { padding-top: 4px; }
+.glance__meal { display: flex; flex-direction: column; gap: 12px; padding-top: 18px; }
+.glance__head { font-size: 14px; font-weight: 700; color: var(--sub); line-height: 1.5; }
+.glance__label { flex-shrink: 0; width: 76px; font-size: 13px; font-weight: 700; color: var(--sub); }
+.glance__label--good { color: var(--brand); }
+/* [👍 5] [👎 1]: 아이콘 배지 하나씩, 있는 것만 오른쪽에 붙인다 (리뷰 카드의 칩과 같은 색) */
+.counts { flex-shrink: 0; display: inline-flex; gap: 6px; }
+.count { display: inline-flex; align-items: center; gap: 3px; height: 26px; padding: 0 9px 0 7px; border-radius: 13px; background: var(--surface); font-size: 13px; font-weight: 700; color: var(--ink); }
+.count .icon { color: var(--sub); }
+.count--good { background: var(--brand-soft); color: var(--brand); }
+.count--good .icon { color: var(--brand); }
+/* 메뉴 한 줄: 누르면 메뉴 상세로 들어간다 */
+.score { display: flex; flex-direction: column; gap: 4px; }
+.score:active .score__name { color: var(--sub); }
+.score__row { display: flex; align-items: center; gap: 6px; font-size: 16px; line-height: 1.5; }
+.score__row > .icon { flex-shrink: 0; color: var(--muted); }
+.score__name { flex: 1; min-width: 0; margin-right: 4px; font-weight: 700; word-break: keep-all; overflow-wrap: anywhere; }
+.report-save { margin-top: 32px; }
 
 .empty__title { font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
 .demo-links { margin-top: 8px; }
@@ -520,3 +603,49 @@ button.notice--edit { width: 100%; text-align: left; }
 .more-list .menu-row { padding: 12px 0; }
 .more-list .menu-row:last-child { border-bottom: 1px solid var(--line); }
 .more-list .menu-row small { display: block; padding-top: 2px; font-size: 14px; color: var(--sub); word-break: keep-all; }
+
+/* 학생 의견 보고서 문서판: 화면에서는 숨기고, 인쇄(PDF로 저장)할 때만 화면 대신 보인다 */
+.report-doc { display: none; }
+@media print {
+  @page { size: A4; margin: 16mm 14mm 18mm; @bottom-center { content: counter(page) ' / ' counter(pages); font-size: 9pt; color: #767676; } }
+  :root, body { background: #fff; }
+  body:has(.report-doc) .screen > :not(.report-doc) { display: none !important; }
+  body:has(.report-doc) .screen { max-width: none; min-height: 0; }
+  .report-doc { display: block; color: var(--ink); font-size: 10.5pt; line-height: 1.55; font-variant-numeric: tabular-nums; }
+  .report-doc * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .doc-head { padding-bottom: 10pt; margin-bottom: 14pt; border-bottom: 2pt solid var(--ink); }
+  .doc-head__brand { font-size: 9pt; font-weight: 700; letter-spacing: 0.08em; color: var(--brand); }
+  .doc-head h1 { font-size: 20pt; line-height: 1.3; }
+  .doc-head h1 { margin-bottom: 8pt; }
+  .doc-meta th { width: 12%; }
+  .doc-lead { margin-bottom: 8pt; font-size: 11.5pt; font-weight: 700; }
+  .doc-note { margin-top: 6pt; font-size: 10pt; }
+  .doc-total td { font-weight: 700; background: var(--surface); }
+  .doc-said { display: block; padding-top: 2pt; color: var(--sub); }
+  .report-doc section { margin-bottom: 16pt; }
+  .report-doc h2 { margin-bottom: 6pt; font-size: 13pt; }
+  .report-doc h2 span, .report-doc h3 span { font-size: 10pt; font-weight: 400; color: var(--sub); }
+  .doc-meal { margin-bottom: 10pt; break-inside: avoid; }
+  .report-doc h3 { margin-bottom: 4pt; font-size: 11pt; }
+  .report-doc table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .report-doc th, .report-doc td { padding: 5pt 7pt; border: 0.75pt solid var(--line-strong); text-align: left; vertical-align: top; overflow-wrap: anywhere; word-break: keep-all; }
+  .report-doc th { background: var(--surface); font-weight: 700; }
+  .doc-kv th { width: 22%; }
+  .report-doc .name { width: 24%; }
+  .report-doc .num { width: 10%; text-align: right; }
+  .report-doc .ratio { width: 11%; }
+  .report-doc h2, .report-doc h3 { break-after: avoid; }
+  .report-doc thead { display: table-header-group; }
+  .report-doc .time { width: 17%; white-space: nowrap; }
+  .report-doc .meal { width: 10%; }
+  .report-doc tr { break-inside: avoid; }
+  .doc-foot { padding-top: 8pt; border-top: 0.75pt solid var(--line-strong); font-size: 9pt; color: var(--sub); }
+}
+
+/* 당겨서 새로고침: 맨 위에서 끌어내리면 위에 안내가 나타난다 */
+.ptr { margin: 0 calc(-1 * var(--pad)); overflow: hidden; display: flex; align-items: flex-end; justify-content: center; transition: height 0.2s ease; }
+.ptr--dragging { transition: none; }
+.ptr__label { display: flex; align-items: center; gap: 6px; padding-bottom: 12px; font-size: 13px; color: var(--sub); }
+.ptr__arrow { display: inline-flex; transform: rotate(90deg); transition: transform 0.15s ease; }
+.ptr__arrow.is-ready { transform: rotate(-90deg); }
+@media (prefers-reduced-motion: reduce) { .ptr, .ptr__arrow { transition: none; } }

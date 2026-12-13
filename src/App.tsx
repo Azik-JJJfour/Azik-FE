@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import FeedbackPage from './owner/FeedbackPage';
+import MenuReviewPage from './owner/MenuReviewPage';
 import NoticePage from './owner/NoticePage';
 import OwnerLayout, { OwnerIndex } from './owner/OwnerLayout';
 import OwnerLogin from './owner/OwnerLogin';
@@ -38,6 +39,7 @@ export default function App() {
           <Route path="menu/week" element={<WeekMenuPage />} />
           <Route path="notice" element={<NoticePage />} />
           <Route path="feedback" element={<FeedbackPage />} />
+          <Route path="feedback/:meal/:name" element={<MenuReviewPage />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />
