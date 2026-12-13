@@ -153,6 +153,8 @@ function seed(today: string): Store {
 }
 
 let memory: Store | null = null;
+/** 식당 링크별 PIN 틀린 횟수와 잠금이 풀리는 시각 */
+const pinFails: Record<string, { count: number; until: number }> = {};
 
 function load(): Store {
   const today = kstDate();
@@ -299,8 +301,14 @@ export const mockApi = {
     await delay(null, 250);
     const l = MOCK_LOGINS[slug];
     if (!l) throw new ApiError(404, '없는 식당 링크입니다.');
-    // ponytail: 5번 틀리면 잠그는 규칙은 서버에만 있다
-    if (l.pin !== pin) throw new ApiError(401, 'PIN이 올바르지 않습니다.');
+    // 서버(owner.py)처럼 5번 틀리면 5분 잠근다 (시연·테스트용, 이 탭을 여는 동안만 기억)
+    const lock = (pinFails[slug] ??= { count: 0, until: 0 });
+    if (lock.until > Date.now()) throw new ApiError(429, 'PIN을 5번 틀려서 잠겼어요. 5분 뒤에 다시 해 주세요.');
+    if (l.pin !== pin) {
+      if (++lock.count >= 5) Object.assign(lock, { count: 0, until: Date.now() + 5 * 60_000 });
+      throw new ApiError(401, 'PIN이 올바르지 않습니다.');
+    }
+    lock.count = 0;
     const { open_weekdays: _, ...cafeteria } = CAFETERIAS.find((c) => c.id === l.cafeteriaId)!;
     return { token: `mock-${l.cafeteriaId}`, cafeteria };
   },
