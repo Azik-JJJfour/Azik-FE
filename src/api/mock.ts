@@ -301,12 +301,17 @@ export const mockApi = {
     await delay(null, 250);
     const l = MOCK_LOGINS[slug];
     if (!l) throw new ApiError(404, '없는 식당 링크입니다.');
-    // 서버(owner.py)처럼 5번 틀리면 5분 잠근다 (시연·테스트용, 이 탭을 여는 동안만 기억)
+    // 5번 틀리면 5분 잠근다 (시연·테스트용, 이 탭을 여는 동안만 기억).
+    // 서버에 제안한 대로(Azik-BE #33) 틀리면 남은 횟수를 주고, 5번째는 바로 잠금(429)으로 답한다
     const lock = (pinFails[slug] ??= { count: 0, until: 0 });
-    if (lock.until > Date.now()) throw new ApiError(429, 'PIN을 5번 틀려서 잠겼어요. 5분 뒤에 다시 해 주세요.');
+    const locked = () => new ApiError(429, 'PIN을 5번 틀려서 잠겼어요. 5분 뒤에 다시 해 주세요.');
+    if (lock.until > Date.now()) throw locked();
     if (l.pin !== pin) {
-      if (++lock.count >= 5) Object.assign(lock, { count: 0, until: Date.now() + 5 * 60_000 });
-      throw new ApiError(401, 'PIN이 올바르지 않습니다.');
+      if (++lock.count >= 5) {
+        Object.assign(lock, { count: 0, until: Date.now() + 5 * 60_000 });
+        throw locked();
+      }
+      throw new ApiError(401, 'PIN이 올바르지 않습니다.', { remaining: 5 - lock.count });
     }
     lock.count = 0;
     const { open_weekdays: _, ...cafeteria } = CAFETERIAS.find((c) => c.id === l.cafeteriaId)!;

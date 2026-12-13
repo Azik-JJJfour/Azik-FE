@@ -225,6 +225,8 @@ a { color: inherit; text-decoration: none; }
 .pin__box--filled { border-color: var(--ink); }
 .pin__boxes--error .pin__box { border-color: var(--soldout); }
 /* 잠겨 있는 동안: 칸을 흐리게 */
+/* 틀린 횟수 안내 */
+.pin__fails .pin__error + .pin__hint { margin-top: 2px; }
 .pin__boxes--locked .pin__box { background: var(--surface); border-color: var(--line); }
 .pin__field:has(.pin__boxes--locked) .pin__box--current { border-color: var(--line); box-shadow: none; }
 .pin__error { margin-top: 8px; text-align: center; font-size: 14px; font-weight: 700; color: var(--soldout); line-height: 1.5; }

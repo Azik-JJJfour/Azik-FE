@@ -8,6 +8,7 @@ import { saveSession } from './session';
 
 const LEN = 6;
 /** 서버(Azik-BE owner.py)는 PIN을 5번 틀리면 5분 잠근다. 잠기면 이 시간 동안 입력칸을 막고 남은 시간을 보여준다 */
+const MAX_FAILS = 5;
 const LOCK_MS = 5 * 60_000;
 const lockKey = (slug: string) => `jbob-pin-lock:${slug}`;
 
@@ -48,7 +49,8 @@ function errorText(e: unknown): string {
 /**
  * R1 식당 로그인: 식당 전용 링크(/owner/login/:slug) + PIN 6자리.
  * 6칸 위에 보이지 않는 숫자 입력칸을 겹쳐 두어, 칸을 누르면 휴대폰 숫자 키보드가 올라온다 (붙여넣기·PC 키보드도 된다).
- * 5번 틀려 잠기면(429) 5분 동안 입력칸을 막고 남은 시간을 보여준다
+ * 틀린 횟수를 점과 글로 보여주고, 5번 틀려 잠기면 5분 동안 입력칸을 막고 남은 시간을 보여준다.
+ * 서버가 남은 횟수(remaining)를 주면 그 값을, 안 주면(지금 서버) 이 화면에서 틀린 횟수를 쓴다 (Azik-BE #33)
  */
 export default function OwnerLogin() {
   const { slug = '' } = useParams();
@@ -60,6 +62,10 @@ export default function OwnerLogin() {
   const [name, setName] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [lockedUntil, setLockedUntil] = useState(() => readLock(slug));
+  /** 이 화면에서 틀린 횟수 */
+  const [fails, setFails] = useState(0);
+  /** 서버가 알려준 남은 횟수 (안 알려주면 null) */
+  const [remaining, setRemaining] = useState<number | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const locked = lockedUntil > now;
 
@@ -101,11 +107,24 @@ export default function OwnerLogin() {
     } catch (e) {
       setError(errorText(e));
       setPin('');
-      if (e instanceof ApiError && e.status === 429) {
+      const lock = () => {
         const until = Date.now() + LOCK_MS;
         setLockedUntil(until);
         setNow(Date.now());
         writeLock(slug, until);
+        setFails(0);
+        setRemaining(null);
+      };
+      if (e instanceof ApiError && e.status === 429) lock();
+      else if (e instanceof ApiError && e.status === 401) {
+        const left = (e.data as { remaining?: unknown } | undefined)?.remaining;
+        const count = fails + 1;
+        // 서버는 5번째로 틀린 순간 잠근다. 남은 횟수가 0이거나 여기서 5번 틀렸으면 바로 잠금 화면으로
+        if (left === 0 || (typeof left !== 'number' && count >= MAX_FAILS)) lock();
+        else {
+          setFails(count);
+          setRemaining(typeof left === 'number' ? left : null);
+        }
       }
     } finally {
       setBusy(false);
@@ -157,6 +176,8 @@ export default function OwnerLogin() {
             </p>
             <p className="pin__hint">{mmss(lockedUntil - now)} 뒤에 다시 입력할 수 있어요</p>
           </>
+        ) : fails > 0 ? (
+          <Fails remaining={remaining} fails={fails} error={error} />
         ) : error ? (
           <p className="pin__error" role="alert">
             {error}
@@ -182,6 +203,25 @@ export default function OwnerLogin() {
           </div>
         </Sheet>
       )}
+    </div>
+  );
+}
+
+/**
+ * 틀린 횟수: 몇 번 더 틀리면 잠기는지 (서버가 알려줄 때) 또는 여기서 몇 번 틀렸는지.
+ * 서버는 식당 단위로 세서 다른 기기에서 틀린 것도 들어가므로, 모를 때는 '남았다'고 단정하지 않는다
+ */
+function Fails({ remaining, fails, error }: { remaining: number | null; fails: number; error: string }) {
+  return (
+    <div className="pin__fails">
+      {error && (
+        <p className="pin__error" role="alert">
+          {error}
+        </p>
+      )}
+      <p className="pin__hint">
+        {remaining != null ? `${remaining}번 더 틀리면 5분 동안 잠겨요` : `${fails}번 틀렸어요. ${MAX_FAILS}번 틀리면 5분 동안 잠겨요`}
+      </p>
     </div>
   );
 }
