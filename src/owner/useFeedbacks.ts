@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../api/client';
 import { kstHHMM } from '../api/time';
 import type { MealType, OwnerFeedback } from '../api/types';
@@ -12,6 +12,20 @@ export function useFeedbacks() {
   const [error, setError] = useState('');
   /** 마지막으로 불러온 시각 "15:52" */
   const [updatedAt, setUpdatedAt] = useState('');
+  // 다시 불러오기 (당겨서 새로고침). 실패해도 보던 내용은 그대로 두고 문구만 돌려준다
+  const reload = useCallback(
+    () =>
+      api.getOwnerFeedbacks().then(
+        (l) => {
+          setList(l);
+          setUpdatedAt(kstHHMM());
+          setError('');
+          return '';
+        },
+        (e) => failMessage(e),
+      ),
+    [failMessage],
+  );
   useEffect(() => {
     api
       .getOwnerFeedbacks()
@@ -22,7 +36,7 @@ export function useFeedbacks() {
       .catch((e) => setError(failMessage(e)));
   }, [failMessage]);
   const report = useMemo(() => (list ? buildReport(list) : null), [list]);
-  return { list, report, error, updatedAt };
+  return { list, report, error, reload, updatedAt };
 }
 
 /** 메뉴 상세 주소. 끼니를 모르는 평가는 'etc' */

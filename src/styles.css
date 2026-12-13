@@ -641,3 +641,11 @@ button.notice--edit { width: 100%; text-align: left; }
   .report-doc tr { break-inside: avoid; }
   .doc-foot { padding-top: 8pt; border-top: 0.75pt solid var(--line-strong); font-size: 9pt; color: var(--sub); }
 }
+
+/* 당겨서 새로고침: 맨 위에서 끌어내리면 위에 안내가 나타난다 */
+.ptr { margin: 0 calc(-1 * var(--pad)); overflow: hidden; display: flex; align-items: flex-end; justify-content: center; transition: height 0.2s ease; }
+.ptr--dragging { transition: none; }
+.ptr__label { display: flex; align-items: center; gap: 6px; padding-bottom: 12px; font-size: 13px; color: var(--sub); }
+.ptr__arrow { display: inline-flex; transform: rotate(90deg); transition: transform 0.15s ease; }
+.ptr__arrow.is-ready { transform: rotate(-90deg); }
+@media (prefers-reduced-motion: reduce) { .ptr, .ptr__arrow { transition: none; } }

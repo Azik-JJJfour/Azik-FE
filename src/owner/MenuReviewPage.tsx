@@ -1,6 +1,7 @@
 import { useParams } from 'react-router-dom';
 import { MEAL_LABEL, type MealType } from '../api/types';
-import { TopBar } from '../components/ui';
+import PullToRefresh from '../components/PullToRefresh';
+import { TopBar, useSnackbar } from '../components/ui';
 import { Icon } from '../components/icons';
 import { num } from './feedbackReport';
 import { OwnerFoot } from './OwnerLayout';
@@ -15,7 +16,9 @@ export default function MenuReviewPage() {
   const params = useParams();
   const meal = (params.meal === 'etc' ? null : params.meal) as MealType | null;
   const name = params.name ?? '';
-  const { report, error } = useFeedbacks();
+  const { report, error, reload } = useFeedbacks();
+  const snack = useSnackbar(104);
+  const refresh = () => reload().then((fail) => snack.show(fail || '새로 불러왔어요'));
   const m = report?.meals.find((x) => x.meal === meal);
   const item = m && [...m.issues, ...m.liked].find((i) => i.name === name);
   const total = item ? item.good + item.bad : 0;
@@ -26,6 +29,7 @@ export default function MenuReviewPage() {
     <div className="screen">
       <TopBar title={name} meta={meal ? MEAL_LABEL[meal] : undefined} backTo="/owner/feedback" />
       <div className="screen__body">
+        <PullToRefresh onRefresh={refresh} />
         {error && <p className="empty">{error}</p>}
         {report && !item && <p className="empty">오늘 이 메뉴에 남은 평가가 없어요</p>}
         {item && (
@@ -71,6 +75,7 @@ export default function MenuReviewPage() {
           </div>
         )}
       </div>
+      {snack.node}
       <OwnerFoot />
     </div>
   );

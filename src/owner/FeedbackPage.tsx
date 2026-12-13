@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { dateLabel, kstDate } from '../api/time';
 import { MEAL_LABEL } from '../api/types';
 import { Icon } from '../components/icons';
-import { TopBar } from '../components/ui';
+import PullToRefresh from '../components/PullToRefresh';
+import { TopBar, useSnackbar } from '../components/ui';
 import { useOwner } from './context';
 import { num, type ItemScore, type MealReport } from './feedbackReport';
 import { OwnerFoot } from './OwnerLayout';
@@ -36,12 +37,15 @@ function savePdf(cafeteriaName: string) {
  */
 export default function FeedbackPage() {
   const { cafeteria } = useOwner();
-  const { list, report, error, updatedAt } = useFeedbacks();
+  const { list, report, error, reload, updatedAt } = useFeedbacks();
+  const snack = useSnackbar(104);
+  const refresh = () => reload().then((fail) => snack.show(fail || '새로 불러왔어요'));
 
   return (
     <div className="screen">
       <TopBar title="학생 의견" meta={cafeteria.name} />
       <div className="screen__body">
+        <PullToRefresh onRefresh={refresh} />
         {error && <p className="empty">{error}</p>}
         {list?.length === 0 && (
           <div className="empty">
@@ -74,7 +78,7 @@ export default function FeedbackPage() {
                   ))}
               </section>
             )}
-            {/* 서버는 운영팀이 '반영'으로 고른 의견만 주고, 이 화면은 열 때 불러온다 */}
+            {/* 서버는 운영팀이 '반영'으로 고른 의견만 주고, 이 화면은 열 때와 당겨서 새로고침할 때 불러온다 */}
             <div className="report-live">
               {updatedAt && <p>{updatedAt} 업데이트</p>}
               <p>운영팀이 확인한 학생 평가가 들어오는 대로 반영돼요</p>
@@ -108,6 +112,7 @@ export default function FeedbackPage() {
         )}
       </div>
       {report && report.total > 0 && <ReportDoc cafeteria={cafeteria.name} report={report} />}
+      {snack.node}
       <OwnerFoot />
     </div>
   );
