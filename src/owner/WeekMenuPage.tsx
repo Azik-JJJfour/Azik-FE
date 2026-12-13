@@ -20,6 +20,7 @@ type Menus = Record<string, ByMeal<MealDraft>>; // 날짜 → 끼니 → 메뉴�
 const isFilled = (day: ByMeal<MealDraft> | undefined) => Object.values(day ?? {}).some((m) => m.names.length || m.note);
 
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
+const MAX_PHOTOS = 10; // 1호관은 끼니마다 한 장이라 여러 장을 한 번에 읽는다
 
 /** R2-4 주간 식단표: 식단표 사진을 올리면 이번 주·다음 주 메뉴가 채워지고, 고쳐서 학생 화면에 올린다 */
 export default function WeekMenuPage() {
@@ -41,7 +42,7 @@ function WeekEditor() {
   const [drafts, setDrafts] = useState<Menus>({});
   const [fixed, setFixed] = useState<Record<string, ByMeal<string[]>>>({}); // 매일 나오는 메뉴 (1호관)
   const [loadError, setLoadError] = useState('');
-  const [photo, setPhoto] = useState('');
+  const [photos, setPhotos] = useState<string[]>([]); // 읽은 메뉴판 사진 미리보기
   const [zoom, setZoom] = useState(false);
   const [reading, setReading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -83,7 +84,7 @@ function WeekEditor() {
   }, [load]);
 
   // 사진 미리보기 주소는 다 쓰면 지운다
-  useEffect(() => () => URL.revokeObjectURL(photo), [photo]);
+  useEffect(() => () => photos.forEach((p) => URL.revokeObjectURL(p)), [photos]);
 
   const dirty = saved ? days.filter((d) => d >= today && JSON.stringify(drafts[d]) !== JSON.stringify(saved[d])) : [];
   const hasDirty = dirty.length > 0;
@@ -108,15 +109,19 @@ function WeekEditor() {
   const patch = (meal: MealType, change: Partial<MealDraft>) =>
     setDrafts((all) => ({ ...all, [picked]: { ...all[picked], [meal]: { names: [], note: '', ...all[picked]?.[meal], ...change } } }));
 
-  async function onPhoto(file: File | undefined) {
-    if (!file) return;
-    if (file.size > MAX_PHOTO_BYTES) {
-      snack.show('사진은 10MB까지 올릴 수 있어요');
+  async function onPhotos(files: File[]) {
+    if (!files.length) return;
+    if (files.length > MAX_PHOTOS) {
+      snack.show(`사진은 한 번에 ${MAX_PHOTOS}장까지 올릴 수 있어요`);
+      return;
+    }
+    if (files.some((f) => f.size > MAX_PHOTO_BYTES)) {
+      snack.show('사진은 한 장에 10MB까지 올릴 수 있어요');
       return;
     }
     setReading(true);
     try {
-      const { items, notes } = await api.parseMenus({ image: file });
+      const { items, notes } = await api.parseMenus({ images: files });
       const found = [...items, ...notes];
       if (!found.length) {
         snack.show('메뉴를 찾지 못했어요. 글자가 잘 보이는 사진으로 다시 올려 주세요');
@@ -139,7 +144,7 @@ function WeekEditor() {
           dates.map((d) => [d, { ...all[d], ...Object.fromEntries(meals.map((m) => [m, read(d, m)])) }]),
         ),
       }));
-      setPhoto(URL.createObjectURL(file));
+      setPhotos(files.map((f) => URL.createObjectURL(f)));
       setPicked(dates[0]);
       snack.show(`${dates.length}일치 메뉴를 읽었어요. 확인하고 올려 주세요`);
     } catch (e) {
@@ -184,7 +189,7 @@ function WeekEditor() {
   return (
     <div className="screen" onClickCapture={guardLeave}>
       <TopBar title="주간 식단표" meta={cafeteria.name} backTo="/owner/menu" />
-      <input ref={fileRef} type="file" accept="image/jpeg,image/png" hidden onChange={(e) => onPhoto(e.target.files?.[0])} />
+      <input ref={fileRef} type="file" accept="image/jpeg,image/png" multiple hidden onChange={(e) => onPhotos([...(e.target.files ?? [])])} />
       <div className="screen__body">
         {loadError ? (
           <div className="empty">
@@ -196,23 +201,24 @@ function WeekEditor() {
           </div>
         ) : !saved ? null : reading ? (
           <div className="empty" role="status">
-            <p className="empty__title">식단표를 읽고 있어요</p>
+            <p className="empty__title">메뉴판을 읽고 있어요</p>
             <p>30초쯤 걸려요. 이 화면을 켜 두세요.</p>
           </div>
         ) : (
           <>
-            {photo ? (
-              <button type="button" className="photo sheet-photo" aria-label="식단표 사진 크게 보기" onClick={() => setZoom(true)}>
-                <img src={photo} alt="" />
-                <span className="sheet-photo__zoom">크게 보기</span>
+            {photos.length ? (
+              <button type="button" className="photo sheet-photo" aria-label="메뉴판 사진 크게 보기" onClick={() => setZoom(true)}>
+                <img src={photos[0]} alt="" />
+                <span className="sheet-photo__zoom">{photos.length > 1 ? `${photos.length}장 크게 보기` : '크게 보기'}</span>
               </button>
             ) : (
               <button type="button" className="photo-drop" style={{ height: 120 }} onClick={() => fileRef.current?.click()}>
                 <Icon name="camera" />
-                <span>식단표 사진 올리기</span>
+                <span>식단표·메뉴판 사진 올리기</span>
+                <span className="photo-drop__hint">끼니마다 찍은 사진은 여러 장을 한 번에 골라 주세요</span>
               </button>
             )}
-            {photo && (
+            {!!photos.length && (
               <button type="button" className="link-btn" style={{ width: '100%' }} onClick={() => fileRef.current?.click()}>
                 다른 사진으로 다시 읽기
               </button>
@@ -330,8 +336,10 @@ function WeekEditor() {
         />
       )}
       {zoom && (
-        <div className="zoom" role="dialog" aria-modal="true" aria-label="식단표 사진">
-          <img src={photo} alt="올린 식단표" />
+        <div className="zoom" role="dialog" aria-modal="true" aria-label="메뉴판 사진">
+          {photos.map((p, i) => (
+            <img key={p} src={p} alt={`올린 메뉴판 ${i + 1}`} />
+          ))}
           <button type="button" className="zoom__close" onClick={() => setZoom(false)}>
             닫기
           </button>
