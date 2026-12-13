@@ -55,12 +55,20 @@ export interface Notice {
   content: string; // 1~100자
 }
 
+/** 배식 사진 한 장. 목록은 대표 사진이 맨 앞이다 */
+export interface Photo {
+  id: number;
+  url: string;
+  at: string; // 올린 시각 ISO 8601 (+09:00)
+}
+
 export interface Meal {
   meal_type: MealType;
   note: string | null; // 식당이 적은 안내 "50개 한정", "미운영". 메뉴 없이 안내만 있을 수도 있다
   notices: Notice[]; // 올린 순서대로. 메뉴 없이 공지만 있을 수도 있다
-  photo_url: string | null;
+  photo_url: string | null; // 대표 사진 (photos 의 첫 장)
   photo_uploaded_at: string | null;
+  photos?: Photo[]; // 대표 사진이 맨 앞. 예전 서버는 이 칸이 없다
   items: MenuItem[];
 }
 

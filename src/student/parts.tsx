@@ -1,10 +1,41 @@
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
 import { noticesOf } from '../api/status';
 import { hhmmOf } from '../api/time';
 import type { Meal, MenuItem } from '../api/types';
 
-/** 배식 사진. 없으면 메뉴가 밀리지 않게 한 줄 높이의 회색 자리에 안내 문구 */
-export function MealPhoto({ meal, className }: { meal: Meal | undefined; className: string }) {
+/**
+ * 배식 사진. 없으면 메뉴가 밀리지 않게 한 줄 높이의 회색 자리에 안내 문구.
+ * swipe 면 여러 장을 옆으로 밀어 넘겨 보고, 아니면 대표 사진 한 장만 보여준다 (홈 카드는 눌러서 들어가야 하므로)
+ */
+export function MealPhoto({ meal, className, swipe }: { meal: Meal | undefined; className: string; swipe?: boolean }) {
+  const photos = meal?.photos ?? [];
+  const [index, setIndex] = useState(0);
+  if (swipe && photos.length > 1) {
+    const at = photos[index]?.at;
+    return (
+      <div className={`photo photo-swipe ${className}`}>
+        <div
+          className="photo-swipe__track"
+          role="group"
+          aria-label={`배식 사진 ${photos.length}장, 옆으로 밀어서 넘기기`}
+          onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
+        >
+          {photos.map((p, i) => (
+            <img key={p.id} src={p.url} alt={`배식 사진 ${i + 1}`} loading={i ? 'lazy' : undefined} />
+          ))}
+        </div>
+        {at && <span className="photo__badge">{hhmmOf(at)} 올림</span>}
+        <span className="photo-swipe__count">
+          {index + 1}/{photos.length}
+        </span>
+        <span className="photo-swipe__dots" aria-hidden="true">
+          {photos.map((p, i) => (
+            <span key={p.id} className={i === index ? 'is-on' : undefined} />
+          ))}
+        </span>
+      </div>
+    );
+  }
   return (
     <div className={`photo ${className}${meal?.photo_url ? '' : ' photo--empty'}`}>
       {meal?.photo_url ? <img src={meal.photo_url} alt="배식 사진" /> : '아직 사진이 올라오지 않았어요'}
