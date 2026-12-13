@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api/client';
+import { kstHHMM } from '../api/time';
 import type { MealType, OwnerFeedback } from '../api/types';
 import { useOwner } from './context';
 import { buildReport } from './feedbackReport';
@@ -9,14 +10,19 @@ export function useFeedbacks() {
   const { failMessage } = useOwner();
   const [list, setList] = useState<OwnerFeedback[] | null>(null);
   const [error, setError] = useState('');
+  /** 마지막으로 불러온 시각 "15:52" */
+  const [updatedAt, setUpdatedAt] = useState('');
   useEffect(() => {
     api
       .getOwnerFeedbacks()
-      .then(setList)
+      .then((l) => {
+        setList(l);
+        setUpdatedAt(kstHHMM());
+      })
       .catch((e) => setError(failMessage(e)));
   }, [failMessage]);
   const report = useMemo(() => (list ? buildReport(list) : null), [list]);
-  return { list, report, error };
+  return { list, report, error, updatedAt };
 }
 
 /** 메뉴 상세 주소. 끼니를 모르는 평가는 'etc' */
