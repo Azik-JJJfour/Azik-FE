@@ -284,6 +284,41 @@ a { color: inherit; text-decoration: none; }
 .fb-item { padding: 16px 0; border-bottom: 1px solid var(--line); }
 .fb-item__meta { font-size: 12px; color: var(--muted); line-height: 1.5; }
 .fb-item__text { padding-top: 8px; font-size: 16px; line-height: 1.5; white-space: pre-line; word-break: keep-all; }
+/* 학생 리뷰 카드 (배민 사장님 리뷰처럼: 시각 → 평가한 메뉴 → 글) */
+.reviews { display: flex; flex-direction: column; gap: 12px; padding-top: 16px; }
+.reviews__filter { display: flex; align-items: center; gap: 8px; }
+/* 끼니 칩이 많으면 칩만 옆으로 넘기고, '글 리뷰' 체크는 오른쪽에 그대로 */
+.reviews__meals { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.reviews__meals::-webkit-scrollbar { display: none; }
+.reviews__meals .chip { flex-shrink: 0; padding: 0 12px; gap: 4px; }
+.reviews__filter .filter-check { margin-left: auto; flex-shrink: 0; }
+.reviews__total { font-size: 14px; color: var(--sub); }
+.chip__count { margin-left: 2px; font-weight: 400; color: var(--muted); }
+.chip[aria-pressed='true'] .chip__count { color: inherit; }
+.filter-check { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; font-size: 14px; color: var(--sub); }
+.filter-check[aria-pressed='true'] { color: var(--ink); font-weight: 700; }
+.filter-check__box { width: 20px; height: 20px; border: 1.5px solid var(--line-strong); border-radius: 6px; display: grid; place-items: center; flex-shrink: 0; }
+.filter-check__box .icon { width: 14px !important; height: 14px !important; color: #fff; }
+.filter-check[aria-pressed='true'] .filter-check__box { border-color: var(--brand); background: var(--brand); }
+.reviews__list { list-style: none; }
+.review { display: flex; flex-direction: column; gap: 8px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.review:first-child { padding-top: 4px; }
+.review__meta { display: flex; gap: 8px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+.review__votes { display: flex; flex-wrap: wrap; gap: 6px; }
+.vote { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; min-height: 28px; padding: 3px 10px; border-radius: 14px; background: var(--surface); font-size: 13px; line-height: 1.5; color: var(--ink); overflow-wrap: anywhere; }
+.vote .icon { flex-shrink: 0; color: var(--sub); }
+.vote--good { background: var(--brand-soft); }
+.vote--good .icon { color: var(--brand); }
+.vote--strong { font-weight: 700; box-shadow: inset 0 0 0 1px var(--line-strong); }
+.vote__why { margin-left: 2px; color: var(--sub); font-weight: 400; }
+.review__text { display: block; width: 100%; font-size: 16px; line-height: 1.5; white-space: pre-line; word-break: keep-all; overflow-wrap: anywhere; text-align: left; }
+.review__toggle { display: inline-block; padding-top: 4px; font-size: 13px; font-weight: 700; color: var(--sub); text-decoration: underline; }
+.review__etc { font-size: 14px; line-height: 1.5; color: var(--ink); word-break: keep-all; overflow-wrap: anywhere; }
+.review__etc b { margin-right: 4px; color: var(--sub); }
+/* 긴 글은 4줄까지 (누르면 펼친다) */
+.clamp-4 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.more-btn { align-self: stretch; height: 44px; border: 1px solid var(--line); border-radius: var(--radius); font-size: 14px; font-weight: 700; color: var(--sub); }
+.more-btn span { font-weight: 400; color: var(--muted); }
 
 .empty__title { font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
 .demo-links { margin-top: 8px; }
