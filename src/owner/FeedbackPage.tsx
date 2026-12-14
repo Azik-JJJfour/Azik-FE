@@ -4,9 +4,10 @@ import { dateLabel, kstDate } from '../api/time';
 import { MEAL_LABEL } from '../api/types';
 import { Icon } from '../components/icons';
 import PullToRefresh from '../components/PullToRefresh';
-import { TopBar, useSnackbar } from '../components/ui';
+import { useSnackbar } from '../components/ui';
 import { useOwner } from './context';
 import { num, type ItemScore, type MealReport } from './feedbackReport';
+import { OwnerTopBar } from './MoreSheet';
 import { OwnerFoot } from './OwnerLayout';
 import ReportDoc from './ReportDoc';
 import ReviewList from './ReviewList';
@@ -43,7 +44,7 @@ export default function FeedbackPage() {
 
   return (
     <div className="screen">
-      <TopBar title="학생 의견" meta={cafeteria.name} />
+      <OwnerTopBar title="학생 의견" meta={cafeteria.name} />
       <div className="screen__body">
         <PullToRefresh onRefresh={refresh} />
         {error && <p className="empty">{error}</p>}

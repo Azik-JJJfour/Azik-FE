@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { api } from '../api/client';
 import { ApiError, MEAL_LABEL, type MealHour } from '../api/types';
 import { Icon } from '../components/icons';
-import { Sheet } from '../components/ui';
+import { Sheet, TopBar, useSnackbar } from '../components/ui';
 import { useOwner } from './context';
 import { newsFor } from './news';
 import { NewsSheet } from './NewsSheet';
@@ -19,6 +19,30 @@ function daysText(days: number[]): string {
 
 const hourLine = (h: MealHour) =>
   `${MEAL_LABEL[h.meal_type]} ${daysText(h.weekdays)} ${h.open}~${h.close}${h.price_label ? ` · ${h.price_label}` : ''}`;
+
+/**
+ * 식당 탭 화면(품절, 오늘 메뉴, 공지, 학생 의견)의 상단 바. 어느 탭에서든 오른쪽 위 ••• 로 같은 식당 메뉴를 연다.
+ * snackBottom: 아래에 버튼 줄이 있는 화면은 안내가 버튼을 가리지 않게 올린다
+ */
+export function OwnerTopBar({ title, meta, snackBottom }: { title: ReactNode; meta?: ReactNode; snackBottom?: number }) {
+  const [more, setMore] = useState(false);
+  const snack = useSnackbar(snackBottom);
+  return (
+    <>
+      <TopBar title={title} meta={meta} onMore={() => setMore(true)} />
+      {more && (
+        <MoreSheet
+          onClose={() => setMore(false)}
+          onDone={(text) => {
+            setMore(false);
+            snack.show(text);
+          }}
+        />
+      )}
+      {snack.node}
+    </>
+  );
+}
 
 /** R6 상단 '더보기'를 누르면 나오는 식당 메뉴 */
 export default function MoreSheet({ onClose, onDone }: { onClose: () => void; onDone: (text: string) => void }) {
