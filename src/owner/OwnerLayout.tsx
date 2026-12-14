@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { api, USING_MOCK } from '../api/client';
 import { MOCK_LOGINS } from '../api/mock';
+import { dailyOnly } from '../api/status';
 import { kstDate } from '../api/time';
 import { ApiError, type CafeteriaMenus } from '../api/types';
 import { TabBar, TopBar } from '../components/ui';
@@ -39,17 +40,20 @@ export default function OwnerLayout() {
   );
 
   const cafeteriaId = session?.cafeteria.id;
+  const menuFixed = !!session?.cafeteria.menu_fixed;
   const reload = useCallback(async () => {
     if (cafeteriaId == null) return;
     try {
       const res = await api.getMenus({ cafeteria_id: cafeteriaId });
-      setToday(res.days[0]?.cafeterias[0] ?? null);
+      const menus = res.days[0]?.cafeterias[0];
+      // 1호관 고정 메뉴는 빼고 정식만 (품절 관리, 오늘 메뉴 모두)
+      setToday(menus ? dailyOnly(menus, menuFixed) : null);
       loadedDate.current = res.days[0]?.date ?? '';
       setDate(loadedDate.current);
     } catch (e) {
       failMessage(e);
     }
-  }, [cafeteriaId, failMessage]);
+  }, [cafeteriaId, menuFixed, failMessage]);
 
   useEffect(() => {
     // oxlint-disable-next-line react/set-state-in-effect -- 서버에서 불러와 맞추는 effect라 괜찮다
