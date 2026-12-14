@@ -4,6 +4,8 @@ import { ApiError, MEAL_LABEL, type MealHour } from '../api/types';
 import { Icon } from '../components/icons';
 import { Sheet } from '../components/ui';
 import { useOwner } from './context';
+import { newsFor } from './news';
+import { NewsSheet } from './NewsSheet';
 
 const DOW = ['', '월', '화', '수', '목', '금', '토', '일'];
 
@@ -23,7 +25,9 @@ export default function MoreSheet({ onClose, onDone }: { onClose: () => void; on
   const { cafeteria, logout } = useOwner();
   const [hours, setHours] = useState(false);
   const [pin, setPin] = useState(false);
+  const [news, setNews] = useState(false);
 
+  if (news) return <NewsSheet cafeteria={cafeteria.name} list={newsFor(cafeteria.name)} onClose={() => setNews(false)} />;
   if (pin) return <PinSheet onClose={() => setPin(false)} onDone={() => onDone('PIN을 바꿨어요')} />;
 
   return (
@@ -48,6 +52,10 @@ export default function MoreSheet({ onClose, onDone }: { onClose: () => void; on
               : `${cafeteria.close_time}에 운영을 마쳐요`}
           </p>
         )}
+        <button type="button" className="menu-row" onClick={() => setNews(true)}>
+          <span>JBOB 소식</span>
+          <Icon name="chevron" />
+        </button>
         <button type="button" className="menu-row" onClick={() => setPin(true)}>
           <span>PIN 바꾸기</span>
           <Icon name="chevron" />
