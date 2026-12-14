@@ -1,7 +1,6 @@
-import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
-import { hoursOf, mealNow, mealState, partOfDay, statusAt, statusText } from '../api/status';
+import { hoursOf, mealNow, mealState, nextOpenText, openOrder, partOfDay, statusAt, statusText } from '../api/status';
 import { dateLabel, kstDate } from '../api/time';
 import { MEAL_LABEL, type Cafeteria, type CafeteriaMenus, type Meal } from '../api/types';
 import { Icon } from '../components/icons';
@@ -19,11 +18,13 @@ function cardMeal(c: Cafeteria, menus: CafeteriaMenus | undefined): Meal | undef
   return open ?? want ?? menus?.meals.find((m) => m.items.length);
 }
 
-/** S1 학생 홈: 지금 운영 중인 식당(또는 전체)의 오늘 메뉴 */
+/**
+ * S1 학생 홈: 모든 식당의 오늘 메뉴. 운영 중인 곳이 위, 운영 중이 아닌 곳은 아래에 두고
+ * 사진 위에 '지금 운영 중이 아니에요'와 여는 시각을 덮는다 (배달앱의 준비 중 가게처럼)
+ */
 export default function HomePage() {
   const data = useMenus({});
   const navigate = useNavigate();
-  const [all, setAll] = useState(false);
 
   // 누르면 채팅 탭으로 넘어가며 이 칸이 키보드 위 입력칸 자리로 내려가 붙는다 (CSS view-transition-name: ask-input)
   function openChat() {
@@ -33,8 +34,10 @@ export default function HomePage() {
     else go();
   }
 
-  const rows = (data?.cafeterias ?? []).map((c) => ({ c, menus: data?.days[0]?.cafeterias.find((m) => m.id === c.id) }));
-  const shown = all ? rows : rows.filter((r) => statusAt(r.c) === 'open');
+  const rows = (data?.cafeterias ?? [])
+    .map((c) => ({ c, menus: data?.days[0]?.cafeterias.find((m) => m.id === c.id) }))
+    .sort((a, b) => openOrder(a.c).localeCompare(openOrder(b.c)));
+  const noneOpen = !!data && !data.error && rows.length > 0 && !rows.some((r) => statusAt(r.c) === 'open');
 
   return (
     <div className="screen">
@@ -47,37 +50,19 @@ export default function HomePage() {
             <span className="ask-entry__count">오늘 {chatRemaining()}번</span>
           </button>
         </div>
-        <div className="chips">
-          <button type="button" className="chip" aria-pressed={!all} onClick={() => setAll(false)}>
-            지금 운영 중
-          </button>
-          <button type="button" className="chip" aria-pressed={all} onClick={() => setAll(true)}>
-            전체
-          </button>
-        </div>
-
         {data?.error && <p className="empty">메뉴를 불러오지 못했어요. 잠시 뒤 다시 열어주세요.</p>}
 
-        {data && !data.error && shown.length === 0 ? (
-          <>
-            <div className="empty-hero">
-              <p className="empty-hero__title">지금 운영 중인 식당이 없어요</p>
-              <p className="empty-hero__sub">{nextOpening(rows.map((r) => r.c)) ?? '오늘 운영은 모두 끝났어요'}</p>
-            </div>
-            <p className="section-label" style={{ paddingTop: 16 }}>
-              {rows.some(({ c }) => c.meal_types.some((m) => mealState(c, m) === 'upcoming')) ? '곧 열리는 곳' : '오늘 메뉴'}
-            </p>
-            {rows.map(({ c, menus }) => (
-              <ClosedRow key={c.id} c={c} meal={cardMeal(c, menus)} />
-            ))}
-          </>
-        ) : (
-          <div style={{ paddingTop: 4 }}>
-            {shown.map(({ c, menus }) => (
-              <CafeCard key={c.id} c={c} meal={cardMeal(c, menus)} />
-            ))}
+        {noneOpen && (
+          <div className="empty-hero">
+            <p className="empty-hero__title">지금 운영 중인 식당이 없어요</p>
+            <p className="empty-hero__sub">{nextOpening(rows.map((r) => r.c)) ?? '오늘 운영은 모두 끝났어요'}</p>
           </div>
         )}
+        <div style={{ paddingTop: 4 }}>
+          {rows.map(({ c, menus }) => (
+            <CafeCard key={c.id} c={c} meal={cardMeal(c, menus)} />
+          ))}
+        </div>
       </div>
       <TabBar tabs={STUDENT_TABS} />
     </div>
@@ -92,48 +77,51 @@ function nextOpening(list: Cafeteria[]): string | null {
   return next ? `${next.c.name} ${MEAL_LABEL[next.m]}이 ${next.open}에 가장 먼저 열려요` : null;
 }
 
-function CafeTitle({ c }: { c: Cafeteria }) {
-  const open = statusAt(c) === 'open';
+function CafeTitle({ c, open }: { c: Cafeteria; open: boolean }) {
   return (
     <div className="cafe-title">
       <span className="cafe-title__name">{c.name}</span>
-      <span className={`cafe-title__status${open ? '' : ' cafe-title__status--closed'}`}>{statusText(c)}</span>
+      {open && <span className="cafe-title__status">{statusText(c)}</span>}
     </div>
   );
 }
 
 function CafeCard({ c, meal }: { c: Cafeteria; meal: Meal | undefined }) {
   const to = `/cafeterias/${c.id}${meal ? `?meal=${meal.meal_type}` : ''}`;
+  const open = statusAt(c) === 'open';
+  const empty = !meal?.items.length && !meal?.note;
+  const closed = (
+    <p className={`cafe-card__closed${empty ? ' cafe-card__closed--solid' : ''}`}>
+      <span>지금 운영 중이 아니에요</span>
+      <b>{nextOpenText(c)}</b>
+    </p>
+  );
+  // 운영 중이 아닌데 메뉴도 없으면 '메뉴 준비 중' 칸 대신 안내 상자만 (위에 덮으면 글자가 겹친다)
+  if (!open && empty) {
+    return (
+      <Link to={to} className="cafe-card">
+        {closed}
+        <CafeTitle c={c} open={open} />
+        {meal && hoursOf(c, meal.meal_type)?.price_label && <p className="cafe-card__price">{hoursOf(c, meal.meal_type)!.price_label}</p>}
+      </Link>
+    );
+  }
   return (
     <Link to={to} className="cafe-card">
-      {!meal?.items.length && !meal?.note ? (
-        <EmptyMenu closed={statusText(c) === '오늘 휴무'} small />
-      ) : c.menu_fixed ? (
-        <MenuCards items={meal.items} />
-      ) : (
-        <MealPhoto meal={meal} className="cafe-card__photo" />
-      )}
-      <CafeTitle c={c} />
+      <div className={`cafe-card__media${open ? '' : ' cafe-card__media--closed'}`}>
+        {empty ? (
+          <EmptyMenu closed={statusText(c) === '오늘 휴무'} small />
+        ) : c.menu_fixed ? (
+          <MenuCards items={meal.items} />
+        ) : (
+          <MealPhoto meal={meal} className="cafe-card__photo" />
+        )}
+        {!open && closed}
+      </div>
+      <CafeTitle c={c} open={open} />
       <Notices meal={meal} />
-      {!c.menu_fixed && !!meal?.items.length && <InlineMenu items={meal.items} />}      
+      {!c.menu_fixed && !!meal?.items.length && <InlineMenu items={meal.items} />}
       {meal && hoursOf(c, meal.meal_type)?.price_label && <p className="cafe-card__price">{hoursOf(c, meal.meal_type)!.price_label}</p>}
-    </Link>
-  );
-}
-
-/** S1-2 운영 중인 식당이 없을 때 한 줄씩 */
-function ClosedRow({ c, meal }: { c: Cafeteria; meal: Meal | undefined }) {
-  const names = meal?.items.map((i) => i.name) ?? [];
-  const summary = names.length > 3 ? `${names.slice(0, 3).join(', ')} 외 ${names.length - 3}` : names.join(', ');
-  return (
-    <Link to={`/cafeterias/${c.id}`} className="cafe-row">
-      <span className="cafe-row__top">
-        <span className="cafe-title__name">{c.name}</span>
-        <span className="cafe-row__right">{statusText(c)}</span>
-      </span>
-      <span className="cafe-row__menu" style={{ display: 'block' }}>
-        {summary || meal?.note || '오늘 메뉴가 아직 없어요'}
-      </span>
     </Link>
   );
 }

@@ -64,6 +64,21 @@ export function statusText(c: Hours, d: Date = now()): string {
   return '운영 종료';
 }
 
+/** 운영 중이 아닐 때 언제 여는지: "석식 17:00 오픈" / "오늘 운영 종료" / "오늘은 쉬어요" (홈 카드 사진 위에) */
+export function nextOpenText(c: Hours, d: Date = now()): string {
+  const today = todaysMeals(c, d);
+  if (!today.length) return '오늘은 쉬어요';
+  const next = today.find((m) => mealState(c, m, d) === 'upcoming');
+  return next ? `${MEAL_LABEL[next]} ${hoursOf(c, next, kstDate(d))!.open} 오픈` : '오늘 운영 종료';
+}
+
+/** 홈에서 식당 순서: 운영 중 → 곧 여는 곳(이른 순) → 오늘 끝났거나 쉬는 곳 */
+export function openOrder(c: Hours, d: Date = now()): string {
+  if (statusAt(c, d) === 'open') return '0';
+  const next = todaysMeals(c, d).find((m) => mealState(c, m, d) === 'upcoming');
+  return next ? `1 ${hoursOf(c, next, kstDate(d))!.open}` : '2';
+}
+
 /** 끼니 하나의 상태 한 줄: "운영 중 11:40~13:30" / "운영 전 11:40~13:30" / "운영 종료 11:40~13:30" / "오늘은 안 해요" */
 export function mealStatusText(c: Hours, meal: MealType, d: Date = now()): { open: boolean; text: string } {
   const st = mealState(c, meal, d);
