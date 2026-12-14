@@ -1,45 +1,132 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { noticesOf } from '../api/status';
 import { hhmmOf } from '../api/time';
-import type { Meal, MenuItem } from '../api/types';
+import type { Meal, MenuItem, Photo } from '../api/types';
+import { Icon } from '../components/icons';
+
+/** 대표 사진이 맨 앞. 예전 서버처럼 photos 가 없으면 대표 사진 한 장으로 */
+const photosOf = (meal: Meal | undefined): Photo[] =>
+  meal?.photos?.length ? meal.photos : meal?.photo_url ? [{ id: 0, url: meal.photo_url, at: meal.photo_uploaded_at ?? '' }] : [];
 
 /**
  * 배식 사진. 없으면 메뉴가 밀리지 않게 한 줄 높이의 회색 자리에 안내 문구.
- * swipe 면 여러 장을 옆으로 밀어 넘겨 보고, 아니면 대표 사진 한 장만 보여준다 (홈 카드는 눌러서 들어가야 하므로)
+ * swipe 면 (식당 상세) 여러 장을 옆으로 밀어 넘겨 보고, 누르면 잘리지 않은 사진을 화면 가득 띄운다.
+ * 아니면 대표 사진 한 장만 보여준다 (홈 카드는 눌러서 들어가야 하므로)
  */
 export function MealPhoto({ meal, className, swipe }: { meal: Meal | undefined; className: string; swipe?: boolean }) {
-  const photos = meal?.photos ?? [];
+  const photos = photosOf(meal);
   const [index, setIndex] = useState(0);
-  if (swipe && photos.length > 1) {
-    const at = photos[index]?.at;
+  const [viewing, setViewing] = useState<number | null>(null);
+  const track = useRef<HTMLDivElement>(null);
+  if (!photos.length) return <div className={`photo photo--empty ${className}`}>아직 사진이 올라오지 않았어요</div>;
+  if (!swipe) {
     return (
-      <div className={`photo photo-swipe ${className}`}>
-        <div
-          className="photo-swipe__track"
-          role="group"
-          aria-label={`배식 사진 ${photos.length}장, 옆으로 밀어서 넘기기`}
-          onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
-        >
-          {photos.map((p, i) => (
-            <img key={p.id} src={p.url} alt={`배식 사진 ${i + 1}`} loading={i ? 'lazy' : undefined} />
-          ))}
-        </div>
-        {at && <span className="photo__badge">{hhmmOf(at)} 올림</span>}
-        <span className="photo-swipe__count">
-          {index + 1}/{photos.length}
-        </span>
-        <span className="photo-swipe__dots" aria-hidden="true">
-          {photos.map((p, i) => (
-            <span key={p.id} className={i === index ? 'is-on' : undefined} />
-          ))}
-        </span>
+      <div className={`photo ${className}`}>
+        <img src={photos[0].url} alt="배식 사진" />
+        {photos[0].at && <span className="photo__badge">업데이트 {hhmmOf(photos[0].at)}</span>}
       </div>
     );
   }
+  // 크게 보다가 닫으면 마지막으로 본 사진에 맞춰 둔다
+  const close = (at: number) => {
+    setViewing(null);
+    if (track.current) track.current.scrollLeft = at * track.current.clientWidth;
+  };
+  const at = photos[index]?.at;
+  const many = photos.length > 1;
   return (
-    <div className={`photo ${className}${meal?.photo_url ? '' : ' photo--empty'}`}>
-      {meal?.photo_url ? <img src={meal.photo_url} alt="배식 사진" /> : '아직 사진이 올라오지 않았어요'}
-      {meal?.photo_url && meal.photo_uploaded_at && <span className="photo__badge">{hhmmOf(meal.photo_uploaded_at)} 올림</span>}
+    <div className={`photo photo-swipe ${className}`}>
+      <div
+        ref={track}
+        className="photo-swipe__track"
+        role="group"
+        aria-label={many ? `배식 사진 ${photos.length}장, 옆으로 밀어서 넘기기` : '배식 사진'}
+        onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
+      >
+        {photos.map((p, i) => (
+          <button key={p.id} type="button" className="photo-swipe__item" onClick={() => setViewing(i)}>
+            <img src={p.url} alt={many ? `배식 사진 ${i + 1}, 크게 보기` : '배식 사진, 크게 보기'} loading={i ? 'lazy' : undefined} />
+          </button>
+        ))}
+      </div>
+      {at && <span className="photo__badge">업데이트 {hhmmOf(at)}</span>}
+      {many && (
+        <>
+          <span className="photo-swipe__count">
+            {index + 1}/{photos.length}
+          </span>
+          <span className="photo-swipe__dots" aria-hidden="true">
+            {photos.map((p, i) => (
+              <span key={p.id} className={i === index ? 'is-on' : undefined} />
+            ))}
+          </span>
+        </>
+      )}
+      {viewing !== null && <PhotoViewer photos={photos} start={viewing} onClose={close} />}
+    </div>
+  );
+}
+
+/** 배식 사진 크게 보기: 화면 가득 잘리지 않게 띄우고, 여러 장이면 옆으로 넘긴다. 닫기 버튼이나 Esc 로 닫는다 */
+function PhotoViewer({ photos, start, onClose }: { photos: Photo[]; start: number; onClose: (at: number) => void }) {
+  const track = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(start);
+  // Esc 로 닫을 때 쓰는 최신 값
+  const last = useRef({ index, onClose });
+  useEffect(() => {
+    last.current = { index, onClose };
+  });
+
+  useLayoutEffect(() => {
+    if (track.current) track.current.scrollLeft = start * track.current.clientWidth;
+  }, [start]);
+
+  // 뒤 화면이 같이 밀리지 않게 막고, 닫으면 누른 사진 버튼으로 초점을 돌려준다
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      const t = track.current;
+      if (e.key === 'Escape') last.current.onClose(last.current.index);
+      else if (t && (e.key === 'ArrowRight' || e.key === 'ArrowLeft'))
+        t.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * t.clientWidth, behavior: 'smooth' });
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = overflow;
+      opener?.focus({ preventScroll: true });
+    };
+  }, []);
+
+  const at = photos[index]?.at;
+  return (
+    <div className="viewer" role="dialog" aria-modal="true" aria-label="배식 사진 크게 보기">
+      <div className="viewer__bar">
+        <p className="viewer__info">
+          {photos.length > 1 && (
+            <b>
+              {index + 1}/{photos.length}
+            </b>
+          )}
+          {at && <span>업데이트 {hhmmOf(at)}</span>}
+        </p>
+        <button type="button" className="viewer__close" aria-label="닫기" autoFocus onClick={() => onClose(index)}>
+          <Icon name="close" />
+        </button>
+      </div>
+      <div
+        ref={track}
+        className="viewer__track"
+        onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
+      >
+        {photos.map((p, i) => (
+          <div key={p.id} className="viewer__slide">
+            <img src={p.url} alt={photos.length > 1 ? `배식 사진 ${i + 1}/${photos.length}` : '배식 사진'} />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
