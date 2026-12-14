@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { api } from '../api/client';
 import { hhmmOf, kstHHMM } from '../api/time';
 import { MEAL_LABEL } from '../api/types';
-import { Segmented, TopBar, useSnackbar } from '../components/ui';
+import { Segmented, useSnackbar } from '../components/ui';
 import { useMealParam, useOwner } from './context';
+import { OwnerTopBar } from './MoreSheet';
 import { OwnerFoot } from './OwnerLayout';
 
 const MAX_LEN = 100; // api-spec: 공지는 1~100자
@@ -45,7 +46,7 @@ export default function NoticePage() {
 
   return (
     <div className="screen">
-      <TopBar title="긴급 공지" meta={`${cafeteria.name} ${MEAL_LABEL[meal]}`} />
+      <OwnerTopBar title="긴급 공지" meta={`${cafeteria.name} ${MEAL_LABEL[meal]}`} />
       <div className="screen__body">
         {manyMeals && (
           <Segmented

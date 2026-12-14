@@ -7,8 +7,10 @@ import { kstDate } from '../api/time';
 import { ApiError, type CafeteriaMenus } from '../api/types';
 import { TabBar, TopBar } from '../components/ui';
 import { keepFresh } from '../lib/refresh';
+import { shouldAskA2hs } from './a2hs';
 import A2hsSheet from './A2hsSheet';
 import { ownerHome, ownerTabs, useOwner, type OwnerCtx } from './context';
+import { UnseenNews } from './NewsSheet';
 import { clearSession, loadSession } from './session';
 
 /** 로그인한 식당만 들어오는 화면들의 틀 */
@@ -21,6 +23,8 @@ export default function OwnerLayout() {
   useEffect(() => {
     if (firstLogin) navigate(location.pathname + location.search, { replace: true });
   }, [firstLogin, navigate, location.pathname, location.search]);
+  // 첫 로그인이면 '홈 화면에 추가' 안내를 먼저, 닫은 뒤에 안 본 JBOB 소식을
+  const [a2hs, setA2hs] = useState(() => shouldAskA2hs(firstLogin));
   const [today, setToday] = useState<CafeteriaMenus | null>(null);
   const [date, setDate] = useState('');
   const loadedDate = useRef('');
@@ -71,7 +75,8 @@ export default function OwnerLayout() {
   return (
     <>
       <Outlet context={ctx} />
-      <A2hsSheet firstLogin={firstLogin} />
+      {a2hs && <A2hsSheet onClose={() => setA2hs(false)} />}
+      <UnseenNews key={session.cafeteria.name} cafeteria={session.cafeteria.name} waiting={a2hs} />
     </>
   );
 }

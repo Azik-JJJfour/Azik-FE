@@ -4,9 +4,10 @@ import { api } from '../api/client';
 import { dateLabel, hhmmOf, kstDate, kstISO } from '../api/time';
 import { MEAL_LABEL, type CafeteriaMenus, type MealType, type Photo } from '../api/types';
 import { Icon } from '../components/icons';
-import { Dialog, Segmented, Sheet, TopBar, useSnackbar } from '../components/ui';
+import { Dialog, Segmented, Sheet, useSnackbar } from '../components/ui';
 import { useMealParam, useOwner } from './context';
 import { AddSheet, EditSheet } from './MenuSheets';
+import { OwnerTopBar } from './MoreSheet';
 import { OwnerFoot } from './OwnerLayout';
 
 type Drafts = Record<string, string[]>;
@@ -32,7 +33,7 @@ export default function TodayMenuPage() {
   if (cafeteria.menu_fixed) {
     return (
       <div className="screen">
-        <TopBar title="오늘 메뉴" meta={cafeteria.name} />
+        <OwnerTopBar title="오늘 메뉴" meta={cafeteria.name} />
         <div className="screen__body">
           <div className="empty">
             <p className="empty__title">{cafeteria.name}은 메뉴가 정해져 있어요</p>
@@ -133,7 +134,7 @@ function MenuEditor({ initial }: { initial: CafeteriaMenus }) {
 
   return (
     <div className="screen">
-      <TopBar title="오늘 메뉴" meta={`${cafeteria.name}, ${dateLabel(kstDate())}`} />
+      <OwnerTopBar title="오늘 메뉴" meta={`${cafeteria.name}, ${dateLabel(kstDate())}`} snackBottom={168} />
       <div className="screen__body">
         <Link to="/owner/menu/week" className="week-entry">
           <Icon name="tabWeek" />

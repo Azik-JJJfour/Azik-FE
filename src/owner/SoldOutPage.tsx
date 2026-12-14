@@ -3,11 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import { dateLabel, kstDate, kstISO } from '../api/time';
 import { MEAL_LABEL, type MenuItem } from '../api/types';
-import { Dialog, Segmented, TopBar, useSnackbar } from '../components/ui';
+import { Dialog, Segmented, useSnackbar } from '../components/ui';
 import { eulReul, shortName } from '../lib/josa';
 import { byCorner, mealStatusText } from '../api/status';
 import { lastChange, useMealParam, useOwner, withSoldOut } from './context';
-import MoreSheet from './MoreSheet';
+import { OwnerTopBar } from './MoreSheet';
 import { OwnerFoot } from './OwnerLayout';
 
 const MAX_SUB = 20;
@@ -48,7 +48,6 @@ export default function SoldOutPage() {
   const { cafeteria, today, setToday, reload, failMessage } = useOwner();
   const navigate = useNavigate();
   const [meal, setMeal] = useMealParam(cafeteria);
-  const [more, setMore] = useState(false);
   const [confirmAll, setConfirmAll] = useState(false);
   const snack = useSnackbar();
 
@@ -102,7 +101,7 @@ export default function SoldOutPage() {
 
   return (
     <div className="screen">
-      <TopBar title={cafeteria.name} meta={dateLabel(kstDate())} onMore={() => setMore(true)} />
+      <OwnerTopBar title={cafeteria.name} meta={dateLabel(kstDate())} />
       <div className="screen__body">
         {cafeteria.meal_types.length > 1 && (
           <Segmented
@@ -176,15 +175,6 @@ export default function SoldOutPage() {
         </Dialog>
       )}
 
-      {more && (
-        <MoreSheet
-          onClose={() => setMore(false)}
-          onDone={(text) => {
-            setMore(false);
-            snack.show(text);
-          }}
-        />
-      )}
 
     </div>
   );
