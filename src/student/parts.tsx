@@ -23,7 +23,7 @@ export function MealPhoto({ meal, className, swipe }: { meal: Meal | undefined; 
     return (
       <div className={`photo ${className}`}>
         <img src={photos[0].url} alt="배식 사진" />
-        {photos[0].at && <span className="photo__badge">{hhmmOf(photos[0].at)} 올림</span>}
+        {photos[0].at && <span className="photo__badge">업데이트 {hhmmOf(photos[0].at)}</span>}
       </div>
     );
   }
@@ -49,7 +49,7 @@ export function MealPhoto({ meal, className, swipe }: { meal: Meal | undefined; 
           </button>
         ))}
       </div>
-      {at && <span className="photo__badge">{hhmmOf(at)} 올림</span>}
+      {at && <span className="photo__badge">업데이트 {hhmmOf(at)}</span>}
       {many && (
         <>
           <span className="photo-swipe__count">
@@ -110,7 +110,7 @@ function PhotoViewer({ photos, start, onClose }: { photos: Photo[]; start: numbe
               {index + 1}/{photos.length}
             </b>
           )}
-          {at && <span>{hhmmOf(at)}</span>}
+          {at && <span>업데이트 {hhmmOf(at)}</span>}
         </p>
         <button type="button" className="viewer__close" aria-label="닫기" autoFocus onClick={() => onClose(index)}>
           <Icon name="close" />
