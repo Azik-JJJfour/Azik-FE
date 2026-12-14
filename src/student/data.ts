@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api/client';
+import { dailyOnly } from '../api/status';
 import { kstDate } from '../api/time';
 import type { Cafeteria, CafeteriaId, CafeteriaMenus, MealType, MenusQuery } from '../api/types';
 import type { TabDef } from '../components/ui';
@@ -12,18 +13,10 @@ export const STUDENT_TABS: TabDef[] = [
   { to: '/more', label: '더보기', icon: 'more', also: ['/claude-guide', '/feedback'] },
 ];
 
-/**
- * 1호관처럼 메뉴가 바뀌는 식당은 매일 똑같이 나오는 일반 메뉴(fixed)를 빼고 정식만 보여준다.
- * 일반 메뉴는 가격이 메뉴마다 달라 정리될 때까지 학생 화면에서 숨긴다. 교수회관은 메뉴 전체가 고정이라 그대로 둔다
- */
-function dailyOnly(cafeterias: Cafeteria[], days: { date: string; cafeterias: CafeteriaMenus[] }[]) {
-  const keep = new Set(cafeterias.filter((c) => c.menu_fixed).map((c) => c.id));
-  return days.map((d) => ({
-    ...d,
-    cafeterias: d.cafeterias.map((c) =>
-      keep.has(c.id) ? c : { ...c, meals: c.meals.map((m) => ({ ...m, items: m.items.filter((i) => !i.fixed) })) },
-    ),
-  }));
+/** 식당마다 정식만 남긴다 (dailyOnly) */
+function dailyDays(cafeterias: Cafeteria[], days: { date: string; cafeterias: CafeteriaMenus[] }[]) {
+  const fixed = new Set(cafeterias.filter((c) => c.menu_fixed).map((c) => c.id));
+  return days.map((d) => ({ ...d, cafeterias: d.cafeterias.map((c) => dailyOnly(c, fixed.has(c.id))) }));
 }
 
 /** 식당 목록 + 메뉴를 같이 불러오고, 켜 둔 동안 새로 고친다 (품절이 바뀌면 보이게). 실패하면 error 에 문구 */
@@ -40,7 +33,7 @@ export function useMenus(query: MenusQuery) {
     let alive = true;
     const load = () =>
       Promise.all([api.getCafeterias(), api.getMenus(JSON.parse(key) as MenusQuery)])
-        .then(([cafeterias, menus]) => alive && setState({ key, cafeterias, days: dailyOnly(cafeterias, menus.days) }))
+        .then(([cafeterias, menus]) => alive && setState({ key, cafeterias, days: dailyDays(cafeterias, menus.days) }))
         .catch(
           (e) =>
             alive &&

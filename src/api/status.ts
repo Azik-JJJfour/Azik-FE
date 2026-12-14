@@ -1,4 +1,4 @@
-import type { Cafeteria, CafeteriaStatus, Meal, MealHour, MealType, MenuItem } from './types';
+import type { Cafeteria, CafeteriaMenus, CafeteriaStatus, Meal, MealHour, MealType, MenuItem } from './types';
 import { MEAL_LABEL } from './types';
 import { hhmmOf, isoWeekday, kstDate, kstHHMM, now, toMin } from './time';
 import { euroRo } from '../lib/josa';
@@ -7,6 +7,13 @@ import { euroRo } from '../lib/josa';
 type Hours = Pick<Cafeteria, 'meal_types' | 'meal_hours' | 'close_time'>;
 
 export type MealState = 'open' | 'upcoming' | 'closed' | 'off';
+
+/**
+ * 1호관처럼 메뉴가 바뀌는 식당은 매일 똑같이 나오는 일반 메뉴(fixed)를 빼고 정식만 쓴다 (팀 결정, 학생·식당 화면 모두).
+ * 교수회관은 메뉴 전체가 고정이라 그대로 둔다
+ */
+export const dailyOnly = (c: CafeteriaMenus, menuFixed: boolean): CafeteriaMenus =>
+  menuFixed ? c : { ...c, meals: c.meals.map((m) => ({ ...m, items: m.items.filter((i) => !i.fixed) })) };
 
 const ORDER: MealType[] = ['simple', 'breakfast', 'lunch', 'dinner'];
 

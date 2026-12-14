@@ -39,8 +39,9 @@ function WeekEditor() {
   });
   const [picked, setPicked] = useState(today);
   const [saved, setSaved] = useState<Menus | null>(null); // 서버에 있는 메뉴
+  // 매일 나오는 일반 메뉴 (1호관). 화면에는 안 보이고, 식단표 사진을 읽을 때 정식으로 잘못 들어가지 않게 거르는 데만 쓴다
+  const [fixed, setFixed] = useState<Record<string, ByMeal<string[]>>>({});
   const [drafts, setDrafts] = useState<Menus>({});
-  const [fixed, setFixed] = useState<Record<string, ByMeal<string[]>>>({}); // 매일 나오는 메뉴 (1호관)
   const [loadError, setLoadError] = useState('');
   const [photos, setPhotos] = useState<string[]>([]); // 읽은 메뉴판 사진 미리보기
   const [zoom, setZoom] = useState(false);
@@ -69,10 +70,10 @@ function WeekEditor() {
       const menus: Menus = build((meal) => ({ names: names(meal, false), note: meal?.note ?? '' }));
       setSaved(menus);
       setDrafts(menus);
+      setFixed(build((meal) => names(meal, true)));
       // 이번 주 남은 날에 메뉴가 없고 다음 주만 등록돼 있으면 다음 주를 먼저 보여준다
       const first = days.find((d) => d >= today && isFilled(menus[d]));
       if (first && first >= days[7]) setPicked(first);
-      setFixed(build((meal) => names(meal, true)));
     } catch (e) {
       setLoadError(failMessage(e));
     }
@@ -278,7 +279,6 @@ function WeekEditor() {
                     </button>
                   )}
                 </div>
-                {!!fixed[picked]?.[meal]?.length && <p className="sub">매일 나오는 메뉴: {fixed[picked][meal].join(', ')}</p>}
               </div>
             ))}
           </>

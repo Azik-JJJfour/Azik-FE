@@ -63,7 +63,6 @@ function MenuEditor({ initial }: { initial: CafeteriaMenus }) {
   const snack = useSnackbar(168);
 
   const names = drafts[meal] ?? [];
-  const fixedNames = today?.meals.find((m) => m.meal_type === meal)?.items.filter((i) => i.fixed).map((i) => i.name) ?? [];
   const mealPhotos = photos[meal] ?? [];
   const dirty = JSON.stringify(drafts) !== JSON.stringify(saved);
   const hasSoldOut = !!today?.meals.some((m) => m.items.some((i) => i.sold_out && !i.fixed));
@@ -205,16 +204,6 @@ function MenuEditor({ initial }: { initial: CafeteriaMenus }) {
           <Icon name="plus" />
           메뉴 추가
         </button>
-        {fixedNames.length > 0 && (
-          <>
-            <p className="section-label" style={{ paddingTop: 24 }}>
-              매일 나오는 메뉴
-            </p>
-            <p className="sub" style={{ paddingTop: 8 }}>
-              {fixedNames.join(', ')}
-            </p>
-          </>
-        )}
       </div>
 
       <OwnerFoot>
