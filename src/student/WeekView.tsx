@@ -5,7 +5,7 @@ import { addDays, dateLabel, isoWeekday, kstDate } from '../api/time';
 import { MEAL_LABEL, type Cafeteria, type MealType } from '../api/types';
 import { DayStrip } from '../components/DayStrip';
 import { Icon } from '../components/icons';
-import { menusOf, useMenus } from './data';
+import { menusOf, twoWeeks, useMenus } from './data';
 
 /** 넓은 화면의 세 칸(아침·점심·저녁). 간편식은 조식과 같은 시간이라 한 칸에 위아래로 둔다 */
 const COLUMNS: MealType[][] = [['simple', 'breakfast'], ['lunch'], ['dinner']];
@@ -24,7 +24,7 @@ export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
   const firstOf = (w: number) =>
     w === 1 ? (days.slice(7).find((d) => !off(d)) ?? days[7]) : off(today) ? (days.slice(0, 7).find((d) => !off(d)) ?? today) : today;
   const [picked, setPicked] = useState(() => firstOf(0));
-  const data = useMenus({ from: monday, to: days[13], cafeteria_id: cafeteria.id });
+  const data = useMenus(twoWeeks()); // 모든 식당 두 주 치에서 이 식당만 쓴다 (앱을 열 때 미리 받아 둔다)
   const location = useLocation();
 
   const day = data?.days.find((d) => d.date === picked);

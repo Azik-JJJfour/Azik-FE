@@ -6,7 +6,7 @@ import { MEAL_LABEL, type Cafeteria, type CafeteriaMenus, type Meal } from '../a
 import { Icon } from '../components/icons';
 import { TabBar, TopBar } from '../components/ui';
 import { primeKeyboard } from '../lib/keyboard';
-import { chatRemaining, STUDENT_TABS, useMenus } from './data';
+import { chatRemaining, STUDENT_TABS, TODAY, useMenus } from './data';
 import { EmptyMenu, InlineMenu, MealPhoto, MenuCards, Notices } from './parts';
 
 /** 카드에 보여줄 끼니: 운영 시간으로 고른 지금 끼니, 그 끼니 메뉴가 없으면 메뉴가 있는 첫 끼니 */
@@ -23,7 +23,7 @@ function cardMeal(c: Cafeteria, menus: CafeteriaMenus | undefined): Meal | undef
  * 사진 위에 '지금 운영 중이 아니에요'와 여는 시각을 덮는다 (배달앱의 준비 중 가게처럼)
  */
 export default function HomePage() {
-  const data = useMenus({});
+  const data = useMenus(TODAY);
   const navigate = useNavigate();
 
   // 누르면 채팅 탭으로 넘어가며 이 칸이 키보드 위 입력칸 자리로 내려가 붙는다 (CSS view-transition-name: ask-input)
@@ -70,6 +70,8 @@ export default function HomePage() {
           {rows.map(({ c, menus }) => (
             <CafeCard key={c.id} c={c} meal={cardMeal(c, menus)} />
           ))}
+          {/* 처음 열어 받아 둔 메뉴가 없을 때: 카드 자리를 미리 잡아 두어 메뉴가 와도 화면이 접혔다 펴지지 않게 한다 */}
+          {!data && [0, 1, 2].map((i) => <CafeCardSkeleton key={i} />)}
         </div>
 
         {/* 태블릿·웹에서만: 카드 아래 바로가기 (폰은 하단 탭·더보기로 간다) */}
@@ -105,6 +107,16 @@ function nextOpening(list: Cafeteria[]): string | null {
     .flatMap((c) => c.meal_types.filter((m) => mealState(c, m) === 'upcoming').map((m) => ({ c, m, open: hoursOf(c, m)!.open })))
     .sort((a, b) => a.open.localeCompare(b.open))[0];
   return next ? `${next.c.name} ${MEAL_LABEL[next.m]}이 ${next.open}에 가장 먼저 열려요` : null;
+}
+
+function CafeCardSkeleton() {
+  return (
+    <div className="cafe-card cafe-card--skeleton" aria-hidden="true">
+      <div className="skeleton skeleton--media" />
+      <div className="skeleton skeleton--title" />
+      <div className="skeleton skeleton--line" />
+    </div>
+  );
 }
 
 function CafeTitle({ c, open }: { c: Cafeteria; open: boolean }) {
