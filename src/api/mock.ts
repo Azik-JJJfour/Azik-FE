@@ -268,7 +268,7 @@ export const mockApi = {
   },
 
   /** POST /api/chat — 하루 2회 */
-  async chat(message: string): Promise<ChatResult> {
+  async chat(message: string, _turnstile_token?: string): Promise<ChatResult> {
     if (!message || message.length > 500) throw new ApiError(422, '질문은 1~500자로 써 주세요.');
     const s = load();
     if (s.chatCount >= 2) throw new ApiError(429, '오늘 질문 횟수를 다 썼어요.', { guide_url: '/claude-guide' });
