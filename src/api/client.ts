@@ -20,6 +20,7 @@ import type {
   SoldOutResult,
 } from './types';
 import { loadSession } from '../owner/session';
+import { shrinkImage } from '../lib/image';
 
 const BASE = import.meta.env.VITE_API_BASE as string | undefined;
 export const USING_MOCK = !BASE;
@@ -78,9 +79,10 @@ const httpApi = {
   login: (slug: string, pin: string) => http<LoginResult>('/owner/login', json('POST', { slug, pin })),
   changePin: (current_pin: string, new_pin: string) => http<void>('/owner/pin', json('PUT', { current_pin, new_pin }), true),
   /** 메뉴판 사진(여러 장 가능)이나 글을 읽어 초안을 받는다 */
-  parseMenus: (src: { images: File[] } | { text: string }) => {
+  parseMenus: async (src: { images: File[] } | { text: string }) => {
     const fd = new FormData();
-    if ('images' in src) src.images.forEach((f) => fd.append('image', f));
+    // 메뉴판 글씨가 뭉개지지 않게 배식 사진보다 크게 둔다
+    if ('images' in src) (await Promise.all(src.images.map((f) => shrinkImage(f, 2400, 0.9)))).forEach((f) => fd.append('image', f));
     else fd.append('text', src.text);
     return http<{ items: DraftItem[]; notes: DraftNote[] }>('/owner/menus/parse', { method: 'POST', body: fd }, true);
   },
@@ -88,10 +90,10 @@ const httpApi = {
   // notes 를 안 보내면 그 날짜의 안내 문구는 그대로 남는다
   saveMenus: (items: DraftItem[], dates: string[], notes?: DraftNote[]) =>
     http<{ dates: string[] }>('/owner/menus', json('PUT', { items, dates, notes }), true),
-  uploadPhoto: (meal_type: MealType, image: File) => {
+  uploadPhoto: async (meal_type: MealType, image: File) => {
     const fd = new FormData();
     fd.append('meal_type', meal_type);
-    fd.append('image', image);
+    fd.append('image', await shrinkImage(image, 1600, 0.82));
     return http<{ id: number; meal_type: MealType; photo_url: string }>('/owner/photos', { method: 'POST', body: fd }, true);
   },
   /** 같은 끼니 사진 중 학생 화면 맨 앞에 보일 사진 */
