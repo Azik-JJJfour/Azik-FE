@@ -737,22 +737,18 @@ button.notice--edit { width: 100%; text-align: left; }
 .ptr__bowl.is-ready .bowl { animation: ptr-pop 0.32s cubic-bezier(0.3, 1.5, 0.5, 1); }
 @keyframes ptr-pop { 0% { transform: scale(0.88); } 100% { transform: none; } }
 
-/* 밥그릇 (components/PullToRefresh.tsx Bowl): 브랜드색 한 가지로 꽉 채우고, 틈은 배경색으로 낸다 */
+/* 밥그릇 (components/PullToRefresh.tsx Bowl): 브랜드색 한 가지로 꽉 채우고, 틈은 배경색으로 낸다.
+   굵기 규칙: 채운 막대 3, 틈·파낸 자리 2 */
 .bowl { display: block; width: 52px; height: 52px; overflow: visible; fill: var(--brand); }
-.bowl__cut { fill: var(--bg); }
-.bowl__bar { fill: none; stroke: var(--brand); stroke-width: 2.5; stroke-linecap: round; }
-/* 젓가락이 면발 위를 지나는 자리에 틈 2 를 낸다 */
-.bowl__gap { fill: none; stroke: var(--bg); stroke-width: 6.5; stroke-linecap: round; }
-/* 두부는 국물과 틈 2 를 둔다 */
-.bowl__tofu rect { stroke: var(--bg); stroke-width: 2; paint-order: stroke; }
-.bowl__dish, .bowl__food, .bowl__lift { transform-box: view-box; transform-origin: 24px 45px; }
-.bowl__steam { transform-box: fill-box; transform-origin: 50% 100%; }
+.bowl__cut { fill: none; stroke: var(--bg); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bowl__bar { fill: none; stroke: var(--brand); stroke-width: 3; stroke-linecap: round; }
+.bowl__dish, .bowl__food { transform-box: view-box; transform-origin: 24px 45px; }
 /* 밥 → 면 → 국이 0.8초마다 그릇 안에서 솟아오르고, 다음 음식이 올라올 때 가라앉는다 */
 .bowl__food { opacity: 0; transform: translateY(14px); animation: bowl-food 2.4s infinite; }
 .bowl__food--noodle { animation-delay: 0.8s; }
 .bowl__food--soup { animation-delay: 1.6s; }
 .bowl__dish { animation: bowl-land 0.8s infinite; }
-.bowl__lift { animation: bowl-lift 0.8s ease-in-out infinite; }
+/* 김: 길이는 그대로 두고 피어오르기만 한다 */
 .bowl__steam { animation: bowl-steam 0.9s ease-in-out infinite; }
 .bowl__steam:nth-last-of-type(2) { animation-delay: -0.3s; }
 .bowl__steam:last-of-type { animation-delay: -0.6s; }
@@ -769,10 +765,9 @@ button.notice--edit { width: 100%; text-align: left; }
   30% { transform: scale(0.98, 1.02); }
   44%, 100% { transform: none; }
 }
-@keyframes bowl-lift { 0%, 100% { transform: none; } 50% { transform: translateY(-1.5px); } }
 @keyframes bowl-steam {
-  0%, 100% { transform: scaleY(0.6); }
-  50% { transform: none; }
+  0%, 100% { transform: translateY(0.5px); }
+  50% { transform: translateY(-1.5px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .ptr { transition: none; }
