@@ -4,8 +4,8 @@ import { api } from '../api/client';
 import { dateLabel, kstDate } from '../api/time';
 import { MEAL_LABEL, type MealType, type MenuItem } from '../api/types';
 import { Icon } from '../components/icons';
-import { TopBar, useSnackbar } from '../components/ui';
-import { markRated, menusOf, useMenus } from './data';
+import { TabBar, TopBar, useSnackbar } from '../components/ui';
+import { markRated, menusOf, STUDENT_TABS, useMenus } from './data';
 
 type Vote = 'good' | 'bad';
 interface Rating {
@@ -99,6 +99,7 @@ export default function RatePage() {
             홈으로
           </Link>
         </div>
+        <TabBar tabs={STUDENT_TABS} wideOnly />
       </div>
     );
   }
@@ -194,6 +195,7 @@ export default function RatePage() {
         </button>
       </div>
       {snack.node}
+      <TabBar tabs={STUDENT_TABS} wideOnly />
     </div>
   );
 }

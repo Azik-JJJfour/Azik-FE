@@ -200,6 +200,9 @@ a { color: inherit; text-decoration: none; }
 /* 주간 메뉴 맨 아래 '메뉴가 실제와 달라요 ›' */
 .report-row { display: flex; align-items: center; justify-content: center; gap: 2px; min-height: 44px; margin-top: 16px; font-size: 14px; font-weight: 700; color: var(--sub); }
 /* 건의 화면: 어느 메뉴 얘기인지 (주간 메뉴에서 왔을 때) */
+/* 건의 화면 맨 위 인사 (개발팀이 직접 건네는 말) */
+.fb-intro { display: flex; flex-direction: column; gap: 6px; margin-bottom: 24px; padding: 14px 16px; font-size: 15px; }
+.fb-intro b { margin: 0 0 2px; }
 .about-chip { align-self: flex-start; padding: 4px 10px; border-radius: 8px; background: var(--surface); font-size: 14px; color: var(--sub); line-height: 1.5; }
 .link-btn { height: 44px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: var(--sub); text-decoration: underline; }
 .label-row { display: flex; align-items: center; gap: 8px; padding: 24px 0 8px; }
@@ -758,7 +761,7 @@ button.notice--edit { width: 100%; text-align: left; }
   /* 메뉴가 없는 화면(평가, 건의, 식당 로그인)은 폰 모양 그대로 가운데 */
   .screen { max-width: 780px; box-shadow: 0 0 0 1px var(--line); }
   .screen:has(.tabbar) { max-width: none; box-shadow: none; }
-  .screen:has(.tabbar) :is(.topbar, .screen__body, .bottom-cta) { padding-left: var(--gutter); padding-right: var(--gutter); }
+  .screen:has(.tabbar) :is(.topbar, .screen__body, .bottom-cta, .done) { padding-left: var(--gutter); padding-right: var(--gutter); }
 
   /* 하단 탭 → 메뉴. 버튼·입력칸과 묶인 탭도 묶음에서 빼서 고정한다 */
   .tabbar, .tabbar--wide, .foot > .tabbar, .ask-dock > .tabbar, .ask-dock:focus-within > .tabbar { position: fixed; display: flex; z-index: 6; }
