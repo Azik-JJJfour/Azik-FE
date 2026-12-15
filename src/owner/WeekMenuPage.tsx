@@ -209,7 +209,7 @@ function WeekEditor() {
           <>
             {photos.length ? (
               <button type="button" className="photo sheet-photo" aria-label="메뉴판 사진 크게 보기" onClick={() => setZoom(true)}>
-                <img src={photos[0]} alt="" />
+                <img src={photos[0]} alt="" decoding="async" />
                 <span className="sheet-photo__zoom">{photos.length > 1 ? `${photos.length}장 크게 보기` : '크게 보기'}</span>
               </button>
             ) : (

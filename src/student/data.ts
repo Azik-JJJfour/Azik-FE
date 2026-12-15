@@ -19,21 +19,34 @@ function dailyDays(cafeterias: Cafeteria[], days: { date: string; cafeterias: Ca
   return days.map((d) => ({ ...d, cafeterias: d.cafeterias.map((c) => dailyOnly(c, fixed.has(c.id))) }));
 }
 
+type MenusState = {
+  key: string;
+  cafeterias: Cafeteria[];
+  days: { date: string; cafeterias: CafeteriaMenus[] }[];
+  error?: string;
+};
+
+/**
+ * 한 번 받은 메뉴를 조건별로 기억해 둔다 (이 탭이 열려 있는 동안만).
+ * 다른 화면에 갔다 오면 기억해 둔 메뉴를 바로 보여주고, 뒤에서 새로 받아 바꿔 끼운다.
+ * 그 사이(보통 1초 안) 새로 올라온 사진·품절이 빠져 보일 수 있지만 빈 화면보다 낫다
+ */
+const remembered = new Map<string, MenusState>();
+
 /** 식당 목록 + 메뉴를 같이 불러오고, 켜 둔 동안 새로 고친다 (품절이 바뀌면 보이게). 실패하면 error 에 문구 */
 export function useMenus(query: MenusQuery) {
   const key = JSON.stringify(query);
-  const [state, setState] = useState<{
-    key: string;
-    cafeterias: Cafeteria[];
-    days: { date: string; cafeterias: CafeteriaMenus[] }[];
-    error?: string;
-  } | null>(null);
+  const [state, setState] = useState<MenusState | null>(null);
 
   useEffect(() => {
     let alive = true;
     const load = () =>
       Promise.all([api.getCafeterias(), api.getMenus(JSON.parse(key) as MenusQuery)])
-        .then(([cafeterias, menus]) => alive && setState({ key, cafeterias, days: dailyDays(cafeterias, menus.days) }))
+        .then(([cafeterias, menus]) => {
+          const next = { key, cafeterias, days: dailyDays(cafeterias, menus.days) };
+          remembered.set(key, next);
+          if (alive) setState(next);
+        })
         .catch(
           (e) =>
             alive &&
@@ -50,8 +63,8 @@ export function useMenus(query: MenusQuery) {
     };
   }, [key]);
 
-  // 조건이 바뀌면 새 결과가 올 때까지 이전 결과를 보이지 않는다
-  return state?.key === key ? state : null;
+  // 조건이 바뀌면 새 결과가 올 때까지 이전 조건의 결과는 보이지 않는다 (같은 조건으로 받아 둔 것은 보여준다)
+  return state?.key === key ? state : (remembered.get(key) ?? null);
 }
 
 /** 하루치 메뉴에서 식당 하나 */

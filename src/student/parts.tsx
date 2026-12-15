@@ -22,7 +22,7 @@ export function MealPhoto({ meal, className, swipe }: { meal: Meal | undefined; 
   if (!swipe) {
     return (
       <div className={`photo ${className}`}>
-        <img src={photos[0].url} alt="배식 사진" />
+        <img src={photos[0].url} alt="배식 사진" loading="lazy" decoding="async" />
         {photos[0].at && <span className="photo__badge">업데이트 {hhmmOf(photos[0].at)}</span>}
       </div>
     );
@@ -45,7 +45,7 @@ export function MealPhoto({ meal, className, swipe }: { meal: Meal | undefined; 
       >
         {photos.map((p, i) => (
           <button key={p.id} type="button" className="photo-swipe__item" onClick={() => setViewing(i)}>
-            <img src={p.url} alt={many ? `배식 사진 ${i + 1}, 크게 보기` : '배식 사진, 크게 보기'} loading={i ? 'lazy' : undefined} />
+            <img src={p.url} alt={many ? `배식 사진 ${i + 1}, 크게 보기` : '배식 사진, 크게 보기'} loading={i ? 'lazy' : undefined} decoding="async" />
           </button>
         ))}
       </div>
