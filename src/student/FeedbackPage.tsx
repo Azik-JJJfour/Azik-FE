@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { Icon } from '../components/icons';
-import { TopBar, useSnackbar } from '../components/ui';
+import { TabBar, TopBar, useSnackbar } from '../components/ui';
+import { STUDENT_TABS } from './data';
 
 type Kind = 'idea' | 'bug';
 
@@ -56,6 +57,7 @@ export default function FeedbackPage() {
             홈으로
           </Link>
         </div>
+        <TabBar tabs={STUDENT_TABS} wideOnly />
       </div>
     );
   }
@@ -92,6 +94,7 @@ export default function FeedbackPage() {
         </button>
       </div>
       {snack.node}
+      <TabBar tabs={STUDENT_TABS} wideOnly />
     </div>
   );
 }
