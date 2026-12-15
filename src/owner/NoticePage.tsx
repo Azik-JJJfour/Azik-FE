@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { hhmmOf, kstHHMM } from '../api/time';
 import { MEAL_LABEL } from '../api/types';
@@ -19,6 +20,8 @@ export default function NoticePage() {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const snack = useSnackbar(168);
+    // 품절 화면의 '긴급 공지' 버튼으로 왔으면 왼쪽 위에 품절로 돌아가는 화살표를 둔다
+  const fromSoldOut = useSearchParams()[0].get('from') === 'soldout';
 
   const posted = today?.meals.find((m) => m.meal_type === meal)?.notices ?? [];
   const content = text.trim();
@@ -46,7 +49,11 @@ export default function NoticePage() {
 
   return (
     <div className="screen">
-      <OwnerTopBar title="긴급 공지" meta={`${cafeteria.name} ${MEAL_LABEL[meal]}`} />
+      <OwnerTopBar
+        title="긴급 공지"
+        meta={`${cafeteria.name} ${MEAL_LABEL[meal]}`}
+        backTo={fromSoldOut ? `/owner/soldout?meal=${meal}` : undefined}
+      />
       <div className="screen__body">
         {manyMeals && (
           <Segmented
