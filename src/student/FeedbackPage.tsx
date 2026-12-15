@@ -67,6 +67,13 @@ export default function FeedbackPage() {
     <div className="screen">
       <TopBar title="건의, 오류 신고" backTo={backTo} />
       <div className="screen__body">
+        <div className="fb-intro">
+          <p className="fb-intro__title">안녕하세요, JBOB 개발팀이에요</p>
+          <p>
+            보내주신 건의와 오류 신고는 JBOB을 더 좋은 서비스로 만드는 데 큰 힘이 돼요. 메뉴가 실제와 다르거나 화면이 어색한 것처럼
+            자잘한 것도 편하게 알려주세요. 하나하나 꼼꼼히 읽어볼게요.
+          </p>
+        </div>
         <p className="section-label">종류</p>
         <div className="chips" style={{ paddingTop: 8 }}>
           {KINDS.map((k) => (
