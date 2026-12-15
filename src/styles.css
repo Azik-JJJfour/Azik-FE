@@ -407,6 +407,13 @@ a { color: inherit; text-decoration: none; }
 .cafe-card .photo.cafe-card__photo, .cafe-card .menu-card, .cafe-card .empty-menu--small, .cafe-card__closed--solid { height: var(--media-h); }
 .cafe-card .menu-card { flex-basis: 160px; }
 .cafe-card__media { position: relative; }
+/* 메뉴를 받기 전 카드 자리 */
+.skeleton { border-radius: 12px; background: linear-gradient(90deg, var(--surface) 25%, var(--line) 50%, var(--surface) 75%); background-size: 200% 100%; animation: skeleton 1.2s ease-in-out infinite; }
+.skeleton--media { height: var(--media-h); }
+.skeleton--title { height: 22px; width: 40%; border-radius: 6px; }
+.skeleton--line { height: 16px; width: 70%; border-radius: 6px; }
+@keyframes skeleton { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
 /* 운영 중이 아닌 식당: 사진(메뉴) 위를 어둡게 덮고 가운데에 안내 */
 .cafe-card__media--closed .menu-cards { margin-right: 0; padding-right: 0; }
 /* 덮개 뒤로 비치는 '업데이트 11:40', '품절' 배지는 버튼처럼 보여서 숨긴다 */
