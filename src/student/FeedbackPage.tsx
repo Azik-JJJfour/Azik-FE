@@ -67,12 +67,11 @@ export default function FeedbackPage() {
     <div className="screen">
       <TopBar title="건의, 오류 신고" backTo={backTo} />
       <div className="screen__body">
-        <div className="fb-intro">
-          <p className="fb-intro__title">안녕하세요, JBOB 개발팀이에요</p>
-          <p>
-            보내주신 건의와 오류 신고는 JBOB을 더 좋은 서비스로 만드는 데 큰 힘이 돼요. 메뉴가 실제와 다르거나 화면이 어색한 것처럼
-            자잘한 것도 편하게 알려주세요. 하나하나 꼼꼼히 읽어볼게요.
-          </p>
+        {/* 개발팀 인사: 공지와 같은 모양 */}
+        <div className="notice fb-intro">
+          <b>안녕하세요, JBOB 개발팀입니다.</b>
+          <p>보내주신 건의와 오류 신고는 JBOB을 더 좋은 서비스로 만드는 데 도움이 됩니다.</p>
+          <p>메뉴가 실제와 다르거나, 화면이 어색하거나, 오류가 발생하는 것처럼 자잘한 것도 편하게 알려주시면 감사하겠습니다!</p>
         </div>
         <p className="section-label">종류</p>
         <div className="chips" style={{ paddingTop: 8 }}>
