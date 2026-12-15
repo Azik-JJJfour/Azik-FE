@@ -727,13 +727,48 @@ button.notice--edit { width: 100%; text-align: left; }
   .doc-foot { padding-top: 8pt; border-top: 0.75pt solid var(--line-strong); font-size: 9pt; color: var(--sub); }
 }
 
-/* 당겨서 새로고침: 맨 위에서 끌어내리면 위에 안내가 나타난다 */
+/* 당겨서 새로고침: 맨 위에서 끌어내리면 위에 밥그릇이 나타난다 (components/PullToRefresh.tsx) */
 .ptr { margin: 0 calc(-1 * var(--pad)); overflow: hidden; display: flex; align-items: flex-end; justify-content: center; transition: height 0.2s ease; }
 .ptr--dragging { transition: none; }
-.ptr__label { display: flex; align-items: center; gap: 6px; padding-bottom: 12px; font-size: 13px; color: var(--sub); }
-.ptr__arrow { display: inline-flex; transform: rotate(90deg); transition: transform 0.15s ease; }
-.ptr__arrow.is-ready { transform: rotate(-90deg); }
-@media (prefers-reduced-motion: reduce) { .ptr, .ptr__arrow { transition: none; } }
+.ptr__inner { display: flex; flex-direction: column; align-items: center; gap: 2px; padding-bottom: 10px; }
+.ptr__label { font-size: 13px; color: var(--sub); line-height: 1.5; }
+.bowl { width: 44px; height: 44px; overflow: visible; fill: none; stroke: var(--brand); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bowl__dish, .bowl__food { transform-box: view-box; transform-origin: 24px 42px; }
+/* 그릇 몸통은 흰색으로 채워 그릇 안으로 들어간 면발을 가린다 */
+.bowl__body { fill: var(--bg); }
+.bowl__line { stroke-dasharray: 1; }
+.bowl__food { opacity: 0; transform: translateY(-10px); }
+/* 다 당기면 밥이 톡 담긴다 */
+.bowl--ready .bowl__food--rice { opacity: 1; transform: none; transition: opacity 0.12s ease, transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1); }
+/* 불러오는 중: 밥 → 면 → 국이 0.8초마다 떨어지고, 그릇은 받을 때마다 살짝 눌렸다 올라온다 */
+.bowl--busy .bowl__food { animation: bowl-food 2.4s infinite; }
+.bowl--busy .bowl__food--noodle { animation-delay: 0.8s; }
+.bowl--busy .bowl__food--soup { animation-delay: 1.6s; }
+.bowl--busy .bowl__dish { animation: bowl-land 0.8s infinite; }
+.bowl--busy .bowl__steam { animation: bowl-steam 0.8s ease-out infinite; }
+@keyframes bowl-food {
+  0% { opacity: 0; transform: translateY(-12px); animation-timing-function: cubic-bezier(0.5, 0, 1, 0.6); }
+  3% { opacity: 1; }
+  8% { transform: translateY(0); }
+  27% { opacity: 1; transform: translateY(0); }
+  33%, 100% { opacity: 0; transform: translateY(-3px); }
+}
+@keyframes bowl-land {
+  0%, 18% { transform: none; }
+  25% { transform: scale(1.07, 0.88); }
+  38% { transform: scale(0.97, 1.04); }
+  50%, 100% { transform: none; }
+}
+@keyframes bowl-steam {
+  0% { opacity: 0; transform: translateY(2px); }
+  40% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ptr { transition: none; }
+  .bowl--busy .bowl__food, .bowl--busy .bowl__dish, .bowl--busy .bowl__steam { animation: none; }
+  .bowl--busy .bowl__food--rice, .bowl--ready .bowl__food--rice { opacity: 1; transform: none; transition: none; }
+}
 
 /* ---------- 넓은 화면: 태블릿(아이패드)·노트북(웹) ----------
    폰(767px까지)은 그대로 둔다. 색·글자·카드 모양은 같고 배치만 바꾼다.
