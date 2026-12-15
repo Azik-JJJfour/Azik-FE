@@ -903,3 +903,13 @@ button.notice--edit { width: 100%; text-align: left; }
   /* 사진이 없는 식당(교수회관)은 메뉴 줄이 너무 길어지지 않게 */
   .detail-grid:not(:has(> .detail-grid__media)) { max-width: 760px; }
 }
+
+/* 학생 주간 메뉴: 넓으면 조식·중식·석식을 3열로, 좁으면 위아래로(3행) */
+@media screen and (min-width: 1024px) {
+  .week-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .week-col { padding: 0 24px; }
+  .week-col:first-child { padding-left: 0; }
+  .week-col:last-child { padding-right: 0; }
+  .week-col + .week-col { border-left: 1px solid var(--line); }
+  .week-col > .week-meal:last-child { border-bottom: 0; }
+}
