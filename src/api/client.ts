@@ -70,8 +70,9 @@ const httpApi = {
   /** 식당용 오늘 운영 화면도 이걸 쓴다: getMenus({ cafeteria_id: 내 식당 }) */
   getMenus: (p: MenusQuery = {}) => http<MenusResponse>(`/menus${q(p)}`),
   postFeedback: (body: FeedbackBody) => http<FeedbackResult>('/feedbacks', json('POST', { ...body, source: 'web' })),
-  chat: (message: string) =>
-    http<ChatResult>('/chat', { ...json('POST', { message }), headers: { 'X-Client-Id': clientId() } }),
+  /** turnstile_token: 서버가 403 으로 봇 확인을 요구했을 때만 넣는다 (lib/turnstile.ts) */
+  chat: (message: string, turnstile_token?: string) =>
+    http<ChatResult>('/chat', { ...json('POST', { message, turnstile_token }), headers: { 'X-Client-Id': clientId() } }),
 
   // ---- 식당 (로그인 필요) ----
   /** 로그인 화면에 보여줄 식당 이름 (로그인 없이) */

@@ -5,6 +5,7 @@ import { ApiError } from '../api/types';
 import { Icon } from '../components/icons';
 import { Sheet, TabBar, TopBar } from '../components/ui';
 import { handOffKeyboard } from '../lib/keyboard';
+import { botCheck } from '../lib/turnstile';
 import { CHAT_PER_DAY, chatRemaining, saveChatRemaining, STUDENT_TABS } from './data';
 
 interface Msg {
@@ -159,7 +160,13 @@ export default function AskPage() {
     setChat((m) => [...m, { from: 'me', text: message }, { from: 'wait', text: '답을 찾고 있어요' }]);
     const answer = (t: string) => setChat((m) => [...m.slice(0, -1), { from: 'bot', text: t }]);
     try {
-      const res = await api.chat(message);
+      const res = await api.chat(message).catch(async (e) => {
+        // 질문이 비정상적으로 몰린 날에는 서버가 봇 확인을 요구한다. 통과증을 받아 같은 질문을 다시 보낸다
+        const key = e instanceof ApiError && e.status === 403 && (e.data as { turnstile_site_key?: string } | null)?.turnstile_site_key;
+        if (!key) throw e;
+        setChat((m) => [...m.slice(0, -1), { from: 'wait', text: '사람인지 확인하고 있어요' }]);
+        return api.chat(message, await botCheck(key));
+      });
       answer(res.reply);
       keepRemaining(res.remaining);
     } catch (e) {
