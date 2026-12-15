@@ -24,12 +24,12 @@ const hourLine = (h: MealHour) =>
  * 식당 탭 화면(품절, 오늘 메뉴, 공지, 학생 의견)의 상단 바. 어느 탭에서든 오른쪽 위 ••• 로 같은 식당 메뉴를 연다.
  * snackBottom: 아래에 버튼 줄이 있는 화면은 안내가 버튼을 가리지 않게 올린다
  */
-export function OwnerTopBar({ title, meta, snackBottom }: { title: ReactNode; meta?: ReactNode; snackBottom?: number }) {
+export function OwnerTopBar({ title, meta, snackBottom, backTo }: { title: ReactNode; meta?: ReactNode; snackBottom?: number; backTo?: string }) {
   const [more, setMore] = useState(false);
   const snack = useSnackbar(snackBottom);
   return (
     <>
-      <TopBar title={title} meta={meta} onMore={() => setMore(true)} />
+      <TopBar title={title} meta={meta} backTo={backTo} onMore={() => setMore(true)} />
       {more && (
         <MoreSheet
           onClose={() => setMore(false)}

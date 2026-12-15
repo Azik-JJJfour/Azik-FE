@@ -152,7 +152,7 @@ export default function SoldOutPage() {
             >
               {MEAL_LABEL[meal]} 전체 품절
             </button>
-            <button type="button" className="btn btn--outline" onClick={() => navigate(`/owner/notice?meal=${meal}`)}>
+            <button type="button" className="btn btn--outline" onClick={() => navigate(`/owner/notice?meal=${meal}&from=soldout`)}>
               긴급 공지
             </button>
           </div>

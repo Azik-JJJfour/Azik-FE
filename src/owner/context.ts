@@ -40,7 +40,18 @@ export function useMealParam(c: OwnerCafeteria): [MealType, (m: MealType) => voi
   const [params, setParams] = useSearchParams();
   const q = params.get('meal') as MealType | null;
   const meal = q && c.meal_types.includes(q) ? q : mealNow(c);
-  return [meal, (m) => setParams({ meal: m }, { replace: true })];
+  // 끼니만 바꾸고 다른 값(from 등)은 그대로 둔다
+  return [
+    meal,
+    (m) =>
+      setParams(
+        (p) => {
+          p.set('meal', m);
+          return p;
+        },
+        { replace: true },
+      ),
+  ];
 }
 
 /** 메뉴 하나의 품절 상태만 바꾼 새 오늘 데이터 */
