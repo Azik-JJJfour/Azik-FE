@@ -2,8 +2,8 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { byCorner, hoursOf, mealNow, mealStatusText, statusText } from '../api/status';
 import { MEAL_LABEL, type MealType } from '../api/types';
 import { Icon } from '../components/icons';
-import { Segmented, TopBar } from '../components/ui';
-import { isRated, menusOf, useMenus } from './data';
+import { Segmented, TabBar, TopBar } from '../components/ui';
+import { isRated, menusOf, STUDENT_TABS, useMenus } from './data';
 import { EmptyMenu, MealPhoto, Notices, SoldOutBadge } from './parts';
 import WeekView from './WeekView';
 
@@ -42,7 +42,7 @@ export default function CafeteriaPage() {
     <div className="screen">
       {/* 교수회관처럼 위치가 이름과 같으면 한 번만 */}
       <TopBar title={c?.name ?? ''} backTo="/" meta={c?.location && c.location !== c.name ? c.location : undefined} />
-      <div className="screen__body screen__body--tight">
+      <div className="screen__body screen__body--tight screen__body--wide">
         {c && !c.menu_fixed && (
           <Segmented
             label="보기"
@@ -75,37 +75,42 @@ export default function CafeteriaPage() {
                 ))}
               </div>
             )}
-            {!c.menu_fixed && (
-              <div style={{ paddingTop: 16 }}>
-                <MealPhoto key={mealType} meal={meal} className="detail-photo" swipe />
-              </div>
-            )}
-            <div className="meta-row" style={{ paddingTop: 16 }}>
-              {status && <span className={status.open ? 'meta-row__open' : 'meta-row__closed'}>{status.text}</span>}
-              {price && <span className="meta-row__right">{price}</span>}
-            </div>
-            <div style={{ padding: '8px 0 4px' }}>
-              <Notices meal={meal} />
-            </div>
-            {data && !meal?.items.length && !meal?.note && <EmptyMenu closed={statusText(c) === '오늘 휴무'} />}
-            {meal &&
-              byCorner(meal.items).map((g) => (
-                <div key={g.corner ?? '-'}>
-                  {g.corner && <p className="section-label corner-label">{g.corner}</p>}
-                  {g.items.map((i) => (
-                    <div key={i.id} className="row">
-                      <span className="row__name">
-                        <span className={i.sold_out ? 'row__name--soldout' : undefined}>{i.name}</span>
-                        {i.sold_out && (
-                          <span className="row__badge">
-                            <SoldOutBadge />
+            {/* 넓은 화면에서는 사진을 왼쪽, 메뉴를 오른쪽에 나란히 둔다 (폰에서는 위아래 그대로) */}
+            <div className="detail-grid">
+              {!c.menu_fixed && (
+                <div className="detail-grid__media" style={{ paddingTop: 16 }}>
+                  <MealPhoto key={mealType} meal={meal} className="detail-photo" swipe />
+                </div>
+              )}
+              <div>
+                <div className="meta-row" style={{ paddingTop: 16 }}>
+                  {status && <span className={status.open ? 'meta-row__open' : 'meta-row__closed'}>{status.text}</span>}
+                  {price && <span className="meta-row__right">{price}</span>}
+                </div>
+                <div style={{ padding: '8px 0 4px' }}>
+                  <Notices meal={meal} />
+                </div>
+                {data && !meal?.items.length && !meal?.note && <EmptyMenu closed={statusText(c) === '오늘 휴무'} />}
+                {meal &&
+                  byCorner(meal.items).map((g) => (
+                    <div key={g.corner ?? '-'}>
+                      {g.corner && <p className="section-label corner-label">{g.corner}</p>}
+                      {g.items.map((i) => (
+                        <div key={i.id} className="row">
+                          <span className="row__name">
+                            <span className={i.sold_out ? 'row__name--soldout' : undefined}>{i.name}</span>
+                            {i.sold_out && (
+                              <span className="row__badge">
+                                <SoldOutBadge />
+                              </span>
+                            )}
                           </span>
-                        )}
-                      </span>
+                        </div>
+                      ))}
                     </div>
                   ))}
-                </div>
-              ))}
+              </div>
+            </div>
           </>
         )}
       </div>
@@ -127,6 +132,7 @@ export default function CafeteriaPage() {
           </Link>
         </div>
       )}
+      <TabBar tabs={STUDENT_TABS} wideOnly />
     </div>
   );
 }

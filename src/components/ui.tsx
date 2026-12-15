@@ -41,12 +41,16 @@ export interface TabDef {
   also?: string[];
 }
 
-/** 지금 주소가 탭 주소(또는 그 탭의 하위 화면)로 시작하면 그 탭을 켠다 ('/'는 정확히 같을 때만) */
-export function TabBar({ tabs }: { tabs: TabDef[] }) {
+/**
+ * 지금 주소가 탭 주소(또는 그 탭의 하위 화면)로 시작하면 그 탭을 켠다 ('/'는 정확히 같을 때만).
+ * wideOnly: 폰에서는 숨기고 태블릿·노트북에서만 메뉴로 보인다 (식당 상세처럼 폰에서는 탭이 없는 화면)
+ */
+export function TabBar({ tabs, wideOnly }: { tabs: TabDef[]; wideOnly?: boolean }) {
   const { pathname } = useLocation();
-  const on = (t: TabDef) => (t.to === '/' ? pathname === '/' : [t.to, ...(t.also ?? [])].some((p) => pathname.startsWith(p)));
+  const on = (t: TabDef) =>
+    (t.to === '/' ? pathname === '/' : pathname.startsWith(t.to)) || (t.also ?? []).some((p) => pathname.startsWith(p));
   return (
-    <nav className="tabbar" aria-label="메뉴">
+    <nav className={`tabbar${wideOnly ? ' tabbar--wide' : ''}`} aria-label="메뉴">
       {tabs.map((t) => (
         <Link key={t.to} to={t.to} className="tabbar__item" aria-current={on(t) ? 'page' : undefined}>
           <Icon name={t.icon} />
