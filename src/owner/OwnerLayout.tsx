@@ -6,6 +6,7 @@ import { dailyOnly } from '../api/status';
 import { kstDate } from '../api/time';
 import { ApiError, type CafeteriaMenus } from '../api/types';
 import { TabBar, TopBar } from '../components/ui';
+import { setOwnerHomeIcon } from '../lib/homeIcon';
 import { keepFresh } from '../lib/refresh';
 import { shouldAskA2hs } from './a2hs';
 import A2hsSheet from './A2hsSheet';
@@ -68,6 +69,13 @@ export default function OwnerLayout() {
       if (loadedDate.current !== kstDate()) reload();
     });
   }, [reload]);
+
+  // 이 화면에서 홈 화면에 추가하면 학생용 대신 로그인한 식당 아이콘이 붙게
+  const cafeteriaName = session?.cafeteria.name;
+  useEffect(() => {
+    if (cafeteriaId == null || cafeteriaName == null) return;
+    return setOwnerHomeIcon({ id: cafeteriaId, name: cafeteriaName });
+  }, [cafeteriaId, cafeteriaName]);
 
   if (!session) return <LoggedOut />;
 
