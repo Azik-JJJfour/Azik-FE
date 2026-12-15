@@ -595,6 +595,9 @@ a { color: inherit; text-decoration: none; }
 @media (hover: none) and (pointer: coarse) {
   .ask-dock:focus-within > .tabbar { display: none; }
   .ask-dock:focus-within > .bottom-cta { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  /* 채팅 화면은 보이는 영역(키보드 위)에 딱 맞춰 고정한다. 대화는 본문 칸 안에서만 스크롤되고, 입력칸은 키보드 바로 위에 붙는다 */
+  .screen:has(.ask-dock) { position: fixed; left: 0; right: 0; top: var(--vv-top, 0px); height: var(--vv-height, 100dvh); min-height: 0; }
+  .screen:has(.ask-dock) > .screen__body { overscroll-behavior: contain; }
 }
 /* 홈 입력칸 → 채팅 입력칸: 화면이 바뀔 때 같은 칸이 아래로 내려가 키보드 위에 붙는 것처럼 보이게 한다 */
 .ask-entry, .composer { view-transition-name: ask-input; }

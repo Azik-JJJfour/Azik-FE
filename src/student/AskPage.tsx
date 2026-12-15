@@ -60,13 +60,38 @@ export default function AskPage() {
   const [text, setText] = useState('');
   const [limit, setLimit] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   // 대화가 있으면 문서 끝까지 내린다. 입력창이 화면 아래에 붙어 있어서
   // 마지막 말풍선을 화면 끝에 맞추면 입력창에 가린다
   function scrollToEnd() {
-    if (endRef.current) window.scrollTo({ top: document.documentElement.scrollHeight });
+    if (!endRef.current) return;
+    window.scrollTo({ top: document.documentElement.scrollHeight });
+    // 폰에서는 화면을 키보드 위로 줄여 두어서, 대화는 본문 칸 안에서 스크롤된다
+    if (bodyRef.current) bodyRef.current.scrollTop = bodyRef.current.scrollHeight;
   }
+
+  // 폰 키보드가 올라오면 보이는 영역(visualViewport)에 화면을 맞춰서, 입력칸이 키보드 바로 위에 오게 한다
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const root = document.documentElement.style;
+    const fit = () => {
+      root.setProperty('--vv-top', `${vv.offsetTop}px`);
+      root.setProperty('--vv-height', `${vv.height}px`);
+      scrollToEnd();
+    };
+    fit();
+    vv.addEventListener('resize', fit);
+    vv.addEventListener('scroll', fit);
+    return () => {
+      vv.removeEventListener('resize', fit);
+      vv.removeEventListener('scroll', fit);
+      root.removeProperty('--vv-top');
+      root.removeProperty('--vv-height');
+    };
+  }, []);
 
   // 글이 길어지면 입력칸을 늘린다. 5줄(줄 높이 24px × 5 + 위아래 여백 12px)까지 늘고, 그 뒤로는 칸 안에서 스크롤
   useEffect(() => {
@@ -125,7 +150,7 @@ export default function AskPage() {
   return (
     <div className="screen">
       <TopBar title="JBOB 채팅" meta={`오늘 ${remaining}번 남음`} />
-      <div className="screen__body" style={{ display: 'flex', flexDirection: 'column' }}>
+      <div ref={bodyRef} className="screen__body" style={{ display: 'flex', flexDirection: 'column' }}>
         {msgs.length === 0 ? (
           <div className="ask-empty">
             <span className="ask-empty__icon">
