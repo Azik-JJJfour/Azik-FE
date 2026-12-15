@@ -2,10 +2,13 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { hoursOf, hoursText, mealState } from '../api/status';
 import { addDays, dateLabel, isoWeekday, kstDate } from '../api/time';
-import { MEAL_LABEL, type Cafeteria } from '../api/types';
+import { MEAL_LABEL, type Cafeteria, type MealType } from '../api/types';
 import { DayStrip } from '../components/DayStrip';
 import { Icon } from '../components/icons';
 import { menusOf, useMenus } from './data';
+
+/** 넓은 화면의 세 칸(아침·점심·저녁). 간편식은 조식과 같은 시간이라 한 칸에 위아래로 둔다 */
+const COLUMNS: MealType[][] = [['simple', 'breakfast'], ['lunch'], ['dinner']];
 
 /** 이번 주·다음 주(월~일) 날짜 줄과 고른 날의 끼니별 메뉴. 날짜 줄은 좌우로 밀어 주를 넘긴다 */
 export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
@@ -40,24 +43,32 @@ export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
 
       <div style={{ paddingTop: 16 }}>
         {data && meals.length === 0 && <p className="empty">아직 올라온 메뉴가 없어요</p>}
-        {meals.map((m) => (
-          <div key={m.meal_type} className="week-meal">
-            <div className="week-meal__head">
-              {MEAL_LABEL[m.meal_type]}
-              {picked === today && mealState(cafeteria, m.meal_type) === 'open' && <span className="badge-now">지금</span>}
-              <span className="week-meal__hours">{hoursText(hoursOf(cafeteria, m.meal_type, picked))}</span>
-            </div>
-            {m.note && <p className="notice">{m.note}</p>}
-            <ul className="week-menu">
-              {m.items.map((i) => (
-                <li key={i.id}>
-                  <span className={i.sold_out ? 'is-soldout' : undefined}>{i.name}</span>
-                  {i.sold_out && <b>품절</b>}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+        <div className="week-cols">
+          {COLUMNS.map((types) => meals.filter((m) => types.includes(m.meal_type)))
+            .filter((col) => col.length)
+            .map((col) => (
+              <div key={col[0].meal_type} className="week-col">
+                {col.map((m) => (
+                  <div key={m.meal_type} className="week-meal">
+                    <div className="week-meal__head">
+                      {MEAL_LABEL[m.meal_type]}
+                      {picked === today && mealState(cafeteria, m.meal_type) === 'open' && <span className="badge-now">지금</span>}
+                      <span className="week-meal__hours">{hoursText(hoursOf(cafeteria, m.meal_type, picked))}</span>
+                    </div>
+                    {m.note && <p className="notice">{m.note}</p>}
+                    <ul className="week-menu">
+                      {m.items.map((i) => (
+                        <li key={i.id}>
+                          <span className={i.sold_out ? 'is-soldout' : undefined}>{i.name}</span>
+                          {i.sold_out && <b>품절</b>}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            ))}
+        </div>
         {meals.length > 0 && (
           <Link
             className="report-row"
