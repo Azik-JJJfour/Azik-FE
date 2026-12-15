@@ -91,49 +91,48 @@ export default function PullToRefresh({ onRefresh }: { onRefresh: () => Promise<
 /**
  * 밥그릇: 그릇 안에서 밥 → 면 → 국이 차례로 솟아올랐다 들어가고, 그릇은 받을 때마다 살짝 눌린다.
  * 당기는 동안부터 불러오는 동안까지 끊기지 않고 계속 돈다 (styles.css .bowl).
- * 그림은 Figma AI 로 만든 'JBOB 새로고침 밥그릇 일러스트'에서 가져와 한 그릇에 맞췄다
+ * 꽉 찬 한 색 아이콘: 48 격자, 막대 굵기 2.5, 도형 사이 틈 2 로 통일한다
  */
 function Bowl() {
-  // 음식이 그릇 앞쪽 테두리 아래로 내려가면 안 보이게 자른다
+  // 음식이 그릇 윗선(틈 위) 아래로 내려가면 안 보이게 자른다
   const clip = useId();
   return (
-    <svg className="bowl" viewBox="24 24 208 208" aria-hidden="true">
+    <svg className="bowl" viewBox="0 0 48 48" aria-hidden="true">
       <clipPath id={clip}>
-        <path d="M0 0H256V143H222C202 155 165 161 128 161C92 161 55 156 34 143H0Z" />
+        <rect y="-12" width="48" height="36" />
       </clipPath>
       <g className="bowl__dish">
-        <path className="bowl__fill" d="M34 143C33 128 75 117 127 117C180 116 222 128 222 143C222 158 179 169 128 169C77 169 35 158 34 143Z" />
-        <path className="bowl__soft" d="M45 141C45 132 82 125 127 125C173 124 210 132 211 142C210 152 173 160 128 160C82 160 46 151 45 141Z" />
         <g clipPath={`url(#${clip})`}>
           <g className="bowl__food bowl__food--rice">
-            <g transform="matrix(0.9 0 0 0.9 12.8 32)">
-              <path className="bowl__soft" d="M45 120C43 109 49 99 59 95C58 84 67 75 79 74C83 62 94 58 105 61C111 48 127 45 138 53C151 47 166 55 170 65C183 63 195 73 195 85C208 88 214 100 210 111C216 116 215 125 209 131C172 143 83 143 47 131C43 128 42 124 45 120Z" />
-              <path className="bowl__line" strokeWidth="6" d="M86 92L90 89M119 72L121 77M151 94L156 92M181 108L184 112M113 111L117 114" />
+            <path d="M9 24c0-7.2 6.7-12 15-12s15 4.8 15 12z" />
+            <g className="bowl__cut">
+              <rect x="15.5" y="17.25" width="4" height="2.5" rx="1.25" transform="rotate(-25 17.5 18.5)" />
+              <rect x="22" y="14.75" width="4" height="2.5" rx="1.25" />
+              <rect x="28.5" y="17.25" width="4" height="2.5" rx="1.25" transform="rotate(25 30.5 18.5)" />
             </g>
           </g>
           <g className="bowl__food bowl__food--noodle">
-            <path className="bowl__line" strokeWidth="5" d="M58 142C69 133 81 150 94 140C107 130 119 133 132 142C145 151 155 149 168 140C181 131 189 135 198 141" />
+            <path d="M10 24c0-2.6 6.3-4 14-4s14 1.4 14 4z" />
             <g className="bowl__lift">
-              <path className="bowl__line" strokeWidth="7" d="M103 70L216 30M110 81L222 44" />
-              <path className="bowl__line" strokeWidth="14" d="M111 140C100 129 122 117 112 102C104 89 109 82 113 72C116 64 121 62 124 69C129 80 119 91 126 103C134 117 124 130 132 143M136 62C128 74 142 85 137 98C131 112 145 122 141 138" />
-              <path className="bowl__soft-line" strokeWidth="8" d="M111 140C100 129 122 117 112 102C104 89 109 82 113 72C116 64 121 62 124 69C129 80 119 91 126 103C134 117 124 130 132 143M136 62C128 74 142 85 137 98C131 112 145 122 141 138" />
+              <path className="bowl__bar" d="M20.5 20.5c-1.1-1.4 1.1-2.8 0-4.2s1.1-2.8 0-4.2" />
+              <path className="bowl__bar" d="M26 20.5c-1.1-1.4 1.1-2.8 0-4.2s1.1-2.8 0-4.2" />
+              <path className="bowl__gap" d="M14 6.5L40 1M15 10.9L41 5.4" />
+              <path className="bowl__bar" d="M14 6.5L40 1M15 10.9L41 5.4" />
             </g>
           </g>
           <g className="bowl__food bowl__food--soup">
-            <g transform="matrix(0.85 0 0 0.85 19.2 41.85)">
-              <path className="bowl__soft bowl__edge" d="M69 112L88 104L105 113L104 126L86 134L69 125V112Z" />
-              <path className="bowl__line" strokeWidth="6" d="M69 112L87 121M87 121L105 113M87 121L86 134" />
-              <path className="bowl__soft bowl__edge" d="M146 117L164 109L181 117L180 130L163 138L147 130L146 117Z" />
-              <path className="bowl__line" strokeWidth="6" d="M146 117L163 125M163 125L181 117M163 125V138" />
-              <path className="bowl__line" strokeWidth="7" d="M117 107C116 101 134 100 137 105C141 111 120 114 117 107ZM116 128C115 122 131 120 134 126C137 132 119 135 116 128ZM185 108C187 103 201 107 201 112C200 119 183 115 185 108Z" />
-              <path className="bowl__line bowl__steam" strokeWidth="7" d="M91 78C78 66 101 55 90 40" />
-              <path className="bowl__line bowl__steam" strokeWidth="7" d="M127 74C113 61 138 47 127 30" />
-              <path className="bowl__line bowl__steam" strokeWidth="7" d="M163 79C151 67 174 55 164 42" />
+            <path d="M8 24c2.5-2.2 9-3.2 16-3.2s13.5 1 16 3.2z" />
+            <g className="bowl__tofu">
+              <rect x="14.5" y="17" width="5.5" height="5.5" rx="1.2" transform="rotate(-10 17.25 19.75)" />
+              <rect x="27.5" y="17.5" width="5.5" height="5.5" rx="1.2" transform="rotate(12 30.25 20.25)" />
             </g>
+            <path className="bowl__bar bowl__steam" d="M18.5 13v-5" />
+            <path className="bowl__bar bowl__steam" d="M24 15V6.5" />
+            <path className="bowl__bar bowl__steam" d="M29.5 13v-5" />
           </g>
         </g>
-        <path className="bowl__fill" d="M34 143C55 156 92 161 128 161C165 161 202 155 222 143C216 179 188 210 129 212C72 212 42 184 34 143Z" />
-        <path className="bowl__fill" d="M99 201C98 207 96 213 99 217C110 222 145 222 157 217C160 214 158 207 156 201H99Z" />
+        <path d="M6 26h36c0 8.3-8 14-18 14S6 34.3 6 26z" />
+        <path d="M17 42h14v1.5a1.5 1.5 0 0 1-1.5 1.5h-11a1.5 1.5 0 0 1-1.5-1.5z" />
       </g>
     </svg>
   );

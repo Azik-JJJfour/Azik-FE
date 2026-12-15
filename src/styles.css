@@ -737,29 +737,31 @@ button.notice--edit { width: 100%; text-align: left; }
 .ptr__bowl.is-ready .bowl { animation: ptr-pop 0.32s cubic-bezier(0.3, 1.5, 0.5, 1); }
 @keyframes ptr-pop { 0% { transform: scale(0.88); } 100% { transform: none; } }
 
-/* 밥그릇 (components/PullToRefresh.tsx Bowl): 초록 그릇에 연한 초록 음식. 좌표는 256 기준 */
-.bowl { display: block; width: 56px; height: 56px; overflow: visible; }
-.bowl__fill { fill: var(--brand); }
-.bowl__soft { fill: var(--brand-soft); }
-.bowl__edge { stroke: var(--brand); stroke-width: 6; stroke-linejoin: round; }
-.bowl__line { fill: none; stroke: var(--brand); stroke-linecap: round; stroke-linejoin: round; }
-.bowl__soft-line { fill: none; stroke: var(--brand-soft); stroke-linecap: round; stroke-linejoin: round; }
-.bowl__dish, .bowl__food, .bowl__lift, .bowl__steam { transform-box: view-box; transform-origin: 128px 221px; }
+/* 밥그릇 (components/PullToRefresh.tsx Bowl): 브랜드색 한 가지로 꽉 채우고, 틈은 배경색으로 낸다 */
+.bowl { display: block; width: 52px; height: 52px; overflow: visible; fill: var(--brand); }
+.bowl__cut { fill: var(--bg); }
+.bowl__bar { fill: none; stroke: var(--brand); stroke-width: 2.5; stroke-linecap: round; }
+/* 젓가락이 면발 위를 지나는 자리에 틈 2 를 낸다 */
+.bowl__gap { fill: none; stroke: var(--bg); stroke-width: 6.5; stroke-linecap: round; }
+/* 두부는 국물과 틈 2 를 둔다 */
+.bowl__tofu rect { stroke: var(--bg); stroke-width: 2; paint-order: stroke; }
+.bowl__dish, .bowl__food, .bowl__lift { transform-box: view-box; transform-origin: 24px 45px; }
+.bowl__steam { transform-box: fill-box; transform-origin: 50% 100%; }
 /* 밥 → 면 → 국이 0.8초마다 그릇 안에서 솟아오르고, 다음 음식이 올라올 때 가라앉는다 */
-.bowl__food { opacity: 0; transform: translateY(40px); animation: bowl-food 2.4s infinite; }
+.bowl__food { opacity: 0; transform: translateY(14px); animation: bowl-food 2.4s infinite; }
 .bowl__food--noodle { animation-delay: 0.8s; }
 .bowl__food--soup { animation-delay: 1.6s; }
 .bowl__dish { animation: bowl-land 0.8s infinite; }
 .bowl__lift { animation: bowl-lift 0.8s ease-in-out infinite; }
-.bowl__steam { animation: bowl-steam 1.2s ease-out infinite; }
-.bowl__steam:nth-last-of-type(2) { animation-delay: 0.3s; }
-.bowl__steam:last-of-type { animation-delay: 0.6s; }
+.bowl__steam { animation: bowl-steam 0.9s ease-in-out infinite; }
+.bowl__steam:nth-last-of-type(2) { animation-delay: -0.3s; }
+.bowl__steam:last-of-type { animation-delay: -0.6s; }
 @keyframes bowl-food {
-  0% { opacity: 0; transform: translateY(40px); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.25); }
+  0% { opacity: 0; transform: translateY(14px); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.25); }
   6% { opacity: 1; }
   13% { transform: none; }
   31% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.4); }
-  40%, 100% { opacity: 0; transform: translateY(40px); }
+  40%, 100% { opacity: 0; transform: translateY(14px); }
 }
 @keyframes bowl-land {
   0%, 4% { transform: none; }
@@ -767,11 +769,10 @@ button.notice--edit { width: 100%; text-align: left; }
   30% { transform: scale(0.98, 1.02); }
   44%, 100% { transform: none; }
 }
-@keyframes bowl-lift { 0%, 100% { transform: none; } 50% { transform: translateY(-8px); } }
+@keyframes bowl-lift { 0%, 100% { transform: none; } 50% { transform: translateY(-1.5px); } }
 @keyframes bowl-steam {
-  0% { opacity: 0; transform: translateY(8px); }
-  35% { opacity: 0.6; }
-  100% { opacity: 0; transform: translateY(-14px); }
+  0%, 100% { transform: scaleY(0.6); }
+  50% { transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ptr { transition: none; }
