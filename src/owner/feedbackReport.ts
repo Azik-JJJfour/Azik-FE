@@ -6,6 +6,7 @@ import { eunNeun, shortName } from '../lib/josa';
  *   [중식 메뉴 평가]
  *   간짜장: 좋아요
  *   짬뽕국: 아쉬워요, 짰어요, 기타: 너무 매워요
+ *   먹고 싶은 메뉴: 마라탕, 돈가스
  *   한 줄 의견: 국이 좀 짜요
  * 이 모양이 아닌 글(채팅 앱에서 온 의견 등)은 '그 밖의 의견'으로 원문 그대로 둔다.
  * 보여주는 순서·기준은 배달앱 사장님 화면(Uber Eats Manager 등)을 참고했다: 요약 → 많이 나온 아쉬움 → 메뉴별(아쉬움 있는 것 먼저) → 원문
@@ -67,10 +68,12 @@ export interface Review {
   votes: Vote[];
   /** 한 줄 의견, 또는 평가 모양이 아닌 글의 원문 */
   text: string;
+  /** 먹고 싶은 메뉴 (쉼표로 나눈 것) */
+  wish: string[];
 }
 
 /** 글(한 줄 의견·기타 의견)이 있는 리뷰인지 */
-export const hasText = (r: Review) => !!r.text || r.votes.some((v) => v.etc);
+export const hasText = (r: Review) => !!r.text || r.wish.length > 0 || r.votes.some((v) => v.etc);
 
 export interface Report {
   total: number;
@@ -85,6 +88,8 @@ export interface Report {
   best: ItemScore | null;
   worst: ItemScore | null;
   comments: Quote[];
+  /** 학생들이 먹고 싶다고 한 메뉴 (많이 나온 순) */
+  wishes: Said[];
   others: Quote[];
   /** 모든 리뷰, 최근 것부터 */
   reviews: Review[];
@@ -95,6 +100,10 @@ const MEAL_ORDER: (MealType | null)[] = ['simple', 'breakfast', 'lunch', 'dinner
 const HEAD = /^\[(.+) 메뉴 평가\]$/;
 /** 아쉬운 이유 → 문장 속 말 ("짬뽕국은 짜다는 의견이 많았어요") */
 const REASON_PHRASE: Record<string, string> = { 짰어요: '짜다는', '양이 적어요': '양이 적다는', 식었어요: '식었다는' };
+
+const WISH = '먹고 싶은 메뉴: ';
+/** "마라탕, 돈가스 / 쌀국수" → ['마라탕', '돈가스', '쌀국수'] (같은 학생이 같은 메뉴를 두 번 적으면 하나로) */
+export const splitWish = (text: string) => [...new Set(text.split(/[,，、/·\n]+/).map((s) => s.trim()).filter(Boolean))];
 
 const byCount = (r: Record<string, number>) => Object.entries(r).sort((a, b) => b[1] - a[1]);
 
@@ -133,16 +142,18 @@ export function buildReport(list: OwnerFeedback[]): Report {
   const others: Omit<Quote, 'count'>[] = [];
   const etcBy = new Map<ItemScore, Map<string, number>>();
   const reviews: Review[] = [];
+  // 띄어쓰기만 다른 메뉴는 하나로 센다 ('마라 탕' = '마라탕'). 이름은 처음 나온 대로 보여준다
+  const wishBy = new Map<string, Said>();
 
   for (const f of list) {
     const [first, ...lines] = f.content.split('\n');
     const head = first.trim().match(HEAD);
     if (!head) {
       others.push({ text: f.content.trim(), meal: f.meal_type, at: f.created_at });
-      reviews.push({ id: f.id, meal: f.meal_type, at: f.created_at, votes: [], text: f.content.trim() });
+      reviews.push({ id: f.id, meal: f.meal_type, at: f.created_at, votes: [], text: f.content.trim(), wish: [] });
       continue;
     }
-    const review: Review = { id: f.id, meal: null, at: f.created_at, votes: [], text: '' };
+    const review: Review = { id: f.id, meal: null, at: f.created_at, votes: [], text: '', wish: [] };
     reviews.push(review);
     const meal = f.meal_type ?? MEAL_BY_LABEL[head[1]] ?? null;
     const m = meals.get(meal) ?? { raters: 0, items: new Map<string, ItemScore>() };
@@ -150,6 +161,16 @@ export function buildReport(list: OwnerFeedback[]): Report {
     m.raters++;
     review.meal = meal;
     for (const line of lines) {
+      if (line.startsWith(WISH)) {
+        review.wish = splitWish(line.slice(WISH.length));
+        for (const w of review.wish) {
+          const key = w.replace(/\s+/g, '');
+          const had = wishBy.get(key);
+          if (had) had.count++;
+          else wishBy.set(key, { text: w, count: 1 });
+        }
+        continue;
+      }
       if (line.startsWith('한 줄 의견: ')) {
         review.text = line.slice('한 줄 의견: '.length).trim();
         comments.push({ text: review.text, meal, at: f.created_at });
@@ -215,6 +236,7 @@ export function buildReport(list: OwnerFeedback[]): Report {
     best,
     worst,
     comments: groupQuotes(comments),
+    wishes: [...wishBy.values()].sort((a, b) => b.count - a.count),
     others: groupQuotes(others),
     reviews: reviews.sort((a, b) => b.at.localeCompare(a.at) || b.id - a.id),
   };

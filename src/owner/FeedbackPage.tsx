@@ -96,7 +96,25 @@ export default function FeedbackPage() {
               </section>
             ))}
 
-            {/* 3. 학생 리뷰: 글은 모두 여기에 */}
+            {/* 3. 먹고 싶은 메뉴: 식단 짤 때 참고 (많이 나온 순) */}
+            {report.wishes.length > 0 && (
+              <section className="report-sec">
+                <h2 className="report-sec__title">
+                  학생들이 먹고 싶은 메뉴
+                  <span className="report-sec__count">{num(report.wishes.reduce((n, w) => n + w.count, 0))}표</span>
+                </h2>
+                <ul className="wishes">
+                  {report.wishes.map((w) => (
+                    <li key={w.text} className="wish">
+                      {w.text}
+                      <span className="wish__count">{num(w.count)}명</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {/* 4. 학생 리뷰: 글은 모두 여기에 */}
             <section className="report-sec">
               <h2 className="report-sec__title">
                 학생 리뷰

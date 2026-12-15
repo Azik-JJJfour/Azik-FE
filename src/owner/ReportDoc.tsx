@@ -146,6 +146,29 @@ export default function ReportDoc({ cafeteria, report }: { cafeteria: string; re
         </section>
       )}
 
+      {report.wishes.length > 0 && (
+        <section>
+          <h2>
+            {++no}. 학생들이 먹고 싶은 메뉴 <span>많이 나온 순</span>
+          </h2>
+          <table className="doc-table">
+            <thead>
+              <tr>
+                <th className="name">메뉴</th>
+                <th className="num">학생 수</th>
+              </tr>
+            </thead>
+            <tbody>
+              {report.wishes.map((w) => (
+                <tr key={w.text}>
+                  <td className="name">{cut(w.text, SAID_CHARS)}</td>
+                  <td className="num">{num(w.count)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
       {report.comments.length > 0 && <QuoteTable no={++no} title="학생 한마디" list={report.comments} />}
       {report.others.length > 0 && <QuoteTable no={++no} title="그 밖의 의견" list={report.others} />}
 
