@@ -753,7 +753,7 @@ button.notice--edit { width: 100%; text-align: left; }
   /* 메뉴가 없는 화면(평가, 건의, 식당 로그인)은 폰 모양 그대로 가운데 */
   .screen { max-width: 780px; box-shadow: 0 0 0 1px var(--line); }
   .screen:has(.tabbar) { max-width: none; box-shadow: none; }
-  .screen:has(.tabbar) :is(.topbar, .screen__body, .bottom-cta) { padding-left: var(--gutter); padding-right: var(--gutter); }
+  .screen:has(.tabbar) :is(.topbar, .screen__body, .bottom-cta, .done) { padding-left: var(--gutter); padding-right: var(--gutter); }
 
   /* 하단 탭 → 메뉴. 버튼·입력칸과 묶인 탭도 묶음에서 빼서 고정한다 */
   .tabbar, .tabbar--wide, .foot > .tabbar, .ask-dock > .tabbar, .ask-dock:focus-within > .tabbar { position: fixed; display: flex; z-index: 6; }
