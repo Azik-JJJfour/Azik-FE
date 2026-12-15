@@ -737,30 +737,29 @@ button.notice--edit { width: 100%; text-align: left; }
 .ptr__bowl.is-ready .bowl { animation: ptr-pop 0.32s cubic-bezier(0.3, 1.5, 0.5, 1); }
 @keyframes ptr-pop { 0% { transform: scale(0.88); } 100% { transform: none; } }
 
-/* 밥그릇 (components/PullToRefresh.tsx Bowl): 꽉 찬 초록 그릇에 연한 초록 음식 */
-.bowl { display: block; width: 48px; height: 48px; overflow: visible; }
-.bowl__solid { fill: var(--brand); }
-.bowl__shine { fill: none; stroke: var(--bg); stroke-width: 1.6; stroke-linecap: round; opacity: 0.45; }
-.bowl__soft { fill: var(--brand-soft); stroke: var(--brand); stroke-width: 1.6; stroke-linejoin: round; }
-.bowl__grains { fill: var(--brand); opacity: 0.5; }
-.bowl__thin { fill: none; stroke: var(--brand); stroke-width: 1.3; stroke-linecap: round; opacity: 0.7; }
-.bowl__stick { fill: none; stroke: var(--brand); stroke-width: 1.8; stroke-linecap: round; }
-.bowl__steam { fill: none; stroke: var(--brand); stroke-width: 1.5; stroke-linecap: round; opacity: 0; }
-.bowl__dish, .bowl__food { transform-box: view-box; transform-origin: 24px 43px; }
+/* 밥그릇 (components/PullToRefresh.tsx Bowl): 초록 그릇에 연한 초록 음식. 좌표는 256 기준 */
+.bowl { display: block; width: 56px; height: 56px; overflow: visible; }
+.bowl__fill { fill: var(--brand); }
+.bowl__soft { fill: var(--brand-soft); }
+.bowl__edge { stroke: var(--brand); stroke-width: 6; stroke-linejoin: round; }
+.bowl__line { fill: none; stroke: var(--brand); stroke-linecap: round; stroke-linejoin: round; }
+.bowl__soft-line { fill: none; stroke: var(--brand-soft); stroke-linecap: round; stroke-linejoin: round; }
+.bowl__dish, .bowl__food, .bowl__lift, .bowl__steam { transform-box: view-box; transform-origin: 128px 221px; }
 /* 밥 → 면 → 국이 0.8초마다 그릇 안에서 솟아오르고, 다음 음식이 올라올 때 가라앉는다 */
-.bowl__food { transform: translateY(26px); animation: bowl-food 2.4s infinite; }
+.bowl__food { opacity: 0; transform: translateY(40px); animation: bowl-food 2.4s infinite; }
 .bowl__food--noodle { animation-delay: 0.8s; }
 .bowl__food--soup { animation-delay: 1.6s; }
 .bowl__dish { animation: bowl-land 0.8s infinite; }
 .bowl__lift { animation: bowl-lift 0.8s ease-in-out infinite; }
 .bowl__steam { animation: bowl-steam 1.2s ease-out infinite; }
-.bowl__steam:nth-of-type(2) { animation-delay: 0.3s; }
-.bowl__steam:nth-of-type(3) { animation-delay: 0.6s; }
+.bowl__steam:nth-last-of-type(2) { animation-delay: 0.3s; }
+.bowl__steam:last-of-type { animation-delay: 0.6s; }
 @keyframes bowl-food {
-  0% { transform: translateY(26px); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.25); }
+  0% { opacity: 0; transform: translateY(40px); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.25); }
+  6% { opacity: 1; }
   13% { transform: none; }
-  31% { transform: none; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.4); }
-  40%, 100% { transform: translateY(26px); }
+  31% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.4); }
+  40%, 100% { opacity: 0; transform: translateY(40px); }
 }
 @keyframes bowl-land {
   0%, 4% { transform: none; }
@@ -768,16 +767,16 @@ button.notice--edit { width: 100%; text-align: left; }
   30% { transform: scale(0.98, 1.02); }
   44%, 100% { transform: none; }
 }
-@keyframes bowl-lift { 0%, 100% { transform: none; } 50% { transform: translateY(-2px); } }
+@keyframes bowl-lift { 0%, 100% { transform: none; } 50% { transform: translateY(-8px); } }
 @keyframes bowl-steam {
-  0% { opacity: 0; transform: translateY(2px); }
-  35% { opacity: 0.55; }
-  100% { opacity: 0; transform: translateY(-4px); }
+  0% { opacity: 0; transform: translateY(8px); }
+  35% { opacity: 0.6; }
+  100% { opacity: 0; transform: translateY(-14px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .ptr { transition: none; }
   .bowl *, .ptr__bowl .bowl { animation: none !important; }
-  .bowl__food--rice { transform: none; }
+  .bowl__food--rice { opacity: 1; transform: none; }
 }
 
 /* ---------- 넓은 화면: 태블릿(아이패드)·노트북(웹) ----------
