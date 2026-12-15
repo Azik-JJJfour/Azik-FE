@@ -3,7 +3,7 @@ import { byCorner, hoursOf, mealNow, mealStatusText, statusText } from '../api/s
 import { MEAL_LABEL, type MealType } from '../api/types';
 import { Icon } from '../components/icons';
 import { Segmented, TabBar, TopBar } from '../components/ui';
-import { isRated, menusOf, STUDENT_TABS, useMenus } from './data';
+import { isRated, menusOf, STUDENT_TABS, TODAY, useMenus } from './data';
 import { EmptyMenu, MealPhoto, Notices, SoldOutBadge } from './parts';
 import WeekView from './WeekView';
 
@@ -11,7 +11,7 @@ import WeekView from './WeekView';
 export default function CafeteriaPage() {
   const id = Number(useParams().id);
   const [params, setParams] = useSearchParams();
-  const data = useMenus({ cafeteria_id: id });
+  const data = useMenus(TODAY); // 오늘 모든 식당 메뉴에서 이 식당만 쓴다 (홈에서 받아 둔 걸 바로 쓴다)
   const c = data?.cafeterias.find((x) => x.id === id);
   const menus = menusOf(data?.days, id);
 

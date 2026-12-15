@@ -5,7 +5,7 @@ import { dateLabel, kstDate } from '../api/time';
 import { MEAL_LABEL, type MealType, type MenuItem } from '../api/types';
 import { Icon } from '../components/icons';
 import { TabBar, TopBar, useSnackbar } from '../components/ui';
-import { markRated, menusOf, STUDENT_TABS, useMenus } from './data';
+import { markRated, menusOf, STUDENT_TABS, TODAY, useMenus } from './data';
 
 type Vote = 'good' | 'bad';
 interface Rating {
@@ -40,9 +40,9 @@ function toContent(meal: MealType, items: MenuItem[], ratings: Record<number, Ra
 export default function RatePage() {
   const id = Number(useParams().id);
   const meal = (useSearchParams()[0].get('meal') ?? 'lunch') as MealType;
-  const data = useMenus({ cafeteria_id: id, meal_type: meal });
+  const data = useMenus(TODAY);
   const c = data?.cafeterias.find((x) => x.id === id);
-  const items = menusOf(data?.days, id)?.meals[0]?.items ?? [];
+  const items = menusOf(data?.days, id)?.meals.find((m) => m.meal_type === meal)?.items ?? [];
   const [ratings, setRatings] = useState<Record<number, Rating>>({});
   const [wish, setWish] = useState('');
   const [comment, setComment] = useState('');
