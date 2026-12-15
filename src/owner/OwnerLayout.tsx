@@ -73,9 +73,8 @@ export default function OwnerLayout() {
   // 이 화면에서 홈 화면에 추가하면 학생용 대신 로그인한 식당 아이콘이 붙게
   const cafeteriaName = session?.cafeteria.name;
   useEffect(() => {
-    if (cafeteriaId == null || cafeteriaName == null) return;
-    return setOwnerHomeIcon({ id: cafeteriaId, name: cafeteriaName });
-  }, [cafeteriaId, cafeteriaName]);
+    if (cafeteriaName != null) return setOwnerHomeIcon(cafeteriaName);
+  }, [cafeteriaName]);
 
   if (!session) return <LoggedOut />;
 
