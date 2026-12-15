@@ -174,9 +174,16 @@ export default function AskPage() {
               maxLength={500}
               placeholder="메시지 보내기"
               aria-label="질문"
-              // Enter는 줄바꿈. 보내기는 오른쪽 버튼으로만
+              // 폰: Enter는 줄바꿈, 보내기는 오른쪽 버튼 (#54)
               enterKeyHint="enter"
               onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => {
+                // 노트북·키보드: Enter는 보내기, Shift+Enter는 줄바꿈 (한글 조합 중인 Enter는 무시)
+                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && window.matchMedia('(pointer: fine)').matches) {
+                  e.preventDefault();
+                  e.currentTarget.form?.requestSubmit();
+                }
+              }}
             />
             <button type="submit" aria-label="보내기" disabled={!text.trim() || waiting}>
               <Icon name="send" />
