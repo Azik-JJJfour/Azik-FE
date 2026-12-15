@@ -28,10 +28,12 @@ function verdict(r: Rating): string {
  * 평가를 의견 글 하나로 만든다. 백엔드에 평가 전용 API가 없어서 POST /api/feedbacks 로 보낸다
  * (식당 학생 의견 화면에 이 글이 그대로 보인다)
  */
-function toContent(meal: MealType, items: MenuItem[], ratings: Record<number, Rating>, comment: string): string {
+function toContent(meal: MealType, items: MenuItem[], ratings: Record<number, Rating>, wish: string, comment: string): string {
   const lines = items.filter((i) => ratings[i.id]?.vote).map((i) => `${i.name}: ${verdict(ratings[i.id])}`);
   const head = `[${MEAL_LABEL[meal]} 메뉴 평가]`;
-  return [head, ...lines, ...(comment.trim() ? [`한 줄 의견: ${comment.trim()}`] : [])].join('\n').slice(0, 1000);
+  // 하고 싶은 말은 예전 글과 같이 '한 줄 의견'으로 보낸다 (식당 보고서가 이미 그 이름으로 읽는다)
+  const extra = [...(wish.trim() ? [`먹고 싶은 메뉴: ${wish.trim()}`] : []), ...(comment.trim() ? [`한 줄 의견: ${comment.trim()}`] : [])];
+  return [head, ...lines, ...extra].join('\n').slice(0, 1000);
 }
 
 /** S3 메뉴 평가 → S3-1 평가 보냄 */
@@ -42,6 +44,7 @@ export default function RatePage() {
   const c = data?.cafeterias.find((x) => x.id === id);
   const items = menusOf(data?.days, id)?.meals[0]?.items ?? [];
   const [ratings, setRatings] = useState<Record<number, Rating>>({});
+  const [wish, setWish] = useState('');
   const [comment, setComment] = useState('');
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
@@ -57,12 +60,12 @@ export default function RatePage() {
   };
 
   const rated = items.filter((i) => ratings[i.id]?.vote);
-  const canSend = rated.length > 0 || comment.trim().length > 0;
+  const canSend = rated.length > 0 || wish.trim().length > 0 || comment.trim().length > 0;
 
   async function send() {
     setSending(true);
     try {
-      await api.postFeedback({ kind: 'cafeteria', cafeteria_id: id, meal_type: meal, content: toContent(meal, items, ratings, comment) });
+      await api.postFeedback({ kind: 'cafeteria', cafeteria_id: id, meal_type: meal, content: toContent(meal, items, ratings, wish, comment) });
       markRated(id, meal);
       setSent(true);
     } catch (e) {
@@ -162,12 +165,24 @@ export default function RatePage() {
         })}
 
         <label style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 24 }}>
-          <span className="section-label">한 줄 의견 (선택)</span>
+          <span className="section-label">먹고 싶은 메뉴 (선택)</span>
+          <input
+            className="input"
+            maxLength={50}
+            placeholder="예: 마라탕, 돈가스"
+            value={wish}
+            onChange={(e) => setWish(e.target.value)}
+          />
+          <span className="field-hint">여러 개면 쉼표로 나눠 주세요. 식당이 식단을 짤 때 참고해요</span>
+        </label>
+
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 24 }}>
+          <span className="section-label">하고 싶은 말 (선택)</span>
           <textarea
             className="textarea"
             rows={2}
             maxLength={300}
-            placeholder="바라는 메뉴나 하고 싶은 말을 남겨주세요"
+            placeholder="식당에 전하고 싶은 말을 남겨주세요"
             value={comment}
             onChange={(e) => setComment(e.target.value)}
           />

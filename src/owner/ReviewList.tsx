@@ -98,6 +98,11 @@ function ReviewCard({ review, focus }: { review: Review; focus?: string }) {
         </div>
       )}
       {review.text && <LongText text={review.text} />}
+      {review.wish.length > 0 && (
+        <p className="review__etc">
+          <b>먹고 싶은 메뉴</b> {review.wish.join(', ')}
+        </p>
+      )}
       {etc.map((v) => (
         <p key={v.name} className="review__etc">
           <b>{v.name}</b> {v.etc}
