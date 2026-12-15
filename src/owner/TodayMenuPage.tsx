@@ -170,7 +170,7 @@ function MenuEditor({ initial }: { initial: CafeteriaMenus }) {
             <div className="photo-grid">
               {mealPhotos.map((p, i) => (
                 <button key={p.id} type="button" className="photo photo-grid__item" aria-label={`${i ? `사진 ${i + 1}` : '대표 사진'} 보기`} onClick={() => setViewing(p)}>
-                  <img src={p.url} alt="" />
+                  <img src={p.url} alt="" loading="lazy" decoding="async" />
                   {i === 0 && <span className="photo__badge">대표</span>}
                 </button>
               ))}
