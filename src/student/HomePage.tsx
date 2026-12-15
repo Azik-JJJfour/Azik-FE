@@ -42,8 +42,16 @@ export default function HomePage() {
   return (
     <div className="screen">
       <TopBar brand meta={`${dateLabel(kstDate())} ${partOfDay()}`} />
-      <div className="screen__body screen__body--tight">
-        <div style={{ paddingBottom: 12 }}>
+      <div className="screen__body screen__body--tight screen__body--wide">
+        {/* 태블릿·웹에서만: 위쪽 바 대신 인사 문구 (폰은 위쪽 바에 날짜) */}
+        <div className="home-hero">
+          <p className="home-hero__date">
+            {dateLabel(kstDate())} {partOfDay()}
+          </p>
+          <h1 className="home-hero__title">오늘 {partOfDay()}, 어디서 먹을까요?</h1>
+          <p className="home-hero__sub">제주대 학생식당의 오늘 메뉴와 품절을 한눈에 봐요</p>
+        </div>
+        <div className="home-ask" style={{ paddingBottom: 12 }}>
           <button type="button" className="ask-entry" onClick={openChat}>
             <Icon name="message" />
             <span>JBOB에게 물어보기</span>
@@ -58,16 +66,38 @@ export default function HomePage() {
             <p className="empty-hero__sub">{nextOpening(rows.map((r) => r.c)) ?? '오늘 운영은 모두 끝났어요'}</p>
           </div>
         )}
-        <div style={{ paddingTop: 4 }}>
+        <div className="cafe-list">
           {rows.map(({ c, menus }) => (
             <CafeCard key={c.id} c={c} meal={cardMeal(c, menus)} />
           ))}
         </div>
+
+        {/* 태블릿·웹에서만: 카드 아래 바로가기 (폰은 하단 탭·더보기로 간다) */}
+        <nav className="home-links" aria-label="바로가기">
+          {HOME_LINKS.map((l) => (
+            <Link key={l.to} to={l.to} className="home-link">
+              <span className="home-link__icon">
+                <Icon name={l.icon} />
+              </span>
+              <span className="home-link__text">
+                <b>{l.title}</b>
+                <span>{l.desc}</span>
+              </span>
+              <Icon name="chevron" />
+            </Link>
+          ))}
+        </nav>
       </div>
       <TabBar tabs={STUDENT_TABS} />
     </div>
   );
 }
+
+const HOME_LINKS = [
+  { to: '/week', icon: 'tabWeek', title: '이번 주 메뉴', desc: '이번 주엔 어떤 메뉴가 나올까?' },
+  { to: '/claude-guide', icon: 'tabLink', title: 'AI 앱에서 JBOB 쓰기', desc: '평소 쓰는 AI에게 학식을 물어봐요' },
+  { to: '/feedback', icon: 'message', title: '건의, 오류 신고', desc: '바라는 점이나 잘못된 메뉴를 알려주세요' },
+] as const;
 
 /** "6호관 석식이 17:00에 가장 먼저 열려요" */
 function nextOpening(list: Cafeteria[]): string | null {

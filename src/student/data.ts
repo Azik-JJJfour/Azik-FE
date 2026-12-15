@@ -7,7 +7,7 @@ import type { TabDef } from '../components/ui';
 import { keepFresh } from '../lib/refresh';
 
 export const STUDENT_TABS: TabDef[] = [
-  { to: '/', label: '오늘', icon: 'tabHome' },
+  { to: '/', label: '오늘', icon: 'tabHome', also: ['/cafeterias/'] },
   { to: '/week', label: '주간 메뉴', icon: 'tabWeek' },
   { to: '/ask', label: 'JBOB 채팅', icon: 'tabFeedback' },
   { to: '/more', label: '더보기', icon: 'more', also: ['/claude-guide', '/feedback'] },

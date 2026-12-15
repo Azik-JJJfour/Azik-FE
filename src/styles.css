@@ -407,6 +407,8 @@ a { color: inherit; text-decoration: none; }
 .cafe-card__media--closed .menu-cards { margin-right: 0; padding-right: 0; }
 /* 덮개 뒤로 비치는 '업데이트 11:40', '품절' 배지는 버튼처럼 보여서 숨긴다 */
 .cafe-card__media--closed :is(.photo__badge, .badge-soldout) { display: none; }
+/* 사진이 없을 때 나오는 '아직 사진이 올라오지 않았어요'가 덮개 글자와 겹치지 않게 감춘다 */
+.cafe-card__media--closed .photo { color: transparent; }
 .cafe-card__closed {
   position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   border-radius: var(--radius); background: rgba(0, 0, 0, 0.55); color: #fff; text-align: center; line-height: 1.4;
@@ -732,3 +734,153 @@ button.notice--edit { width: 100%; text-align: left; }
 .ptr__arrow { display: inline-flex; transform: rotate(90deg); transition: transform 0.15s ease; }
 .ptr__arrow.is-ready { transform: rotate(-90deg); }
 @media (prefers-reduced-motion: reduce) { .ptr, .ptr__arrow { transition: none; } }
+
+/* ---------- 넓은 화면: 태블릿(아이패드)·노트북(웹) ----------
+   폰(767px까지)은 그대로 둔다. 색·글자·카드 모양은 같고 배치만 바꾼다.
+   - 768~1199px (아이패드): 하단 탭이 왼쪽 사이드바가 되고 화면을 꽉 채운다
+   - 1200px부터 (노트북·웹): 위쪽 헤더 메뉴 + 가운데 정렬 본문 (웹사이트처럼)
+   본문 폭: 글 위주 화면은 760px, 홈·식당 상세(screen__body--wide)는 1120px */
+.cafe-list { padding-top: 4px; }
+.tabbar--wide { display: none; }
+.home-hero, .home-links { display: none; }
+
+@media screen and (min-width: 768px) {
+  :root { --pad: 32px; --side: 220px; }
+  /* 본문 좌우 여백: 화면이 넓으면 본문 폭(--container)만 남기고 나머지를 여백으로 */
+  .screen { --container: 760px; --gutter: max(var(--pad), calc((100% - var(--container)) / 2)); }
+  .screen:has(.screen__body--wide) { --container: 1120px; }
+
+  /* 메뉴가 없는 화면(평가, 건의, 식당 로그인)은 폰 모양 그대로 가운데 */
+  .screen { max-width: 780px; box-shadow: 0 0 0 1px var(--line); }
+  .screen:has(.tabbar) { max-width: none; box-shadow: none; }
+  .screen:has(.tabbar) :is(.topbar, .screen__body, .bottom-cta) { padding-left: var(--gutter); padding-right: var(--gutter); }
+
+  /* 하단 탭 → 메뉴. 버튼·입력칸과 묶인 탭도 묶음에서 빼서 고정한다 */
+  .tabbar, .tabbar--wide, .foot > .tabbar, .ask-dock > .tabbar, .ask-dock:focus-within > .tabbar { position: fixed; display: flex; z-index: 6; }
+  .tabbar { border-top: 0; padding-bottom: 0; }
+  .tabbar::before { content: 'JBOB'; display: flex; align-items: center; font-size: 20px; font-weight: 700; color: var(--brand); letter-spacing: 0.04em; }
+  .tabbar__item { flex: none; flex-direction: row; gap: 10px; border-radius: 10px; font-size: 15px; }
+  .tabbar__item[aria-current='page'] { background: var(--brand-soft); color: var(--brand); }
+  /* 메뉴에 JBOB이 있으니 홈 위쪽 바의 JBOB은 뺀다 */
+  .screen:has(.tabbar) .topbar__brand { visibility: hidden; }
+  .foot > .bottom-cta:has(+ .tabbar), .ask-dock > .bottom-cta { padding-bottom: 20px; }
+
+  .screen__body { padding-top: 24px; padding-bottom: 40px; }
+  .bottom-cta { padding-bottom: 20px; }
+
+  /* 홈: 식당 카드를 테두리 있는 카드로 나란히 */
+  .cafe-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; padding-top: 12px; }
+  .cafe-card { padding: 16px; border: 1px solid var(--line); border-radius: 16px; --media-h: 180px; }
+  .cafe-card .menu-cards { margin-right: 0; padding-right: 0; }
+
+  /* 채팅은 읽기 좋은 폭으로 */
+  .chat, .ask-empty, .ask-dock .composer { width: 100%; max-width: 760px; margin-left: auto; margin-right: auto; }
+
+  .detail-photo { height: 320px; }
+  .photo-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+
+  /* 아래에서 올라오는 창은 화면 가운데 창으로 */
+  .overlay { align-items: center; padding: 24px; }
+  .sheet { max-width: 480px; border-radius: 20px; padding-bottom: 24px; max-height: calc(100dvh - 48px); overflow-y: auto; }
+
+  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  @media (hover: hover) {
+    .tabbar__item:hover:not([aria-current='page']) { background: var(--surface); color: var(--ink); }
+    .cafe-card { transition: border-color 0.12s, box-shadow 0.12s; }
+    .cafe-card:hover { border-color: var(--line-strong); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06); }
+    .chip:hover, .suggestion:hover, .btn--outline:hover { border-color: var(--line-strong); }
+    .btn--primary:not(:disabled):hover { filter: brightness(1.08); }
+  }
+}
+
+/* 아이패드: 왼쪽 사이드바 */
+@media screen and (min-width: 768px) and (max-width: 1199px) {
+  .screen:has(.tabbar) { padding-left: var(--side); }
+  .tabbar {
+    top: 0; bottom: 0; left: 0; width: var(--side);
+    flex-direction: column; gap: 4px; padding: 0 12px 24px; border-right: 1px solid var(--line);
+  }
+  .tabbar::before { height: 56px; margin-bottom: 12px; padding: 0 12px; }
+  .tabbar__item { padding: 12px; }
+  body:has(.tabbar) .snackbar { left: calc(50% + var(--side) / 2); }
+}
+
+/* 노트북·웹: 위쪽 헤더 메뉴 + 가운데 본문 */
+@media screen and (min-width: 1200px) {
+  :root { --header: 64px; }
+  .screen:has(.tabbar) { padding-top: var(--header); }
+  .tabbar {
+    top: 0; left: 0; right: 0; height: var(--header);
+    flex-direction: row; align-items: center; gap: 4px;
+    padding: 0 max(32px, calc((100% - 1120px) / 2)); border-bottom: 1px solid var(--line); background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: saturate(180%) blur(12px); -webkit-backdrop-filter: saturate(180%) blur(12px);
+  }
+  .tabbar::before { margin-right: auto; }
+  .tabbar__item { padding: 8px 14px; }
+  .tabbar__item .icon { display: none; }
+  /* 화면 제목은 헤더 아래 큰 제목으로 (붙어 다니지 않게) */
+  .screen:has(.tabbar) .topbar { position: static; height: 72px; border-bottom: 0; }
+  .screen:has(.tabbar) .topbar__title { font-size: 24px; }
+  .screen:has(.tabbar) .topbar:has(.topbar__brand) { height: 56px; }
+  .screen:has(.tabbar) .screen__body { padding-top: 8px; }
+  /* 아래 버튼은 오른쪽에 알맞은 크기로 */
+  .screen:has(.tabbar) .bottom-cta:not(.ask-dock > *) { display: flex; justify-content: flex-end; }
+  .screen:has(.tabbar) .bottom-cta:not(.ask-dock > *) > * { width: auto; min-width: 320px; }
+
+  .cafe-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .cafe-card { --media-h: 200px; }
+}
+
+/* 태블릿·웹 홈: 인사 문구 → 물어보기 → 식당 카드 → 바로가기 */
+@media screen and (min-width: 768px) {
+  .screen:has(.home-hero) > .topbar { display: none; }
+  .home-hero { display: block; padding: 24px 0 20px; }
+  .home-hero__date { font-size: 14px; font-weight: 700; color: var(--brand); line-height: 1.5; }
+  .home-hero__title { padding-top: 6px; font-size: 32px; font-weight: 700; line-height: 1.3; word-break: keep-all; }
+  .home-hero__sub { padding-top: 8px; font-size: 16px; color: var(--sub); line-height: 1.5; }
+  .home-ask .ask-entry { height: 56px; border-radius: 28px; padding: 0 20px; font-size: 17px; }
+  .home-links { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 32px; margin-bottom: 24px; }
+  .home-link { display: flex; align-items: center; gap: 14px; padding: 18px 16px 18px 18px; border-radius: 16px; background: var(--surface); }
+  .home-link > .icon:last-child { margin-left: auto; color: var(--muted); }
+  .home-link__icon { width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; background: var(--bg); color: var(--brand); display: grid; place-items: center; }
+  .home-link__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .home-link__text b { font-size: 16px; line-height: 1.5; }
+  .home-link__text span { font-size: 13px; color: var(--sub); line-height: 1.5; word-break: keep-all; }
+  @media (hover: hover) {
+    .home-link { transition: background 0.12s; }
+    .home-link:hover { background: var(--brand-soft); }
+  }
+}
+@media screen and (min-width: 1200px) {
+  .home-hero { padding-top: 40px; }
+  .home-hero__title { font-size: 40px; }
+  .home-links { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+}
+
+/* 웹 채팅: 넓은 화면을 살려 크게. 시작 화면은 가운데, 추천 질문은 카드 3개, 입력칸·말풍선도 키운다 */
+@media screen and (min-width: 1200px) {
+  .screen:has(.ask-dock) { --container: 960px; }
+  .chat, .ask-empty, .ask-dock .composer { max-width: 960px; }
+  .ask-empty { align-items: center; text-align: center; gap: 10px; }
+  .ask-empty__icon { width: 64px; height: 64px; }
+  .ask-empty__title { font-size: 32px; }
+  .ask-empty__sub { font-size: 17px; }
+  .suggestions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; padding-top: 32px; }
+  .suggestions .section-label { grid-column: 1 / -1; }
+  .suggestion { align-self: stretch; min-height: 88px; padding: 16px 20px; border-radius: 16px; font-size: 16px; display: flex; align-items: flex-start; }
+  .chat { gap: 16px; padding-top: 8px; }
+  .bubble { max-width: 72%; padding: 14px 20px; font-size: 17px; line-height: 1.6; }
+  .ask-dock .composer { min-height: 60px; padding: 9px 10px 9px 22px; border-radius: 30px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05); }
+  .ask-dock .composer textarea { font-size: 17px; line-height: 26px; padding: 8px 0; max-height: 200px; }
+  .ask-dock .composer button { width: 42px; height: 42px; }
+  .ask-dock > .bottom-cta { border-top: 0; padding-top: 8px; padding-bottom: 28px; }
+}
+
+/* 식당 상세: 넓으면 사진 왼쪽, 메뉴 오른쪽 */
+@media screen and (min-width: 1024px) {
+  .detail-grid:has(> .detail-grid__media) { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+  .detail-grid__media { position: sticky; top: calc(var(--header, 0px) + 16px); }
+  .detail-grid .detail-photo { height: auto; aspect-ratio: 4 / 3; }
+  /* 사진이 없는 식당(교수회관)은 메뉴 줄이 너무 길어지지 않게 */
+  .detail-grid:not(:has(> .detail-grid__media)) { max-width: 760px; }
+}
