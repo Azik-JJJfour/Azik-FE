@@ -3,8 +3,9 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { ApiError } from '../api/types';
 import { Sheet } from '../components/ui';
+import { setOwnerHomeIcon } from '../lib/homeIcon';
 import { ownerHome } from './context';
-import { saveSession } from './session';
+import { loadSession, saveSession } from './session';
 
 const LEN = 6;
 /** 서버(Azik-BE owner.py)는 PIN을 5번 틀리면 5분 잠근다. 잠기면 이 시간 동안 입력칸을 막고 남은 시간을 보여준다 */
@@ -88,9 +89,19 @@ export default function OwnerLogin() {
   useEffect(() => {
     api
       .getOwnerCafeteriaName(slug)
-      .then((r) => setName(r.name))
+      .then((r) => {
+        // 이 링크로 만든 홈 화면 바로가기로 열었을 때, 이미 이 식당으로 로그인돼 있으면 PIN 없이 바로 들어간다
+        const session = loadSession();
+        if (session?.cafeteria.name === r.name) navigate(ownerHome(session.cafeteria), { replace: true });
+        else setName(r.name);
+      })
       .catch((e) => setError(errorText(e)));
-  }, [slug]);
+  }, [slug, navigate]);
+
+  // 이 화면에서 홈 화면에 추가하면 그 식당 아이콘이 붙고, 바로가기는 이 로그인 링크로 열린다
+  useEffect(() => {
+    if (name) return setOwnerHomeIcon(name, { keepUrl: true });
+  }, [name]);
 
   async function type(value: string) {
     if (busy || locked) return;
