@@ -51,6 +51,10 @@ export function TabBar({ tabs, wideOnly }: { tabs: TabDef[]; wideOnly?: boolean 
     (t.to === '/' ? pathname === '/' : pathname.startsWith(t.to)) || (t.also ?? []).some((p) => pathname.startsWith(p));
   return (
     <nav className={`tabbar${wideOnly ? ' tabbar--wide' : ''}`} aria-label="메뉴">
+      {/* 태블릿·노트북 메뉴 맨 앞의 JBOB. 누르면 첫 탭(홈)으로 간다. 폰에서는 숨김 */}
+      <Link to={tabs[0].to} className="tabbar__brand">
+        JBOB
+      </Link>
       {tabs.map((t) => (
         <Link key={t.to} to={t.to} className="tabbar__item" aria-current={on(t) ? 'page' : undefined}>
           <Icon name={t.icon} />
