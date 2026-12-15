@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { noticesOf } from '../api/status';
 import { hhmmOf } from '../api/time';
 import type { Meal, MenuItem, Photo } from '../api/types';
@@ -67,7 +68,8 @@ export function MealPhoto({ meal, className, swipe }: { meal: Meal | undefined; 
   );
 }
 
-/** 배식 사진 크게 보기: 화면 가득 잘리지 않게 띄우고, 여러 장이면 옆으로 넘긴다. 닫기 버튼이나 Esc 로 닫는다 */
+/** 배식 사진 크게 보기: 화면 가득 잘리지 않게 띄우고, 여러 장이면 옆으로 넘긴다. 닫기 버튼이나 Esc 로 닫는다.
+ * 넓은 화면의 사진 칸(sticky) 안에 그리면 위아래 메뉴 밑에 깔려서 body 에 바로 붙인다 */
 function PhotoViewer({ photos, start, onClose }: { photos: Photo[]; start: number; onClose: (at: number) => void }) {
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(start);
@@ -101,7 +103,7 @@ function PhotoViewer({ photos, start, onClose }: { photos: Photo[]; start: numbe
   }, []);
 
   const at = photos[index]?.at;
-  return (
+  return createPortal(
     <div className="viewer" role="dialog" aria-modal="true" aria-label="배식 사진 크게 보기">
       <div className="viewer__bar">
         <p className="viewer__info">
@@ -127,7 +129,8 @@ function PhotoViewer({ photos, start, onClose }: { photos: Photo[]; start: numbe
           </div>
         ))}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
