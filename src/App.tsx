@@ -1,4 +1,5 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import FeedbackPage from './owner/FeedbackPage';
 import MenuReviewPage from './owner/MenuReviewPage';
 import NoticePage from './owner/NoticePage';
@@ -16,12 +17,21 @@ import MorePage from './student/MorePage';
 import RatePage from './student/RatePage';
 import WeekPage from './student/WeekPage';
 import { useLang } from './lib/i18n';
+import { trackPage } from './lib/analytics';
+
+/** 화면을 옮길 때마다 방문 통계에 남긴다 (VITE_GA_ID가 있을 때만) */
+function PageViews() {
+  const { pathname } = useLocation();
+  useEffect(() => trackPage(pathname), [pathname]);
+  return null;
+}
 
 export default function App() {
   // 언어를 바꾸면 화면을 새로 그린다 (문구·날짜·메뉴 번역이 모두 바뀐다)
   const lang = useLang();
   return (
     <BrowserRouter>
+      <PageViews />
       <Routes key={lang}>
         {/* 학생 */}
         <Route path="/" element={<HomePage />} />

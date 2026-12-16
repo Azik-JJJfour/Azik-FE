@@ -4,6 +4,7 @@ import { api } from '../api/client';
 import { ApiError } from '../api/types';
 import { Icon } from '../components/icons';
 import { lang, t } from '../lib/i18n';
+import { track } from '../lib/analytics';
 import { LangPicker } from '../components/LangPicker';
 import { Sheet, TabBar, TopBar } from '../components/ui';
 import { handOffKeyboard } from '../lib/keyboard';
@@ -171,6 +172,7 @@ export default function AskPage() {
       });
       answer(res.reply);
       keepRemaining(res.remaining);
+      track('chat_ask'); // 질문 내용은 보내지 않는다
     } catch (e) {
       if (e instanceof ApiError && e.status === 429) {
         keepRemaining(0);
