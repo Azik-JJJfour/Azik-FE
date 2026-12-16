@@ -107,6 +107,17 @@ export default function CafeteriaPage() {
                       {g.corner && <p className="section-label corner-label">{tr(g.corner, g.items[0].corner_tr)}</p>}
                       {g.items.map((i) => (
                         <div key={i.id} className="row">
+                          {/* 메뉴 이름 아래에 가격, 사진은 오른쪽 */}
+                          <span className="row__name">
+                            <MenuName item={i} soldOutClass="row__name--soldout">
+                              {i.sold_out && (
+                                <span className="row__badge">
+                                  <SoldOutBadge />
+                                </span>
+                              )}
+                            </MenuName>
+                            {itemPrice && <span className="row__price">{itemPrice}</span>}
+                          </span>
                           {fixedPhotoOf(i) && (
                             <button
                               type="button"
@@ -117,16 +128,6 @@ export default function CafeteriaPage() {
                               <img src={fixedPhotoOf(i)} alt="" loading="lazy" decoding="async" />
                             </button>
                           )}
-                          <span className="row__name">
-                            <MenuName item={i} soldOutClass="row__name--soldout">
-                              {i.sold_out && (
-                                <span className="row__badge">
-                                  <SoldOutBadge />
-                                </span>
-                              )}
-                            </MenuName>
-                          </span>
-                          {itemPrice && <span className="row__price">{itemPrice}</span>}
                         </div>
                       ))}
                     </div>
