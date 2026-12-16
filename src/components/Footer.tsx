@@ -15,10 +15,10 @@ export function Footer() {
           <p className="footer__brand">JBOB · {t('제주대 학생식당 메뉴')}</p>
           <ThemeToggle />
         </div>
-        <p>{t('제주대학교 컴퓨터공학과 학생들이 만든 프로젝트예요.')}</p>
-        <p>{t('메뉴·품절은 각 식당이 직접 올린 정보예요.')}</p>
+        <p>{t('제주대학교 컴퓨터공학과 학생들이 만든 프로젝트입니다.')}</p>
+        <p>{t('메뉴·품절은 각 식당이 직접 올린 정보입니다.')}</p>
         {/* 인공지능 기본법: AI로 만든 결과라는 것만 알린다 */}
-        <p>{t('JBOB 채팅 답변과 메뉴 번역은 AI로 만들어요.')}</p>
+        <p>{t('JBOB 채팅 답변과 메뉴 번역은 AI로 만듭니다.')}</p>
         <nav className="footer__links" aria-label={t('안내')}>
           <Link to="/privacy" className="footer__privacy">
             {t('개인정보 처리방침')}
