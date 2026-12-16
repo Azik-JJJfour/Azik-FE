@@ -4,6 +4,7 @@ import { byCorner, hoursOf, mealNow, mealStatusText, statusText } from '../api/s
 import { mealName, type MealType } from '../api/types';
 import { Icon } from '../components/icons';
 import { LangPicker } from '../components/LangPicker';
+import { Footer } from '../components/Footer';
 import { Segmented, TabBar, TopBar } from '../components/ui';
 import { isRated, menusOf, STUDENT_TABS, TODAY, useMenus } from './data';
 import { fixedPhotoOf } from './fixedPhotos';
@@ -156,6 +157,7 @@ export default function CafeteriaPage() {
             )}
           </>
         )}
+        <Footer />
       </div>
 
       {viewing !== null && meal && (
