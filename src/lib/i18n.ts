@@ -193,7 +193,6 @@ export const DICT: Record<string, [string, string, string]> = {
   '메뉴가 실제와 달라요': ['The menu is wrong', '菜单与实际不符', 'メニューが実際と違います'],
   '신고': ['Report', '举报', '報告'],
   '미운영': ['Closed', '不营业', '休業'],
-  '품절 있음': ['some sold out', '有售罄', '売り切れあり'],
   '이번 주': ['This week', '本周', '今週'],
   '다음 주': ['Next week', '下周', '来週'],
   '이전 주': ['Previous week', '上一周', '前の週'],

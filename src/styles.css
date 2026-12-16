@@ -193,9 +193,6 @@ a { color: inherit; text-decoration: none; }
 .chips--meals { gap: 6px; }
 .chips--meals .chip { gap: 4px; padding: 0 11px; }
 .chips--meals .meal-icon { width: 16px; height: 16px; }
-/* 품절 메뉴가 있는 끼니 칩: 글자 없이 오른쪽 위에 작은 빨간 점 (칩 색은 그대로, 고르면 초록) */
-.chip.chip--soldout { position: relative; }
-.chip.chip--soldout::after { content: ''; position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; border-radius: 50%; background: var(--soldout); box-shadow: 0 0 0 2px var(--bg); }
 
 /* 배지 */
 .badge-soldout {
