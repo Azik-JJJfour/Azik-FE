@@ -20,6 +20,12 @@
   --glass: rgba(255, 255, 255, 0.92); /* 웹 위쪽 메뉴 (뒤가 비친다) */
   --eye-white: #ffffff; /* 제밥이 흰자·눈동자는 다크모드에서도 그대로 */
   --eye-pupil: #111111;
+  /* 빈 화면의 회색 제밥이 */
+  --jebap-body: #c9c9c6;
+  --jebap-hat: #e4e4e2;
+  --jebap-hat-line: #c9c9c6;
+  --jebap-spoon: #9a9a9a;
+  --jebap-pupil: #9a9a9a;
 
   --radius: 12px;
   --pad: 20px;
@@ -57,6 +63,12 @@
     --bg: #141513;
     --canvas: #0b0c0b;
     --glass: rgba(20, 21, 19, 0.92);
+    --jebap-body: #5b6057;
+    --jebap-hat: #767b71;
+    --jebap-hat-line: #5b6057;
+    --jebap-spoon: #8b9086;
+    --jebap-eye: #eceee9;
+    --jebap-pupil: #1b1d1a;
   }
 }
 :root[data-theme='dark'] {
@@ -74,6 +86,12 @@
   --bg: #141513;
   --canvas: #0b0c0b;
   --glass: rgba(20, 21, 19, 0.92);
+  --jebap-body: #5b6057;
+  --jebap-hat: #767b71;
+  --jebap-hat-line: #5b6057;
+  --jebap-spoon: #8b9086;
+  --jebap-eye: #eceee9;
+  --jebap-pupil: #1b1d1a;
 }
 :root[data-theme='light'] { color-scheme: light; }
 :root[data-theme='dark'] { color-scheme: dark; }
@@ -205,11 +223,13 @@ a { color: inherit; text-decoration: none; }
 .photo > img { position: absolute; inset: 0; }
 /* 사진이 아직 없을 때: 회색 제밥이 + 안내 문구 (몸 --line-strong, 모자 --line, 숟가락·눈동자 --faint, 흰자는 바탕색) */
 .photo--empty { align-content: center; gap: 10px; text-align: center; padding: 16px; }
-.jebap { --jebap-cut: var(--surface); width: auto; height: 72px; color: var(--line-strong); }
-.jebap__cut { fill: var(--jebap-cut); }
-.jebap__dark { fill: var(--faint); }
-.jebap__hat { fill: var(--line); }
-.jebap__hat-line { fill: var(--line-strong); }
+.jebap { --jebap-cut: var(--surface); width: auto; height: 72px; color: var(--jebap-body); }
+/* 흰자: 라이트는 바탕색으로 파내고, 다크는 밝은 흰자(--jebap-eye)를 칠한다 (파내면 눈이 뚫린 것처럼 무서워 보인다) */
+.jebap__cut { fill: var(--jebap-eye, var(--jebap-cut)); }
+.jebap__dark { fill: var(--jebap-spoon); }
+.jebap__pupil { fill: var(--jebap-pupil); }
+.jebap__hat { fill: var(--jebap-hat); }
+.jebap__hat-line { fill: var(--jebap-hat-line); }
 .detail-photo .jebap { height: 104px; }
 /* 주간 메뉴에 그날 메뉴가 없을 때: 눈 감은 요리사 제밥이 (흰 바탕이라 흰자도 흰색) */
 .empty--jebap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
@@ -714,7 +734,7 @@ a { color: inherit; text-decoration: none; }
 .bubble--wait { color: var(--muted); }
 .ask-empty { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
 /* 채팅 첫 화면의 ai 제밥이 (원래 색: 몸 브랜드색, 숟가락·눈동자 진한 색, 흰자·별 흰색) */
-.jebap.jebap--color { --jebap-cut: var(--eye-white); color: var(--brand); }
+.jebap.jebap--color { --jebap-cut: var(--eye-white); --jebap-eye: var(--eye-white); color: var(--brand); }
 .jebap--color .jebap__dark { fill: var(--ink); }
 .jebap--color .jebap__pupil { fill: var(--eye-pupil); }
 .ask-empty__jebap { height: 64px; align-self: flex-start; } /* 글자와 같이 왼쪽 정렬 (웹 전체 화면에서는 가운데) */
