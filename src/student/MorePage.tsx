@@ -28,7 +28,7 @@ export default function MorePage() {
           </Link>
         </nav>
       </div>
-      <TabBar tabs={STUDENT_TABS} />
+      <TabBar tabs={STUDENT_TABS} action={<LangPicker compact />} />
     </div>
   );
 }

@@ -984,11 +984,48 @@ button.notice--edit { width: 100%; text-align: left; }
 }
 
 /* ---------- 다국어 ---------- */
-.lang-select { position: relative; margin-left: 8px; height: 36px; display: inline-flex; align-items: center; flex-shrink: 0; color: var(--sub); }
-.lang-select > svg:first-child { position: absolute; left: 10px; pointer-events: none; }
-.lang-select__caret { position: absolute; right: 10px; pointer-events: none; }
-.lang-select select { appearance: none; height: 36px; padding: 0 28px 0 34px; border: 1px solid var(--line); border-radius: 18px; background: var(--bg, #fff); font: inherit; font-size: 13px; font-weight: 700; color: var(--sub); cursor: pointer; }
-.lang-select select:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+/* 언어 선택: 칩 모양 버튼 + 아래로 펼쳐지는 목록 (고른 언어는 브랜드색·체크) */
+.lang-select { position: relative; margin-left: 8px; flex-shrink: 0; }
+.lang-select__trigger {
+  height: 36px; padding: 0 10px 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg);
+  display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; line-height: 1.5; color: var(--ink); white-space: nowrap;
+}
+.lang-select__trigger > svg { color: var(--sub); }
+.lang-select__trigger[aria-expanded='true'] { border-color: var(--line-strong); }
+.lang-select__caret { display: inline-flex; color: var(--muted); transform: rotate(90deg); transition: transform 0.15s; }
+.lang-select__trigger[aria-expanded='true'] .lang-select__caret { transform: rotate(-90deg); }
+.lang-select__menu {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 30; min-width: 160px; padding: 4px;
+  background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  display: flex; flex-direction: column;
+}
+.lang-select__item {
+  height: 44px; padding: 0 12px; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  font-size: 15px; line-height: 1.5; color: var(--ink); text-align: left;
+}
+.lang-select__item[aria-checked='true'] { background: var(--brand-soft); color: var(--brand); font-weight: 700; }
+.lang-select__item:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+@media (hover: hover) {
+  .lang-select__trigger:hover { border-color: var(--line-strong); }
+  .lang-select__item:hover:not([aria-checked='true']) { background: var(--surface); }
+}
+@media (prefers-reduced-motion: reduce) { .lang-select__caret { transition: none; } }
+/* 웹 위쪽 메뉴: '더보기' 옆 지구본 버튼. 폰(아래 탭)·태블릿(사이드바)에서는 숨긴다 */
+.tabbar__action { display: none; }
+.lang-select--compact { margin-left: 0; }
+.lang-select--compact .lang-select__trigger { width: 40px; height: 40px; padding: 0; justify-content: center; border: 0; border-radius: 10px; background: none; }
+.lang-select--compact .lang-select__trigger > svg { width: 20px; height: 20px; }
+.lang-select--compact .lang-select__trigger[aria-expanded='true'] { background: var(--brand-soft); }
+.lang-select--compact .lang-select__trigger[aria-expanded='true'] > svg { color: var(--brand); }
+@media (hover: hover) {
+  .lang-select--compact .lang-select__trigger:hover:not([aria-expanded='true']) { background: var(--surface); }
+  .lang-select--compact .lang-select__trigger:hover > svg { color: var(--ink); }
+}
+@media screen and (min-width: 1200px) {
+  .tabbar__action { display: flex; align-items: center; margin-left: 4px; }
+  /* 위쪽 메뉴에 붙어 있으니 화면 안의 언어 선택(홈 인사 문구·더보기 제목 줄)은 뺀다 */
+  .screen:has(.tabbar) :is(.topbar, .screen__body) .lang-select { display: none; }
+}
 .topbar:not(:has(.topbar__meta)) .lang-select { margin-left: auto; }
 .inline-menu__roman { font-size: 13px; color: var(--sub); }
 .home-hero__top { display: flex; align-items: center; justify-content: space-between; }
