@@ -418,10 +418,12 @@ a { color: inherit; text-decoration: none; }
 .ask-entry > span:nth-child(2) { flex: 1; }
 .ask-entry__count { font-size: 12px; font-weight: 700; color: var(--muted); }
 .cafe-card { display: flex; flex-direction: column; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--line); }
-/* 홈 카드 위쪽(배식 사진, 교수회관 메뉴 카드, 메뉴 준비 중, 사진 없음, 운영 안 함 안내)은 모두 같은 높이 */
-.cafe-card { --media-h: 160px; }
+/* 홈 카드 위쪽(배식 사진, 교수회관 메뉴 카드, 메뉴 준비 중, 사진 없음, 운영 안 함 안내)은 모두 같은 높이: 카드 폭의 4:3 */
+.cafe-card { container-type: inline-size; --media-h: calc(100cqw * 3 / 4); }
 .cafe-card .photo.cafe-card__photo, .cafe-card .menu-card, .cafe-card .empty-menu--small, .cafe-card__closed--solid { height: var(--media-h); }
-.cafe-card .menu-card { flex-basis: 160px; }
+/* 교수회관 메뉴 사진도 한 장씩 4:3으로, 옆으로 밀어서 넘긴다 */
+.cafe-card .menu-card { flex-basis: 100%; }
+.cafe-card .menu-cards { margin-right: 0; padding-right: 0; }
 .cafe-card__media { position: relative; }
 /* 메뉴를 받기 전 카드 자리 */
 .skeleton { border-radius: 12px; background: linear-gradient(90deg, var(--surface) 25%, var(--line) 50%, var(--surface) 75%); background-size: 200% 100%; animation: skeleton 1.2s ease-in-out infinite; }
@@ -479,7 +481,8 @@ a { color: inherit; text-decoration: none; }
 
 /* S2 식당 상세 */
 .chip .badge-soldout { margin-left: 0; }
-.detail-photo { height: 150px; }
+/* 배식 사진은 모든 화면에서 4:3 */
+.detail-photo { height: auto; aspect-ratio: 4 / 3; }
 .photo.photo--empty { height: 48px; }
 .row__name--soldout { color: var(--faint); text-decoration: line-through; }
 .row__thumb { flex: 0 0 auto; width: 56px; height: 42px; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: var(--photo); cursor: zoom-in; }
@@ -819,7 +822,7 @@ button.notice--edit { width: 100%; text-align: left; }
    폰(767px까지)은 그대로 둔다. 색·글자·카드 모양은 같고 배치만 바꾼다.
    - 768~1199px (아이패드): 하단 탭이 왼쪽 사이드바가 되고 화면을 꽉 채운다
    - 1200px부터 (노트북·웹): 위쪽 헤더 메뉴 + 가운데 정렬 본문 (웹사이트처럼)
-   본문 폭: 메뉴가 있는 화면(홈·주간 메뉴·채팅·더보기)과 식당 상세는 1120px, 그 밖의 화면은 760px */
+   본문 폭: 메뉴가 있는 화면(홈·주간 메뉴·채팅·더보기)과 식당 상세는 1360px, 그 밖의 화면은 760px */
 .cafe-list { padding-top: 4px; }
 .tabbar--wide { display: none; }
 .home-hero, .home-links { display: none; }
@@ -829,7 +832,7 @@ button.notice--edit { width: 100%; text-align: left; }
   /* 본문 좌우 여백: 화면이 넓으면 본문 폭(--container)만 남기고 나머지를 여백으로 */
   .screen { --container: 760px; --gutter: max(var(--pad), calc((100% - var(--container)) / 2)); }
   /* 메뉴(탭)가 있는 화면은 모두 홈과 같은 폭으로 (탭을 오갈 때 제목·본문의 좌우 여백이 바뀌지 않게) */
-  .screen:has(.tabbar), .screen:has(.screen__body--wide) { --container: 1120px; }
+  .screen:has(.tabbar), .screen:has(.screen__body--wide) { --container: 1360px; }
 
   /* 메뉴가 없는 화면(평가, 건의, 식당 로그인)은 폰 모양 그대로 가운데 */
   .screen { max-width: 780px; box-shadow: 0 0 0 1px var(--line); }
@@ -851,13 +854,12 @@ button.notice--edit { width: 100%; text-align: left; }
 
   /* 홈: 식당 카드를 테두리 있는 카드로 나란히 */
   .cafe-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; padding-top: 12px; }
-  .cafe-card { padding: 16px; border: 1px solid var(--line); border-radius: 16px; --media-h: 180px; }
+  .cafe-card { padding: 16px; border: 1px solid var(--line); border-radius: 16px; }
   .cafe-card .menu-cards { margin-right: 0; padding-right: 0; }
 
   /* 채팅도 다른 탭과 같은 폭 (말풍선은 줄 너비를 따로 제한해서 읽기 좋다) */
   .chat, .ask-empty, .ask-dock .composer { width: 100%; }
 
-  .detail-photo { height: 320px; }
   .photo-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
 
   /* 아래에서 올라오는 창은 화면 가운데 창으로 */
@@ -895,7 +897,7 @@ button.notice--edit { width: 100%; text-align: left; }
   .tabbar {
     top: 0; left: 0; right: 0; height: var(--header);
     flex-direction: row; align-items: center; gap: 4px;
-    padding: 0 max(32px, calc((100% - 1120px) / 2)); border-bottom: 1px solid var(--line); background: rgba(255, 255, 255, 0.92);
+    padding: 0 max(32px, calc((100% - 1360px) / 2)); border-bottom: 1px solid var(--line); background: rgba(255, 255, 255, 0.92);
     backdrop-filter: saturate(180%) blur(12px); -webkit-backdrop-filter: saturate(180%) blur(12px);
   }
   .tabbar__brand { margin-right: auto; }
@@ -912,7 +914,6 @@ button.notice--edit { width: 100%; text-align: left; }
 
   /* 식당 4곳을 한 줄에 */
   .cafe-list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-  .cafe-card { --media-h: 180px; }
 }
 
 /* 태블릿·웹 홈: 인사 문구 → 물어보기 → 식당 카드 → 바로가기 */
@@ -962,7 +963,6 @@ button.notice--edit { width: 100%; text-align: left; }
 @media screen and (min-width: 1024px) {
   .detail-grid:has(> .detail-grid__media) { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 40px; align-items: start; }
   .detail-grid__media { position: sticky; top: calc(var(--header, 0px) + 16px); }
-  .detail-grid .detail-photo { height: auto; aspect-ratio: 4 / 3; }
   /* 사진이 없는 식당(교수회관)은 메뉴 줄이 너무 길어지지 않게 */
   .detail-grid:not(:has(> .detail-grid__media)) { max-width: 760px; }
 }
