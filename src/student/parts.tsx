@@ -1,7 +1,7 @@
 import { Fragment, useRef, useState, type ReactNode } from 'react';
 import { noticesOf } from '../api/status';
 import { hhmmOf } from '../api/time';
-import { MEAL_LABEL, type Meal, type MenuItem, type Photo } from '../api/types';
+import { mealWord, type Meal, type MenuItem, type Photo } from '../api/types';
 import { Jebap } from '../components/Jebap';
 import { lang, t, tr } from '../lib/i18n';
 import { fixedPhotoOf } from './fixedPhotos';
@@ -83,7 +83,7 @@ export function MealPhoto({ meal, className, swipe }: { meal: Meal | undefined; 
             id: p.id,
             url: p.url,
             alt: many ? t('배식 사진 {i}/{n}', { i: i + 1, n: photos.length }) : t('배식 사진'),
-            title: meal ? t('오늘의 {meal}', { meal: t(MEAL_LABEL[meal.meal_type]) }) : t('배식 사진'),
+            title: meal ? t('오늘의 {meal}', { meal: mealWord(meal.meal_type) }) : t('배식 사진'),
             sub: p.at ? t('업데이트 {time}', { time: hhmmOf(p.at) }) : undefined,
           }))}
           start={viewing}

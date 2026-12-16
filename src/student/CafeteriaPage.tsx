@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { byCorner, hoursOf, mealNow, mealStatusText, statusText } from '../api/status';
-import { mealName, type MealType } from '../api/types';
+import { mealWord, type MealType } from '../api/types';
 import { Icon } from '../components/icons';
 import { LangPicker } from '../components/LangPicker';
 import { Footer } from '../components/Footer';
+import { MealIcon } from '../components/MealIcon';
 import { Segmented, TabBar, TopBar } from '../components/ui';
 import { isRated, menusOf, STUDENT_TABS, TODAY, useMenus } from './data';
 import { fixedPhotoOf } from './fixedPhotos';
@@ -79,7 +80,8 @@ export default function CafeteriaPage() {
                     aria-pressed={m.meal_type === mealType}
                     onClick={() => set('meal', m.meal_type)}
                   >
-                    {mealName(m.meal_type, c?.meal_types)}
+                    <MealIcon meal={m.meal_type} />
+                    {mealWord(m.meal_type, c?.meal_types)}
                     {m.items.some((i) => i.sold_out) && <SoldOutBadge />}
                   </button>
                 ))}
@@ -185,7 +187,7 @@ export default function CafeteriaPage() {
                 {t('평가 남김, 수정하기')}
               </>
             ) : (
-              t('오늘 {meal} 평가하기', { meal: mealName(mealType, c?.meal_types) })
+              t('오늘 {meal} 평가하기', { meal: mealWord(mealType, c?.meal_types) })
             )}
           </Link>
         </div>

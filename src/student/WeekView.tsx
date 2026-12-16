@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { hoursOf, hoursText, mealState } from '../api/status';
 import { addDays, dateLabel, isoWeekday, kstDate } from '../api/time';
-import { mealName, type Cafeteria, type Meal, type MealType } from '../api/types';
+import { mealWord, type Cafeteria, type Meal, type MealType } from '../api/types';
 import { DayStrip } from '../components/DayStrip';
 import { Jebap } from '../components/Jebap';
+import { MealIcon } from '../components/MealIcon';
 import { t, tr } from '../lib/i18n';
 import { menusOf, twoWeeks, useMenus } from './data';
 import { AiTranslatedNote, MenuName } from './parts';
@@ -63,7 +64,8 @@ export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
                 const inner = (
                   <>
                     <div className="week-meal__head">
-                      {mealName(m.meal_type, cafeteria.meal_types)}
+                      <MealIcon meal={m.meal_type} />
+                    {mealWord(m.meal_type, cafeteria.meal_types)}
                       <span className="week-meal__hours">{hoursText(hoursOf(cafeteria, m.meal_type, date), false)}</span>
                     </div>
                     {hoursOf(cafeteria, m.meal_type, date)?.note && (

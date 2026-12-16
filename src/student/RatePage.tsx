@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { dateLabel, kstDate } from '../api/time';
-import { mealName, type MealType, type MenuItem } from '../api/types';
+import { mealWord, mealName, type MealType, type MenuItem } from '../api/types';
 import { Icon } from '../components/icons';
 import { lang, t, tr } from '../lib/i18n';
 import { LangPicker } from '../components/LangPicker';
@@ -118,8 +118,8 @@ export default function RatePage() {
       <TopBar title={t('메뉴 평가')} closeTo={back} />
       <div className="screen__body">
         <div className="rate-intro">
-          <p>{t('{cafe}, {date} {meal}', { cafe: c ? tr(c.name, c.name_tr) : '', date: dateLabel(kstDate()), meal: mealName(meal, c?.meal_types) })}</p>
-          <h2>{t('오늘 {meal} 어땠나요?', { meal: mealName(meal, c?.meal_types) })}</h2>
+          <p>{t('{cafe}, {date} {meal}', { cafe: c ? tr(c.name, c.name_tr) : '', date: dateLabel(kstDate()), meal: mealWord(meal, c?.meal_types) })}</p>
+          <h2>{t('오늘 {meal} 어땠나요?', { meal: mealWord(meal, c?.meal_types) })}</h2>
         </div>
 
         {items.map((i) => {
