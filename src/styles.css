@@ -811,7 +811,7 @@ button.notice--edit { width: 100%; text-align: left; }
    폰(767px까지)은 그대로 둔다. 색·글자·카드 모양은 같고 배치만 바꾼다.
    - 768~1199px (아이패드): 하단 탭이 왼쪽 사이드바가 되고 화면을 꽉 채운다
    - 1200px부터 (노트북·웹): 위쪽 헤더 메뉴 + 가운데 정렬 본문 (웹사이트처럼)
-   본문 폭: 글 위주 화면은 760px, 홈·식당 상세(screen__body--wide)는 1120px */
+   본문 폭: 메뉴가 있는 화면(홈·주간 메뉴·채팅·더보기)과 식당 상세는 1120px, 그 밖의 화면은 760px */
 .cafe-list { padding-top: 4px; }
 .tabbar--wide { display: none; }
 .home-hero, .home-links { display: none; }
@@ -820,7 +820,8 @@ button.notice--edit { width: 100%; text-align: left; }
   :root { --pad: 32px; --side: 220px; }
   /* 본문 좌우 여백: 화면이 넓으면 본문 폭(--container)만 남기고 나머지를 여백으로 */
   .screen { --container: 760px; --gutter: max(var(--pad), calc((100% - var(--container)) / 2)); }
-  .screen:has(.screen__body--wide) { --container: 1120px; }
+  /* 메뉴(탭)가 있는 화면은 모두 홈과 같은 폭으로 (탭을 오갈 때 제목·본문의 좌우 여백이 바뀌지 않게) */
+  .screen:has(.tabbar), .screen:has(.screen__body--wide) { --container: 1120px; }
 
   /* 메뉴가 없는 화면(평가, 건의, 식당 로그인)은 폰 모양 그대로 가운데 */
   .screen { max-width: 780px; box-shadow: 0 0 0 1px var(--line); }
@@ -845,8 +846,8 @@ button.notice--edit { width: 100%; text-align: left; }
   .cafe-card { padding: 16px; border: 1px solid var(--line); border-radius: 16px; --media-h: 180px; }
   .cafe-card .menu-cards { margin-right: 0; padding-right: 0; }
 
-  /* 채팅은 읽기 좋은 폭으로 */
-  .chat, .ask-empty, .ask-dock .composer { width: 100%; max-width: 760px; margin-left: auto; margin-right: auto; }
+  /* 채팅도 다른 탭과 같은 폭 (말풍선은 줄 너비를 따로 제한해서 읽기 좋다) */
+  .chat, .ask-empty, .ask-dock .composer { width: 100%; }
 
   .detail-photo { height: 320px; }
   .photo-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
@@ -931,8 +932,6 @@ button.notice--edit { width: 100%; text-align: left; }
 
 /* 웹 채팅: 넓은 화면을 살려 크게. 시작 화면은 가운데, 추천 질문은 카드 3개, 입력칸·말풍선도 키운다 */
 @media screen and (min-width: 1200px) {
-  .screen:has(.ask-dock) { --container: 960px; }
-  .chat, .ask-empty, .ask-dock .composer { max-width: 960px; }
   .ask-empty { align-items: center; text-align: center; gap: 10px; }
   .ask-empty__icon { width: 64px; height: 64px; }
   .ask-empty__title { font-size: 32px; }
