@@ -681,6 +681,8 @@ a { color: inherit; text-decoration: none; }
 .ask-dock { position: sticky; bottom: 0; z-index: 5; }
 .ask-dock > .bottom-cta, .ask-dock > .tabbar { position: static; }
 .ask-dock > .bottom-cta { padding-bottom: 12px; }
+/* 입력칸 바로 위 가운데 'AI 앱에 연결하면 횟수 제한이 없어요' */
+.ask-dock__guide { height: auto; padding: 0 0 10px; font-size: 13px; }
 @media (hover: none) and (pointer: coarse) {
   .ask-dock:focus-within > .tabbar { display: none; }
   .ask-dock:focus-within > .bottom-cta { padding-bottom: max(12px, env(safe-area-inset-bottom)); }

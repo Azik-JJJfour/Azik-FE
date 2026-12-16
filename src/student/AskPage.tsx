@@ -237,9 +237,6 @@ export default function AskPage() {
                 </button>
               ))}
             </div>
-            <Link to="/claude-guide" className="link-btn" style={{ justifyContent: 'flex-start' }}>
-              {t('AI 앱에 연결하면 횟수 제한이 없어요')}
-            </Link>
           </div>
         ) : (
           <div className="chat" aria-live="polite">
@@ -262,6 +259,12 @@ export default function AskPage() {
             ask(text);
           }}
         >
+          {/* 대화 전에만: 입력칸 바로 위에 AI 앱 연결 안내 */}
+          {msgs.length === 0 && (
+            <Link to="/claude-guide" className="link-btn ask-dock__guide">
+              {t('AI 앱에 연결하면 횟수 제한이 없어요')}
+            </Link>
+          )}
           <div className="composer">
             <textarea
               ref={inputRef}
