@@ -121,7 +121,7 @@ const romanOf = (i: MenuItem) =>
 export const SoldOutBadge = () => <span className="badge-soldout">{t('품절')}</span>;
 
 /**
- * "간짜장, 짬뽕국, ~~탕수육~~ [품절] 단무지" 한 줄 메뉴.
+ * 홈 카드의 "간짜장, 짬뽕국, 탕수육, 단무지" 한 줄 메뉴. 품절 표시는 하지 않는다 (배지가 붙으면 줄이 끊겨 헷갈린다. 품절은 식당 상세에서)
  * 다른 언어로 볼 때는 번역 이름 옆에 한국어 읽는 법을 붙인다 "Steamed Rice (Baengmibap)" (식당에서 말할 수 있게)
  */
 export function InlineMenu({ items }: { items: MenuItem[] }) {
@@ -129,12 +129,11 @@ export function InlineMenu({ items }: { items: MenuItem[] }) {
     <p className="inline-menu">
       {items.map((i, idx) => (
         <Fragment key={i.id}>
-          <span className={i.sold_out ? 'is-soldout' : undefined}>
+          <span>
             {tr(i.name, i.name_tr)}
             {romanOf(i) && <small className="inline-menu__roman"> ({romanOf(i)})</small>}
-            {!i.sold_out && idx < items.length - 1 ? (lang() === 'zh' || lang() === 'ja' ? '、' : ',') : ''}
+            {idx < items.length - 1 ? (lang() === 'zh' || lang() === 'ja' ? '、' : ',') : ''}
           </span>
-          {i.sold_out && <SoldOutBadge />}
         </Fragment>
       ))}
     </p>
@@ -146,9 +145,8 @@ export function MenuCards({ items }: { items: MenuItem[] }) {
   return (
     <div className="menu-cards">
       {items.map((i) => (
-        <div key={i.id} className={`menu-card${i.sold_out ? ' menu-card--soldout' : ''}`}>
+        <div key={i.id} className="menu-card">
           {fixedPhotoOf(i) && <img className="menu-card__img" src={fixedPhotoOf(i)} alt="" loading="lazy" decoding="async" />}
-          {i.sold_out && <span className="badge-soldout badge-soldout--solid">{t('품절')}</span>}
           <span>{tr(i.name, i.name_tr)}</span>
         </div>
       ))}
