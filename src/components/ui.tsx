@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom';
 import { t } from '../lib/i18n';
 import { Icon, type IconName } from './icons';
-import { Jebap } from './Jebap';
+import { BrandIcon } from './BrandIcon';
 
 export function TopBar(props: {
   title?: ReactNode;
@@ -24,7 +24,7 @@ export function TopBar(props: {
       )}
       {props.brand ? (
         <span className="topbar__brand">
-          <Jebap wide className="jebap--color brand__jebap" />
+          <BrandIcon />
           JBOB
         </span>
       ) : (
@@ -62,7 +62,7 @@ export function TabBar({ tabs, wideOnly, action }: { tabs: TabDef[]; wideOnly?: 
     <nav className={`tabbar${wideOnly ? ' tabbar--wide' : ''}`} aria-label={t('메뉴')}>
       {/* 태블릿·노트북 메뉴 맨 앞의 JBOB. 누르면 첫 탭(홈)으로 간다. 폰에서는 숨김 */}
       <Link to={tabs[0].to} className="tabbar__brand">
-        <Jebap wide className="jebap--color brand__jebap" />
+        <BrandIcon />
         JBOB
       </Link>
       {tabs.map((tab) => (
