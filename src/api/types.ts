@@ -41,7 +41,7 @@ export interface Cafeteria {
   open_weekdays: number[]; // 1=월 … 7=일
   location: string | null; // "학생생활관 6호관 F동 지하 1층"
   info?: string[]; // 이용 안내 줄들 (결제 방법, 외부인 이용, 문의처). 예전 서버는 이 칸이 없다
-  directions?: string | null; // 찾아오는 길 "GS25 편의점 안쪽에 있어요". 예전 서버는 이 칸이 없다
+  directions?: string | null; // 찾아오는 길 "GS25 편의점 안쪽" (명사형). 예전 서버는 이 칸이 없다
   meal_hours: MealHour[];
   name_tr?: string | null;
   location_tr?: string | null;

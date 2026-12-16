@@ -50,12 +50,12 @@ const MOCK_TR: Record<string, [string, string, string, string?, string?]> = {
   군만두: ['Fried Dumplings', '煎饺', '焼き餃子', 'Fried dumplings.', 'Gunmandu'],
   // 식당 안내 (진짜 서버는 위치·가격·안내 글도 AI가 번역한다)
   '학생생활관 6호관 F동 지하 1층': ['Dormitory Building 6, Block F, B1', '学生生活馆6号馆F栋地下1层', '学生寮6号館F棟地下1階'],
-  '6호관 CU 편의점 오른쪽 건물 안쪽 계단이나 관리사무소 서쪽 바깥 계단으로 오면 돼요': [
-    'Take the inner stairs of the building to the right of the Dorm 6 CU store, or the outdoor stairs west of the dorm office.',
-    '从6号馆CU便利店右侧楼内的楼梯，或管理办公室西侧的室外楼梯过来即可。',
-    '6号館CUコンビニ右の建物内の階段か、管理事務所西側の屋外階段から来てください。'],
-  '외부인도 이용할 수 있어요': ['Open to visitors too', '校外人员也可以用餐', '学外の方も利用できます'],
-  '키오스크는 카드 결제만 돼요. 현금은 식당에 문의해 주세요': ['The kiosk takes cards only. For cash, ask the staff.', '自助点餐机只能刷卡。现金请询问餐厅。', 'キオスクはカードのみです。現金は食堂にお問い合わせください。'],
+  '6호관 CU 편의점 오른쪽 건물 안쪽 계단 또는 관리사무소 서쪽 바깥 계단': [
+    'Inner stairs of the building right of the Dorm 6 CU store, or outdoor stairs west of the dorm office',
+    '6号馆CU便利店右侧楼内楼梯，或管理办公室西侧室外楼梯',
+    '6号館CUコンビニ右の建物内の階段、または管理事務所西側の屋外階段'],
+  '외부인 이용 가능': ['Open to visitors', '校外人员可用餐', '学外の方も利用可'],
+  '키오스크 카드 결제만 가능, 현금은 식당 문의': ['Kiosk takes cards only; ask staff for cash', '自助点餐机仅限刷卡，现金请询问餐厅', 'キオスクはカードのみ、現金は食堂へ'],
   '8,000원 (잇츠미 조합원 7,000원)': ['₩8,000 (₩7,000 for Itsme co-op members)', '8,000韩元（Itsme合作社会员7,000韩元）', '8,000ウォン（Itsme組合員7,000ウォン）'],
   '1,000원 (재학생)': ['₩1,000 (enrolled students)', '1,000韩元（在校生）', '1,000ウォン（在学生）'],
   '6,000원': ['₩6,000', '6,000韩元', '6,000ウォン'],
@@ -86,13 +86,13 @@ const CAFETERIAS: Cafeteria[] = [
   {
     id: 1, name: '교수회관', menu_fixed: true, meal_types: ['lunch'], close_time: '15:00', open_weekdays: WEEKDAYS,
     location: '교수회관',
-    info: ['외부인도 이용할 수 있어요', '키오스크는 카드 결제만 돼요. 현금은 식당에 문의해 주세요'],
+    info: ['외부인 이용 가능', '키오스크 카드 결제만 가능, 현금은 식당 문의'],
     meal_hours: [hour('lunch', WEEKDAYS, '10:30', '15:00', '8,000원 (잇츠미 조합원 7,000원)')],
   },
   {
     id: 2, name: '6호관', menu_fixed: false, meal_types: ['simple', 'breakfast', 'lunch', 'dinner'], close_time: '19:00', open_weekdays: EVERYDAY,
     location: '학생생활관 6호관 F동 지하 1층',
-    directions: '6호관 CU 편의점 오른쪽 건물 안쪽 계단이나 관리사무소 서쪽 바깥 계단으로 오면 돼요',
+    directions: '6호관 CU 편의점 오른쪽 건물 안쪽 계단 또는 관리사무소 서쪽 바깥 계단',
     meal_hours: [
       hour('simple', [1, 2, 3, 4, 5, 6], '07:30', '09:30', '1,000원 (재학생)'),
       hour('breakfast', [1, 2, 3, 4, 5, 6], '07:30', '09:30', '6,000원'),
@@ -104,8 +104,8 @@ const CAFETERIAS: Cafeteria[] = [
   {
     id: 3, name: '1호관', menu_fixed: false, meal_types: ['simple', 'breakfast', 'lunch', 'dinner'], close_time: '19:00', open_weekdays: EVERYDAY,
     location: '학생생활관 1호관 지하 1층',
-    directions: 'GS25 편의점 안쪽에 있어요',
-    info: ['공휴일은 쉬어요. 아침은 토요일도 쉬어요', '키오스크로 주문하고 현금·카드 모두 돼요', '문의: 쉐프스키스 070-8900-0900, 010-6363-2028'],
+    directions: 'GS25 편의점 안쪽',
+    info: ['공휴일 휴무, 아침은 토요일도 휴무', '키오스크 주문, 현금·카드 모두 가능', '문의: 쉐프스키스 070-8900-0900, 010-6363-2028'],
     meal_hours: [
       hour('simple', [1, 2, 3, 4, 5, 7], '07:30', '09:30', '1,000원'),
       hour('breakfast', [1, 2, 3, 4, 5, 7], '07:30', '09:30', '1,000원'),
@@ -116,7 +116,7 @@ const CAFETERIAS: Cafeteria[] = [
   {
     id: 4, name: '백두관', menu_fixed: false, meal_types: ['lunch', 'lunch2', 'dinner'], close_time: '18:30', open_weekdays: WEEKDAYS,
     location: '학생회관 1층',
-    info: ['외부인도 식사할 수 있어요', '키오스크는 카드 결제만 돼요. 현금은 생협 사무실에서 결제한 뒤 이용해요', '방학 동안에는 일품·석식 코너를 운영하지 않아요'],
+    info: ['외부인 이용 가능', '키오스크 카드 결제만 가능, 현금은 생협 사무실에서 결제 후 이용', '방학 중 일품·석식 코너 미운영'],
     meal_hours: [
       hour('lunch', WEEKDAYS, '11:00', '14:30', '6,500원 (구성원·잇츠미 조합원 6,000원, 조합원 3% 추가 적립)', '식권 14:00 마감'),
       hour('lunch2', [1, 2, 3, 4], '11:30', '14:30', '7,000원 (구성원·잇츠미 조합원 6,500원, 조합원 3% 추가 적립)', '한정 수량, 다 팔리면 마감'),
