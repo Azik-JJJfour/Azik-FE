@@ -90,11 +90,12 @@ export default function CafeteriaPage() {
             )}
             {/* 넓은 화면에서는 사진을 왼쪽, 메뉴를 오른쪽에 나란히 둔다 (폰에서는 위아래 그대로) */}
             <div className="detail-grid">
-              {!c.menu_fixed && (
+              {/* 메뉴도 사진도 없으면 사진 칸 없이 '메뉴 준비 중'만 보여 준다 */}
+              {!c.menu_fixed && (meal?.items.length || meal?.note || meal?.photo_url || meal?.photos?.length) ? (
                 <div className="detail-grid__media" style={{ paddingTop: 16 }}>
                   <MealPhoto key={mealType} meal={meal} className="detail-photo" swipe />
                 </div>
-              )}
+              ) : null}
               <div>
                 <div className="meta-row" style={{ paddingTop: 16 }}>
                   {status && <span className={status.open ? 'meta-row__open' : 'meta-row__closed'}>{status.text}</span>}

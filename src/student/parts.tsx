@@ -158,16 +158,10 @@ export function MenuCards({ items }: { items: MenuItem[] }) {
 export function EmptyMenu({ closed, small }: { closed: boolean; small?: boolean }) {
   return (
     <div className={`empty-menu${small ? ' empty-menu--small' : ''}`}>
-      <svg className="empty-menu__art" viewBox="0 0 64 64" aria-hidden="true">
-        <circle cx="32" cy="32" r="32" fill="var(--brand-soft)" />
-        <path d="M18 40a14 14 0 0 1 28 0" fill="none" stroke="var(--brand)" strokeWidth="3" />
-        <path d="M14 42h36" stroke="var(--brand)" strokeWidth="3" strokeLinecap="round" />
-        <circle cx="32" cy="23" r="2.5" fill="var(--brand)" />
-      </svg>
-      <div>
-        <p className="empty-menu__title">{t(closed ? '오늘은 쉬는 날이에요' : '메뉴 준비 중이에요')}</p>
-        <p className="empty-menu__sub">{t(closed ? '다음 운영일에 다시 찾아와 주세요' : '식당에서 메뉴를 올리면 바로 보여요')}</p>
-      </div>
+      {/* 주간 메뉴의 '메뉴 없는 날'과 같은 회색 눈 감은 요리사 제밥이 */}
+      <Jebap sad />
+      <p className="empty-menu__title">{t(closed ? '오늘은 쉬는 날이에요' : '메뉴 준비 중이에요')}</p>
+      <p className="empty-menu__sub">{t(closed ? '다음 운영일에 다시 찾아와 주세요' : '식당에서 메뉴를 올리면 바로 보여요')}</p>
     </div>
   );
 }
