@@ -48,16 +48,16 @@ export function Jebap({ chef, sad, ai, className }: { chef?: boolean; sad?: bool
           ) : ai ? (
             // 눈동자 + 별. 깜빡일 때 흰자는 그대로 두고 눈동자만 가는 선으로 눌린다 (피그마 '눈감은제밥이')
             <g className="jebap__pupils">
-              <ellipse className="jebap__dark" cx="64.4" cy="71" rx="8.2" ry="10.6" />
-              <ellipse className="jebap__dark" cx="86.4" cy="71" rx="8.2" ry="10.6" />
+              <ellipse className="jebap__dark jebap__pupil" cx="64.4" cy="71" rx="8.2" ry="10.6" />
+              <ellipse className="jebap__dark jebap__pupil" cx="86.4" cy="71" rx="8.2" ry="10.6" />
               {/* 눈동자 속 반짝이는 별 (눈을 감으면 사라진다) */}
               <path className="jebap__cut jebap__star" d="M94.4348 70.5652C92.5855 70.4081 86.2174 70.5652 86.2174 81.1304C86.2174 70.5652 82.5855 70.5652 78 70.5652C84.5855 70.5652 86.2174 67.2742 86.2174 60C86.1526 62.2742 86.2174 70.5652 94.4348 70.5652Z" />
               <path className="jebap__cut jebap__star" d="M72.4348 70.5652C70.5855 70.4081 64.2174 70.5652 64.2174 81.1304C64.2174 70.5652 60.5855 70.5652 56 70.5652C62.5855 70.5652 64.2174 67.2742 64.2174 60C64.1526 62.2742 64.2174 70.5652 72.4348 70.5652Z" />
             </g>
           ) : (
             <>
-              <ellipse className="jebap__dark" cx="64.1" cy="69.8" rx="8.2" ry="10.6" />
-              <ellipse className="jebap__dark" cx="86.4" cy="71" rx="8.2" ry="10.6" />
+              <ellipse className="jebap__dark jebap__pupil" cx="64.1" cy="69.8" rx="8.2" ry="10.6" />
+              <ellipse className="jebap__dark jebap__pupil" cx="86.4" cy="71" rx="8.2" ry="10.6" />
             </>
           )}
         </g>

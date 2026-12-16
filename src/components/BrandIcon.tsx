@@ -1,6 +1,6 @@
 /**
  * JBOB 로고 앞 제밥이 (피그마 'Group 21', 파비콘 public/favicon.svg 와 같은 그림).
- * 몸은 글자색(브랜드색), 숟가락·눈동자는 진한 색, 흰자는 바탕색
+ * 몸은 글자색(브랜드색), 숟가락은 글자색(다크모드에선 밝게), 흰자·눈동자는 늘 흰색·검은색
  */
 export function BrandIcon({ className }: { className?: string }) {
   return (
@@ -19,8 +19,8 @@ export function BrandIcon({ className }: { className?: string }) {
       <circle cx="116.65" cy="55.6907" r="27.8454" />
       <ellipse cx="63.2609" cy="59.2826" rx="15.2609" ry="19.3696" className="brand-icon__white" />
       <ellipse cx="86.7391" cy="60.4565" rx="15.2609" ry="19.3696" className="brand-icon__white" />
-      <ellipse cx="64.1318" cy="58.6957" rx="8.21739" ry="10.5652" className="brand-icon__dark" />
-      <ellipse cx="86.4363" cy="59.8696" rx="8.21739" ry="10.5652" className="brand-icon__dark" />
+      <ellipse cx="64.1318" cy="58.6957" rx="8.21739" ry="10.5652" className="brand-icon__pupil" />
+      <ellipse cx="86.4363" cy="59.8696" rx="8.21739" ry="10.5652" className="brand-icon__pupil" />
       <path d="M150.012 74.5579L133.571 128.31C132.736 131.038 129.886 132.718 127.077 131.969C124.166 131.185 122.479 128.171 123.353 125.319L139.829 71.4429C140.684 68.6405 140.166 65.6331 138.496 63.1871C134.928 57.9029 133.878 50.0557 136.282 42.1913C139.958 30.1697 150.334 22.7006 159.45 25.488C168.562 28.2741 172.986 40.2729 169.309 52.2919C166.905 60.1562 161.646 66.0756 155.738 68.4333C154.384 68.958 153.165 69.7813 152.174 70.8419C151.182 71.9026 150.444 73.1718 150.012 74.5579Z" className="brand-icon__dark" />
       <circle cx="131.814" cy="96.7191" r="18.8144" />
     </svg>
