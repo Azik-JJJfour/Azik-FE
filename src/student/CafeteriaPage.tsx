@@ -76,7 +76,7 @@ export default function CafeteriaPage() {
                   <button
                     key={m.meal_type}
                     type="button"
-                    // 품절 메뉴가 있는 끼니는 '품절' 글자 대신 칩을 빨갛게 (글자가 붙으면 칩이 두 줄로 밀린다)
+                    // 품절 메뉴가 있는 끼니는 '품절' 글자 대신 칩 오른쪽 위에 빨간 점 (글자가 붙으면 칩이 두 줄로 밀린다)
                     className={`chip${m.items.some((i) => i.sold_out) ? ' chip--soldout' : ''}`}
                     aria-pressed={m.meal_type === mealType}
                     aria-label={m.items.some((i) => i.sold_out) ? `${mealWord(m.meal_type, c?.meal_types)}, ${t('품절 있음')}` : undefined}
