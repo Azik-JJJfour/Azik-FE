@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { t } from '../lib/i18n';
 
 /** 이만큼(px) 끌어내리면 놓았을 때 새로 불러온다 */
 const READY = 80;
@@ -81,7 +82,7 @@ export default function PullToRefresh({ onRefresh }: { onRefresh: () => Promise<
           <span className={`ptr__bowl${ready || busy ? ' is-ready' : ''}`} style={{ opacity: grow, transform: `scale(${0.55 + 0.45 * grow})` }}>
             <Bowl />
           </span>
-          <p className="ptr__label">{busy ? '불러오는 중' : ready ? '놓으면 새로 불러와요' : '당겨서 새로고침'}</p>
+          <p className="ptr__label">{t(busy ? '불러오는 중' : ready ? '놓으면 새로 불러와요' : '당겨서 새로고침')}</p>
         </div>
       )}
     </div>

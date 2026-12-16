@@ -2,6 +2,7 @@ import type { Cafeteria, CafeteriaMenus, CafeteriaStatus, Meal, MealHour, MealTy
 import { mealName } from './types';
 import { hhmmOf, isoWeekday, kstDate, kstHHMM, now, toMin } from './time';
 import { euroRo } from '../lib/josa';
+import { lang, t, t as translate, tr } from '../lib/i18n';
 
 /** 운영 시간 계산에 필요한 식당 정보 (학생 목록·식당 로그인 응답 공통) */
 type Hours = Pick<Cafeteria, 'meal_types' | 'meal_hours' | 'close_time'>;
@@ -25,7 +26,7 @@ export function hoursOf(c: Hours, meal: MealType, date: string = kstDate()): Mea
 
 /** "11:40~13:30", 안내가 있으면 "11:00~14:30 · 식권 14:00 마감" */
 export const hoursText = (h: MealHour | undefined, withNote = true) =>
-  h ? `${h.open}~${h.close}${withNote && h.note ? ` · ${h.note}` : ''}` : '';
+  h ? `${h.open}~${h.close}${withNote && h.note ? ` · ${tr(h.note, h.note_tr)}` : ''}` : '';
 
 /** 지금 그 끼니가 운영 중 · 운영 전 · 끝남 · 오늘 안 함 */
 export function mealState(c: Hours, meal: MealType, d: Date = now()): MealState {
@@ -57,20 +58,20 @@ export function statusAt(c: Hours, d: Date = now()): CafeteriaStatus {
 /** 상태 한 줄: "중식 13:30까지" / "석식 17:00부터" / "운영 종료" / "오늘 휴무" */
 export function statusText(c: Hours, d: Date = now()): string {
   const today = todaysMeals(c, d);
-  if (!today.length) return '오늘 휴무';
+  if (!today.length) return t('오늘 휴무');
   const open = today.find((m) => mealState(c, m, d) === 'open');
-  if (open) return `${mealName(open, c.meal_types)} ${hoursOf(c, open, kstDate(d))!.close}까지`;
+  if (open) return t('{meal} {time}까지', { meal: mealName(open, c.meal_types), time: hoursOf(c, open, kstDate(d))!.close });
   const next = today.find((m) => mealState(c, m, d) === 'upcoming');
-  if (next) return `${mealName(next, c.meal_types)} ${hoursOf(c, next, kstDate(d))!.open}부터`;
-  return '운영 종료';
+  if (next) return t('{meal} {time}부터', { meal: mealName(next, c.meal_types), time: hoursOf(c, next, kstDate(d))!.open });
+  return t('운영 종료');
 }
 
 /** 운영 중이 아닐 때 언제 여는지: "석식 17:00 오픈" / "오늘 운영 종료" / "오늘은 쉬어요" (홈 카드 사진 위에) */
 export function nextOpenText(c: Hours, d: Date = now()): string {
   const today = todaysMeals(c, d);
-  if (!today.length) return '오늘은 쉬어요';
+  if (!today.length) return t('오늘은 쉬어요');
   const next = today.find((m) => mealState(c, m, d) === 'upcoming');
-  return next ? `${mealName(next, c.meal_types)} ${hoursOf(c, next, kstDate(d))!.open} 오픈` : '오늘 운영 종료';
+  return next ? t('{meal} {time} 오픈', { meal: mealName(next, c.meal_types), time: hoursOf(c, next, kstDate(d))!.open }) : t('오늘 운영 종료');
 }
 
 /** 홈에서 식당 순서: 운영 중 → 곧 여는 곳(이른 순) → 오늘 끝났거나 쉬는 곳 */
@@ -84,31 +85,36 @@ export function openOrder(c: Hours, d: Date = now()): string {
 export function mealStatusText(c: Hours, meal: MealType, d: Date = now()): { open: boolean; text: string } {
   const st = mealState(c, meal, d);
   const h = hoursText(hoursOf(c, meal, kstDate(d)));
-  if (st === 'off') return { open: false, text: '오늘은 안 해요' };
-  return { open: st === 'open', text: `${st === 'open' ? '운영 중' : st === 'upcoming' ? '운영 전' : '운영 종료'} ${h}` };
+  if (st === 'off') return { open: false, text: t('오늘은 안 해요') };
+  return { open: st === 'open', text: `${t(st === 'open' ? '운영 중' : st === 'upcoming' ? '운영 전' : '운영 종료')} ${h}` };
 }
 
 /** 상단 바에 쓰는 때 이름: "아침" / "점심" / "저녁" */
 export function partOfDay(d: Date = now()): string {
   const t = toMin(kstHHMM(d));
-  return t < toMin('10:00') ? '아침' : t < toMin('15:00') ? '점심' : '저녁';
+  return translate(t < toMin('10:00') ? '아침' : t < toMin('15:00') ? '점심' : '저녁');
 }
 
 export const mealLabel = (m: MealType, mealTypes?: readonly MealType[]) => mealName(m, mealTypes);
 
 /** 품절 공지 문구. api-spec: 품절 공지는 화면이 sold_out 으로 만든다. 대체 메뉴가 없으면 "떡갈비 품절"만 */
 export function noticeText(name: string, substitute: string | null): string {
-  return substitute ? `${name} 품절, ${euroRo(substitute)} 대체해요` : `${name} 품절`;
+  if (lang() === 'ko') return substitute ? `${name} 품절, ${euroRo(substitute)} 대체해요` : `${name} 품절`;
+  return substitute ? t('{name} 품절, {sub} 대체해요', { name, sub: substitute }) : t('{name} 품절', { name });
 }
 
 /** 학생에게 보여줄 긴급공지를 시각 순으로: 식당이 끼니 전체에 쓴 공지 + 품절(대체 메뉴) */
 export function noticesOf(meal: Meal | undefined): { key: string; time: string; text: string }[] {
   if (!meal) return [];
   return [
-    ...meal.notices.map((n) => ({ key: `n${n.id}`, at: n.at, text: n.content })),
+    ...meal.notices.map((n) => ({ key: `n${n.id}`, at: n.at, text: tr(n.content, n.content_tr) })),
     ...meal.items
       .filter((i) => i.sold_out)
-      .map((i) => ({ key: `s${i.id}`, at: i.sold_out!.at, text: noticeText(i.name, i.sold_out!.substitute) })),
+      .map((i) => ({
+        key: `s${i.id}`,
+        at: i.sold_out!.at,
+        text: noticeText(tr(i.name, i.name_tr), i.sold_out!.substitute && tr(i.sold_out!.substitute, i.sold_out!.substitute_tr)),
+      })),
   ]
     .sort((a, b) => a.at.localeCompare(b.at))
     .map((n) => ({ key: n.key, time: hhmmOf(n.at), text: n.text }));

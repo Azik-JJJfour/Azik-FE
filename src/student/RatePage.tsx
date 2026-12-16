@@ -4,6 +4,7 @@ import { api } from '../api/client';
 import { dateLabel, kstDate } from '../api/time';
 import { mealName, type MealType, type MenuItem } from '../api/types';
 import { Icon } from '../components/icons';
+import { lang, t, tr } from '../lib/i18n';
 import { TabBar, TopBar, useSnackbar } from '../components/ui';
 import { markRated, menusOf, STUDENT_TABS, TODAY, useMenus } from './data';
 
@@ -22,6 +23,13 @@ function verdict(r: Rating): string {
   if (r.vote === 'good') return '좋아요';
   const reasons = r.reasons.map((x) => (x === '기타' && r.etc.trim() ? `기타: ${r.etc.trim()}` : x));
   return ['아쉬워요', ...reasons].join(', ');
+}
+
+/** 보낸 뒤 화면에 보여줄 평가 (고른 언어로). 식당에 보내는 글은 늘 한국어(verdict) */
+function shownVerdict(r: Rating): string {
+  if (r.vote === 'good') return t('좋아요');
+  const reasons = r.reasons.map((x) => (x === '기타' && r.etc.trim() ? t('기타: {text}', { text: r.etc.trim() }) : t(x)));
+  return [t('아쉬워요'), ...reasons].join(', ');
 }
 
 /**
@@ -69,7 +77,7 @@ export default function RatePage() {
       markRated(id, meal);
       setSent(true);
     } catch (e) {
-      snack.show(e instanceof Error ? e.message : '보내지 못했어요. 잠시 뒤 다시 해 주세요.');
+      snack.show(e instanceof Error && lang() === 'ko' ? e.message : t('보내지 못했어요. 잠시 뒤 다시 해 주세요.'));
     } finally {
       setSending(false);
     }
@@ -78,17 +86,17 @@ export default function RatePage() {
   if (sent) {
     return (
       <div className="screen">
-        <TopBar title="메뉴 평가" closeTo={back} />
+        <TopBar title={t('메뉴 평가')} closeTo={back} />
         <div className="done">
           <Icon name="checkCircle" />
-          <p className="done__title">평가를 보냈어요</p>
-          <p className="done__sub">식당에 그대로 전달할게요</p>
+          <p className="done__title">{t('평가를 보냈어요')}</p>
+          <p className="done__sub">{t('식당에 그대로 전달할게요')}</p>
           {rated.length > 0 && (
             <div className="summary">
               {rated.map((i) => (
                 <div key={i.id} className={`summary__row${ratings[i.id].vote === 'bad' ? ' summary__row--bad' : ''}`}>
-                  <span>{i.name}</span>
-                  <span>{verdict(ratings[i.id])}</span>
+                  <span>{tr(i.name, i.name_tr)}</span>
+                  <span>{shownVerdict(ratings[i.id])}</span>
                 </div>
               ))}
             </div>
@@ -96,7 +104,7 @@ export default function RatePage() {
         </div>
         <div className="bottom-cta">
           <Link to="/" className="btn btn--primary">
-            홈으로
+            {t('홈으로')}
           </Link>
         </div>
         <TabBar tabs={STUDENT_TABS} wideOnly />
@@ -106,13 +114,11 @@ export default function RatePage() {
 
   return (
     <div className="screen">
-      <TopBar title="메뉴 평가" closeTo={back} />
+      <TopBar title={t('메뉴 평가')} closeTo={back} />
       <div className="screen__body">
         <div className="rate-intro">
-          <p>
-            {c?.name}, {dateLabel(kstDate())} {mealName(meal, c?.meal_types)}
-          </p>
-          <h2>오늘 {mealName(meal, c?.meal_types)} 어땠나요?</h2>
+          <p>{t('{cafe}, {date} {meal}', { cafe: c ? tr(c.name, c.name_tr) : '', date: dateLabel(kstDate()), meal: mealName(meal, c?.meal_types) })}</p>
+          <h2>{t('오늘 {meal} 어땠나요?', { meal: mealName(meal, c?.meal_types) })}</h2>
         </div>
 
         {items.map((i) => {
@@ -121,21 +127,21 @@ export default function RatePage() {
             <div key={i.id} className="rate-item">
               <div className="rate-item__row">
                 <span className="rate-item__name">
-                  {breakAfterAmp(i.name)}
-                  {i.sold_out && <small>지금은 품절이에요</small>}
+                  {breakAfterAmp(tr(i.name, i.name_tr))}
+                  {i.sold_out && <small>{t('지금은 품절이에요')}</small>}
                 </span>
                 <button type="button" className="rate-btn" aria-pressed={r?.vote === 'good'} onClick={() => vote(i.id, 'good')}>
                   <Icon name="thumbsUp" />
-                  좋아요
+                  {t('좋아요')}
                 </button>
                 <button type="button" className="rate-btn" aria-pressed={r?.vote === 'bad'} onClick={() => vote(i.id, 'bad')}>
                   <Icon name="thumbsDown" />
-                  아쉬워요
+                  {t('아쉬워요')}
                 </button>
               </div>
               {r?.vote === 'bad' && (
                 <div className="reasons">
-                  <p className="section-label">어떤 점이 아쉬웠나요? (선택)</p>
+                  <p className="section-label">{t('어떤 점이 아쉬웠나요? (선택)')}</p>
                   <div className="chips">
                     {REASONS.map((x) => (
                       <button
@@ -145,7 +151,7 @@ export default function RatePage() {
                         aria-pressed={r.reasons.includes(x)}
                         onClick={() => toggleReason(i.id, x)}
                       >
-                        {x}
+                        {t(x)}
                       </button>
                     ))}
                   </div>
@@ -153,7 +159,7 @@ export default function RatePage() {
                     <input
                       className="input"
                       style={{ height: 48 }}
-                      placeholder="아쉬운 점을 적어주세요"
+                      placeholder={t('아쉬운 점을 적어주세요')}
                       maxLength={100}
                       value={r.etc}
                       onChange={(e) => patch(i.id, { etc: e.target.value })}
@@ -166,24 +172,24 @@ export default function RatePage() {
         })}
 
         <label style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 24 }}>
-          <span className="section-label">먹고 싶은 메뉴 (선택)</span>
+          <span className="section-label">{t('먹고 싶은 메뉴 (선택)')}</span>
           <input
             className="input"
             maxLength={50}
-            placeholder="예: 마라탕, 돈가스"
+            placeholder={t('예: 마라탕, 돈가스')}
             value={wish}
             onChange={(e) => setWish(e.target.value)}
           />
-          <span className="field-hint">여러 개면 쉼표로 나눠 주세요. 식당이 식단을 짤 때 참고해요</span>
+          <span className="field-hint">{t('여러 개면 쉼표로 나눠 주세요. 식당이 식단을 짤 때 참고해요')}</span>
         </label>
 
         <label style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 24 }}>
-          <span className="section-label">하고 싶은 말 (선택)</span>
+          <span className="section-label">{t('하고 싶은 말 (선택)')}</span>
           <textarea
             className="textarea"
             rows={2}
             maxLength={300}
-            placeholder="식당에 전하고 싶은 말을 남겨주세요"
+            placeholder={t('식당에 전하고 싶은 말을 남겨주세요')}
             value={comment}
             onChange={(e) => setComment(e.target.value)}
           />
@@ -191,7 +197,7 @@ export default function RatePage() {
       </div>
       <div className="bottom-cta">
         <button type="button" className="btn btn--primary" disabled={!canSend || sending} onClick={send}>
-          {sending ? '보내는 중' : '평가 보내기'}
+          {t(sending ? '보내는 중' : '평가 보내기')}
         </button>
       </div>
       {snack.node}

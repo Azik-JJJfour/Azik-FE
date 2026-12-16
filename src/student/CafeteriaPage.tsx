@@ -6,7 +6,8 @@ import { Icon } from '../components/icons';
 import { Segmented, TabBar, TopBar } from '../components/ui';
 import { isRated, menusOf, STUDENT_TABS, TODAY, useMenus } from './data';
 import { fixedPhotoOf } from './fixedPhotos';
-import { EmptyMenu, MealPhoto, Notices, SoldOutBadge } from './parts';
+import { t, tr } from '../lib/i18n';
+import { AiTranslatedNote, EmptyMenu, MealPhoto, MenuName, Notices, SoldOutBadge } from './parts';
 import { PhotoModal } from './PhotoModal';
 import WeekView from './WeekView';
 
@@ -32,29 +33,30 @@ export default function CafeteriaPage() {
   if (data && !c) {
     return (
       <div className="screen">
-        <TopBar title="식당" backTo="/" />
-        <p className="empty">없는 식당이에요.</p>
+        <TopBar title={t('식당')} backTo="/" />
+        <p className="empty">{t('없는 식당이에요.')}</p>
       </div>
     );
   }
 
   const status = c && mealType ? mealStatusText(c, mealType) : null;
-  const price = c && mealType ? hoursOf(c, mealType)?.price_label : null;
+  const hours = c && mealType ? hoursOf(c, mealType) : undefined;
+  const price = hours?.price_label ? tr(hours.price_label, hours.price_label_tr) : null;
   const rated = c && mealType && isRated(c.id, mealType);
 
   return (
     <div className="screen">
       {/* 교수회관처럼 위치가 이름과 같으면 한 번만 */}
-      <TopBar title={c?.name ?? ''} backTo="/" meta={c?.location && c.location !== c.name ? c.location : undefined} />
+      <TopBar title={c ? tr(c.name, c.name_tr) : ''} backTo="/" meta={c?.location && c.location !== c.name ? tr(c.location, c.location_tr) : undefined} />
       <div className="screen__body screen__body--tight screen__body--wide">
         {c && !c.menu_fixed && (
           <Segmented
-            label="보기"
+            label={t('보기')}
             value={tab}
             onChange={(v) => set('tab', v)}
             options={[
-              { value: 'today', label: '오늘' },
-              { value: 'week', label: '주간' },
+              { value: 'today', label: t('오늘') },
+              { value: 'week', label: t('주간') },
             ]}
           />
         )}
@@ -94,48 +96,50 @@ export default function CafeteriaPage() {
                 <div style={{ padding: '8px 0 4px' }}>
                   <Notices meal={meal} />
                 </div>
-                {data && !meal?.items.length && !meal?.note && <EmptyMenu closed={statusText(c) === '오늘 휴무'} />}
+                {data && !meal?.items.length && !meal?.note && <EmptyMenu closed={statusText(c) === t('오늘 휴무')} />}
                 {meal &&
                   byCorner(meal.items).map((g) => (
                     <div key={g.corner ?? '-'}>
-                      {g.corner && <p className="section-label corner-label">{g.corner}</p>}
+                      {g.corner && <p className="section-label corner-label">{tr(g.corner, g.items[0].corner_tr)}</p>}
                       {g.items.map((i) => (
                         <div key={i.id} className="row">
                           {fixedPhotoOf(i) && (
                             <button
                               type="button"
                               className={`row__thumb${i.sold_out ? ' row__thumb--soldout' : ''}`}
-                              aria-label={`${i.name} 사진 크게 보기`}
+                              aria-label={t('{name} 사진 크게 보기', { name: tr(i.name, i.name_tr) })}
                               onClick={() => setViewing(meal.items.filter((x) => fixedPhotoOf(x)).findIndex((x) => x.id === i.id))}
                             >
                               <img src={fixedPhotoOf(i)} alt="" loading="lazy" decoding="async" />
                             </button>
                           )}
                           <span className="row__name">
-                            <span className={i.sold_out ? 'row__name--soldout' : undefined}>{i.name}</span>
-                            {i.sold_out && (
-                              <span className="row__badge">
-                                <SoldOutBadge />
-                              </span>
-                            )}
+                            <MenuName item={i} soldOutClass="row__name--soldout">
+                              {i.sold_out && (
+                                <span className="row__badge">
+                                  <SoldOutBadge />
+                                </span>
+                              )}
+                            </MenuName>
                           </span>
                         </div>
                       ))}
                     </div>
                   ))}
+                {!!meal?.items.length && <AiTranslatedNote />}
                 {(c.directions || !!c.info?.length) && (
                   <div className="cafe-info">
                     {c.directions && (
                       <p>
-                        <b>찾아오는 길</b> {c.directions}
+                        <b>{t('찾아오는 길')}</b> {tr(c.directions, c.directions_tr)}
                       </p>
                     )}
                     {!!c.info?.length && (
                       <>
-                        <b>이용 안내</b>
+                        <b>{t('이용 안내')}</b>
                         <ul>
-                          {c.info.map((line) => (
-                            <li key={line}>{line}</li>
+                          {c.info.map((line, n) => (
+                            <li key={line}>{tr(line, c.info_tr?.[n])}</li>
                           ))}
                         </ul>
                       </>
@@ -152,7 +156,7 @@ export default function CafeteriaPage() {
         <PhotoModal
           photos={meal.items.flatMap((i) => {
             const url = fixedPhotoOf(i);
-            return url ? [{ id: i.id, url, alt: `${i.name} 예시 사진`, title: i.name, sub: '예시 사진' }] : [];
+            return url ? [{ id: i.id, url, alt: t('{name} 예시 사진', { name: tr(i.name, i.name_tr) }), title: tr(i.name, i.name_tr), sub: t('예시 사진') }] : [];
           })}
           start={viewing}
           ratio="4 / 3"
@@ -169,10 +173,10 @@ export default function CafeteriaPage() {
             {rated ? (
               <>
                 <Icon name="check" />
-                평가 남김, 수정하기
+                {t('평가 남김, 수정하기')}
               </>
             ) : (
-              `오늘 ${mealName(mealType, c?.meal_types)} 평가하기`
+              t('오늘 {meal} 평가하기', { meal: mealName(mealType, c?.meal_types) })
             )}
           </Link>
         </div>

@@ -22,6 +22,35 @@ import type {
 } from './types';
 import { addDays, isoWeekday, kstDate, kstISO } from './time';
 import { loadSession } from '../owner/session';
+import type { ForeignLang } from '../lib/i18n';
+
+/** 가짜 번역 (서버 없이 다국어 화면을 볼 때). 진짜 서버는 AI가 모든 메뉴를 번역한다. 없는 글은 null */
+/** [en, zh, ja, 영어 설명, 로마자] */
+const MOCK_TR: Record<string, [string, string, string, string?, string?]> = {
+  교수회관: ['Faculty Hall', '教授会馆', '教授会館'],
+  '6호관': ['Dorm 6', '6号馆', '6号館'],
+  '1호관': ['Dorm 1', '1号馆', '1号館'],
+  백두관: ['Baekdu Hall', '白头馆', '白頭館'],
+  간짜장: ['Ganjjajang', '干炸酱面', 'カンチャジャン', 'Noodles in a thick stir-fried black bean sauce.', 'Ganjjajang'],
+  짬뽕국: ['Jjamppong Soup', '炒码汤', 'チャンポンスープ', 'Spicy seafood and vegetable soup.', 'Jjamppongguk'],
+  수제흑돈탕수육: ['Black Pork Sweet and Sour', '手工黑猪糖醋肉', '黒豚の酢豚', 'Crispy fried Jeju black pork with sweet and sour sauce.', 'Sujeheukdon Tangsuyuk'],
+  추가밥: ['Extra Rice', '加饭', 'ご飯おかわり', 'An extra bowl of steamed rice.', 'Chugabap'],
+  '그린샐러드&드레싱': ['Green Salad', '蔬菜沙拉', 'グリーンサラダ', 'Fresh greens with dressing.', 'Geurin Saelleodeu & Deuresing'],
+  백미밥: ['Steamed Rice', '白米饭', '白ご飯', 'Plain steamed white rice.', 'Baengmibap'],
+  배추김치: ['Kimchi', '辣白菜', 'キムチ', 'Fermented spicy napa cabbage.', 'Baechu Kimchi'],
+  // 교수회관은 메뉴판의 공식 이름 (서버 app/i18n.py OFFICIAL 과 같다)
+  돌담아래순두부: ['Soft Tofu Stew', '石墙下软豆腐汤', '石垣の下のスンドゥブ', 'Spicy soft tofu stew topped with an egg.', 'Doldam Arae Sundubu'],
+  제주도새기국밥: ['Jeju Pork Soup with Rice', '济州猪肉汤饭', 'チェジュ豚肉クッパ', 'Rice in a rich pork broth topped with chives.', 'Jeju Dosaegi Gukbap'],
+  '장인떡만둣국(고기)': ['Artisan Rice Cake and Meat Dumpling Soup', '匠人年糕饺子汤（肉）', '職人のトックマンドゥクク（肉）', 'Rice cake and meat dumpling soup with egg and seaweed.', 'Jangin Tteok-mandutguk (Gogi)'],
+  '장인떡만둣국(김치)': ['Artisan Rice Cake and Kimchi Dumpling Soup', '匠人年糕饺子汤（泡菜）', '職人のトックマンドゥクク（キムチ）', 'Spicy rice cake and kimchi dumpling soup.', 'Jangin Tteok-mandutguk (Kimchi)'],
+  제주돔베고기국수: ['Jeju Pork Noodle Soup', '济州白切肉面', 'チェジュドムベ肉(ゆで豚)そうめん', 'Noodles in pork broth topped with sliced boiled pork.', 'Jeju Dombegogi Guksu'],
+  들기름비빔국수: ['Noodles with Perilla Oil', '苏子油拌面', 'えごま油ビビン麺', 'Noodles tossed in perilla oil with egg and seaweed. No pork.', 'Deulgireum Bibimguksu'],
+  '돌담 밥상': ['Doldam Rice Table', '石墙饭桌', '石垣のごはん'],
+  '돌담 국수': ['Doldam Noodles', '石墙面', '石垣の麺'],
+};
+const LANG_AT: Record<ForeignLang, 0 | 1 | 2> = { en: 0, zh: 1, ja: 2 };
+const mockTr = (ko: string, lang: ForeignLang) => MOCK_TR[ko]?.[LANG_AT[lang]] ?? null;
+const mockDesc = (ko: string, lang: ForeignLang) => (lang === "en" ? (MOCK_TR[ko]?.[3] ?? null) : null); // 가짜 설명은 영어만
 
 // v3: 끼니별 운영 시간·메뉴 코너·사진 시각이 생겨 저장 모양이 바뀌었다
 const STORAGE_KEY = 'jbob-mock-v4';
@@ -231,8 +260,8 @@ export const mockApi = {
   // ---------- 학생 (로그인 없음) ----------
 
   /** GET /api/cafeterias */
-  async getCafeterias(): Promise<Cafeteria[]> {
-    return delay(CAFETERIAS);
+  async getCafeterias(lang?: ForeignLang): Promise<Cafeteria[]> {
+    return delay(lang ? CAFETERIAS.map((c) => ({ ...c, name_tr: mockTr(c.name, lang) })) : CAFETERIAS);
   },
 
   /** GET /api/menus — 백엔드 get_menus 와 같은 규칙 */
@@ -263,11 +292,14 @@ export const mockApi = {
               photos: photosAt(s, `${c.id}|${d}|${mt}`),
               photo_url: photosAt(s, `${c.id}|${d}|${mt}`)[0]?.url ?? null,
               photo_uploaded_at: photosAt(s, `${c.id}|${d}|${mt}`)[0]?.at ?? null,
-              items: todays.map((i) => ({ id: i.id, name: i.name, corner: i.corner, fixed: i.date === null, sold_out: s.soldOuts[`${i.id}|${d}`] ?? null })),
+              items: todays.map((i) => ({
+                id: i.id, name: i.name, corner: i.corner, fixed: i.date === null, sold_out: s.soldOuts[`${i.id}|${d}`] ?? null,
+                ...(p.lang && { name_tr: mockTr(i.name, p.lang), name_roman: MOCK_TR[i.name]?.[4] ?? null, description: mockDesc(i.name, p.lang), corner_tr: i.corner && mockTr(i.corner, p.lang) }),
+              })),
             };
           })
           .filter((m) => m.items.length || m.photo_url || m.note || m.notices.length);
-        return { id: c.id, name: c.name, meals };
+        return { id: c.id, name: c.name, ...(p.lang && { name_tr: mockTr(c.name, p.lang) }), meals };
       });
       days.push({ date: d, cafeterias });
     }

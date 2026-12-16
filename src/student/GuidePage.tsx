@@ -1,6 +1,7 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Icon } from '../components/icons';
 import { Segmented, TabBar, TopBar, useSnackbar } from '../components/ui';
+import { t } from '../lib/i18n';
 import { STUDENT_TABS } from './data';
 
 /** 배포한 MCP 서버 주소 (.env 의 VITE_MCP_URL). 아직 없으면 복사 버튼을 끈다 */
@@ -22,7 +23,7 @@ const EXAMPLES = [
 ];
 
 /** 앱마다: 요금제, 단계. 메뉴 이름은 각 앱 도움말 기준 (Claude: Customize > Connectors, ChatGPT: Settings > Apps & Connectors) */
-const APPS: Record<App, { plan: string; steps: { title: ReactNode; desc?: ReactNode; url?: boolean; link?: { href: string; label: string } }[]; note?: string }> = {
+const APPS: Record<App, { plan: string; steps: { title: string; desc?: string; url?: boolean; link?: { href: string; label: string } }[]; note?: string }> = {
   claude: {
     plan: '무료 요금제도 돼요. 무료는 직접 추가하는 커넥터를 1개까지 쓸 수 있어요.',
     steps: [
@@ -64,61 +65,61 @@ export default function GuidePage() {
       await navigator.clipboard.writeText(text);
       snack.show(done);
     } catch {
-      snack.show('복사하지 못했어요. 길게 눌러 복사해 주세요');
+      snack.show(t('복사하지 못했어요. 길게 눌러 복사해 주세요'));
     }
   }
 
   return (
     <div className="screen">
-      <TopBar title="AI 앱에서 JBOB 쓰기" backTo="/more" />
+      <TopBar title={t('AI 앱에서 JBOB 쓰기')} backTo="/more" />
       <div className="screen__body guide">
         {/* 1. 무엇을 얻는지: 한 줄 소개와 대화 예시 */}
         <section>
-          <h2 className="guide__hero">평소 쓰는 AI 앱에서 학식을 물어보세요</h2>
-          <p className="guide__lead">Claude나 ChatGPT에 JBOB을 한 번 연결해 두면, 대화하다가 메뉴와 품절을 바로 알려줘요.</p>
-          <div className="guide-demo" aria-label="대화 예시">
-            <p className="bubble bubble--me">1시에 수업 끝나는데, 맵지 않은 걸로 점심 먹을 데 있어?</p>
-            <p className="bubble bubble--bot">6호관 중식이 1시 반까지 해요. 맵지 않은 메뉴는 이거예요. 계란말이는 방금 품절됐어요.</p>
+          <h2 className="guide__hero">{t('평소 쓰는 AI 앱에서 학식을 물어보세요')}</h2>
+          <p className="guide__lead">{t('Claude나 ChatGPT에 JBOB을 한 번 연결해 두면, 대화하다가 메뉴와 품절을 바로 알려줘요.')}</p>
+          <div className="guide-demo" aria-label={t('대화 예시')}>
+            <p className="bubble bubble--me">{t('1시에 수업 끝나는데, 맵지 않은 걸로 점심 먹을 데 있어?')}</p>
+            <p className="bubble bubble--bot">{t('6호관 중식이 1시 반까지 해요. 맵지 않은 메뉴는 이거예요. 계란말이는 방금 품절됐어요.')}</p>
             <div className="guide-demo__card">
               <p className="guide-demo__head">
-                <b>6호관 중식</b>
+                <b>{t('6호관 중식')}</b>
                 <span>11:30~13:30</span>
               </p>
               <ul>
-                <li>돈가스</li>
-                <li>된장찌개</li>
+                <li>{t('돈가스')}</li>
+                <li>{t('된장찌개')}</li>
                 <li className="is-soldout">
-                  계란말이 <span>품절</span>
+                  {t('계란말이')} <span>{t('품절')}</span>
                 </li>
               </ul>
             </div>
-            <p className="guide-demo__caption">내 상황을 말하면 AI가 JBOB에서 메뉴와 운영 시간을 찾아 골라줘요 (예시)</p>
+            <p className="guide-demo__caption">{t('내 상황을 말하면 AI가 JBOB에서 메뉴와 운영 시간을 찾아 골라줘요 (예시)')}</p>
           </div>
         </section>
 
         {/* 2. 할 수 있는 일: MCP 도구 3개 */}
         <section>
-          <h3 className="guide__title">연결하면 할 수 있는 일</h3>
+          <h3 className="guide__title">{t('연결하면 할 수 있는 일')}</h3>
           <ul className="guide-can">
             <li>
               <Icon name="tabHome" />
               <div>
-                <b>지금 문 연 식당과 품절</b>
-                <span>어디가 열었는지, 다 떨어진 메뉴는 뭔지</span>
+                <b>{t('지금 문 연 식당과 품절')}</b>
+                <span>{t('어디가 열었는지, 다 떨어진 메뉴는 뭔지')}</span>
               </div>
             </li>
             <li>
               <Icon name="tabWeek" />
               <div>
-                <b>오늘 메뉴와 이번 주 메뉴</b>
-                <span>식당 하나만, 또는 전체를 한 번에</span>
+                <b>{t('오늘 메뉴와 이번 주 메뉴')}</b>
+                <span>{t('식당 하나만, 또는 전체를 한 번에')}</span>
               </div>
             </li>
             <li>
               <Icon name="message" />
               <div>
-                <b>식당에 의견 보내기</b>
-                <span>"국이 짰다고 전해줘"라고 하면 식당에 전달돼요</span>
+                <b>{t('식당에 의견 보내기')}</b>
+                <span>{t('"국이 짰다고 전해줘"라고 하면 식당에 전달돼요')}</span>
               </div>
             </li>
           </ul>
@@ -126,19 +127,19 @@ export default function GuidePage() {
 
         {/* 3. 시작 전에 */}
         <section className="guide-before">
-          <h3 className="guide__title">시작 전에 알아두세요</h3>
+          <h3 className="guide__title">{t('시작 전에 알아두세요')}</h3>
           <ul>
-            <li>PC나 브라우저에서 한 번만 연결하면, 같은 계정의 휴대폰 앱에서도 써요.</li>
-            <li>1~2분이면 끝나요.</li>
-            <li>로그인이나 학번 같은 개인정보는 묻지 않아요.</li>
+            <li>{t('PC나 브라우저에서 한 번만 연결하면, 같은 계정의 휴대폰 앱에서도 써요.')}</li>
+            <li>{t('1~2분이면 끝나요.')}</li>
+            <li>{t('로그인이나 학번 같은 개인정보는 묻지 않아요.')}</li>
           </ul>
         </section>
 
         {/* 4. 앱별 연결 방법 */}
         <section>
-          <h3 className="guide__title">연결하는 방법</h3>
+          <h3 className="guide__title">{t('연결하는 방법')}</h3>
           <Segmented
-            label="AI 앱"
+            label={t('AI 앱')}
             value={app}
             onChange={setApp}
             options={[
@@ -146,24 +147,24 @@ export default function GuidePage() {
               { value: 'chatgpt', label: 'ChatGPT' },
             ]}
           />
-          <p className="guide__plan">{guide.plan}</p>
+          <p className="guide__plan">{t(guide.plan)}</p>
           <ol className="guide-steps">
             {guide.steps.map((s, i) => (
               <li key={i} className="guide-step">
                 <span className="step__num">{i + 1}</span>
                 <div className="guide-step__body">
-                  {s.title}
-                  {s.desc && <p>{s.desc}</p>}
+                  {t(s.title)}
+                  {s.desc && <p>{t(s.desc)}</p>}
                   {s.link && (
                     <a className="guide-step__link" href={s.link.href} target="_blank" rel="noreferrer">
-                      {s.link.label} 열기 <Icon name="chevron" />
+                      {t('{label} 열기', { label: t(s.link.label) })} <Icon name="chevron" />
                     </a>
                   )}
                   {s.url && (
                     <div className="url-box">
                       <code>{MCP_URL || 'https://(배포 후 확정)/mcp'}</code>
-                      <button type="button" onClick={() => copy(MCP_URL, '주소를 복사했어요')} disabled={!MCP_URL}>
-                        복사
+                      <button type="button" onClick={() => copy(MCP_URL, t('주소를 복사했어요'))} disabled={!MCP_URL}>
+                        {t('복사')}
                       </button>
                     </div>
                   )}
@@ -171,16 +172,16 @@ export default function GuidePage() {
               </li>
             ))}
           </ol>
-          {guide.note && <p className="guide__note">{guide.note}</p>}
+          {guide.note && <p className="guide__note">{t(guide.note)}</p>}
         </section>
 
         {/* 5. 질문 예시: 눌러서 복사 */}
         <section>
-          <h3 className="guide__title">이렇게 물어보세요</h3>
-          <p className="guide__sub">메뉴만 묻지 말고 내 상황을 같이 말해 보세요. 누르면 복사돼요.</p>
+          <h3 className="guide__title">{t('이렇게 물어보세요')}</h3>
+          <p className="guide__sub">{t('메뉴만 묻지 말고 내 상황을 같이 말해 보세요. 누르면 복사돼요.')}</p>
           <div className="suggestions guide-examples">
-            {EXAMPLES.map((q) => (
-              <button key={q} type="button" className="suggestion" onClick={() => copy(q, '질문을 복사했어요')}>
+            {EXAMPLES.map((q) => t(q)).map((q) => (
+              <button key={q} type="button" className="suggestion" onClick={() => copy(q, t('질문을 복사했어요'))}>
                 {q}
               </button>
             ))}
@@ -189,31 +190,31 @@ export default function GuidePage() {
 
         {/* 6. 자주 묻는 것 */}
         <section>
-          <h3 className="guide__title">자주 묻는 것</h3>
+          <h3 className="guide__title">{t('자주 묻는 것')}</h3>
           <div className="faq">
             <details>
               <summary>
-                휴대폰 앱에는 추가하는 메뉴가 없어요 <Icon name="chevron" />
+                {t('휴대폰 앱에는 추가하는 메뉴가 없어요')} <Icon name="chevron" />
               </summary>
-              <p>휴대폰 앱에서는 아직 직접 추가하기가 어려워요. PC나 휴대폰 브라우저로 Claude, ChatGPT 웹사이트에 들어가 연결해 주세요. 한 번 연결하면 휴대폰 앱에서도 바로 써요.</p>
+              <p>{t('휴대폰 앱에서는 아직 직접 추가하기가 어려워요. PC나 휴대폰 브라우저로 Claude, ChatGPT 웹사이트에 들어가 연결해 주세요. 한 번 연결하면 휴대폰 앱에서도 바로 써요.')}</p>
             </details>
             <details>
               <summary>
-                연결했는데 학식 얘기를 못 알아들어요 <Icon name="chevron" />
+                {t('연결했는데 학식 얘기를 못 알아들어요')} <Icon name="chevron" />
               </summary>
-              <p>새 대화를 열고 JBOB이 켜져 있는지 확인해 주세요. 질문에 "제주대 학식", "6호관"처럼 식당 이름을 넣으면 더 잘 찾아요.</p>
+              <p>{t('새 대화를 열고 JBOB이 켜져 있는지 확인해 주세요. 질문에 "제주대 학식", "6호관"처럼 식당 이름을 넣으면 더 잘 찾아요.')}</p>
             </details>
             <details>
               <summary>
-                돈이 드나요? <Icon name="chevron" />
+                {t('돈이 드나요?')} <Icon name="chevron" />
               </summary>
-              <p>JBOB은 무료예요. 다만 AI 앱 요금제에 따라 연결이 안 될 수 있어요. 위의 앱별 안내를 확인해 주세요.</p>
+              <p>{t('JBOB은 무료예요. 다만 AI 앱 요금제에 따라 연결이 안 될 수 있어요. 위의 앱별 안내를 확인해 주세요.')}</p>
             </details>
             <details>
               <summary>
-                제 대화 내용을 JBOB이 보나요? <Icon name="chevron" />
+                {t('제 대화 내용을 JBOB이 보나요?')} <Icon name="chevron" />
               </summary>
-              <p>AI가 학식 정보가 필요할 때만 JBOB에 메뉴를 물어봐요. 이름이나 학번은 받지 않고, 의견은 "전해줘"라고 할 때만 식당에 보내요.</p>
+              <p>{t('AI가 학식 정보가 필요할 때만 JBOB에 메뉴를 물어봐요. 이름이나 학번은 받지 않고, 의견은 "전해줘"라고 할 때만 식당에 보내요.')}</p>
             </details>
           </div>
         </section>

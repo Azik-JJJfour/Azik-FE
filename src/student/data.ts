@@ -4,9 +4,11 @@ import { dailyOnly } from '../api/status';
 import { addDays, isoWeekday, kstDate } from '../api/time';
 import type { Cafeteria, CafeteriaId, CafeteriaMenus, MealType, MenusQuery } from '../api/types';
 import type { TabDef } from '../components/ui';
+import { lang } from '../lib/i18n';
 import { keepFresh } from '../lib/refresh';
 
 export const STUDENT_TABS: TabDef[] = [
+  // label 은 한국어 원문. TabBar 가 고른 언어로 바꿔 보여준다
   { to: '/', label: '오늘', icon: 'tabHome', also: ['/cafeterias/'] },
   { to: '/week', label: '주간 메뉴', icon: 'tabWeek' },
   { to: '/ask', label: 'JBOB 채팅', icon: 'tabFeedback' },
@@ -72,7 +74,8 @@ function fetchMenus(key: string): Promise<MenusState> {
   // 같은 조건을 이미 받는 중이면 그 결과를 같이 기다린다 (미리 받기와 화면이 겹쳐도 한 번만 부른다)
   const running = pending.get(key);
   if (running) return running;
-  const job = Promise.all([api.getCafeterias(), api.getMenus(JSON.parse(key) as MenusQuery)])
+  const query = JSON.parse(key) as MenusQuery;
+  const job = Promise.all([api.getCafeterias(query.lang), api.getMenus(query)])
     .then(([cafeterias, menus]) => {
       const next = { key, cafeterias, days: dailyDays(cafeterias, menus.days) };
       remembered.set(key, next);
@@ -94,11 +97,17 @@ export function twoWeeks(): MenusQuery {
 
 /** 앱을 열 때 두 조건을 미리 받아 둔다. 다른 화면으로 넘어가면 기다리지 않고 바로 그린다 */
 export function warmMenus() {
-  for (const q of [TODAY, twoWeeks()]) fetchMenus(JSON.stringify(q)).catch(() => undefined);
+  for (const q of [TODAY, twoWeeks()]) fetchMenus(keyOf(q)).catch(() => undefined);
 }
 
+/** 고른 언어도 조건에 넣는다 (한국어가 아니면 서버가 번역을 붙여 준다) */
+const keyOf = (query: MenusQuery) => {
+  const l = lang();
+  return JSON.stringify(l === 'ko' ? query : { ...query, lang: l });
+};
+
 export function useMenus(query: MenusQuery) {
-  const key = JSON.stringify(query);
+  const key = keyOf(query);
   const [state, setState] = useState<MenusState | null>(null);
 
   useEffect(() => {

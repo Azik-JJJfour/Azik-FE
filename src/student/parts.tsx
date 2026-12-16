@@ -1,7 +1,8 @@
-import { Fragment, useRef, useState } from 'react';
+import { Fragment, useRef, useState, type ReactNode } from 'react';
 import { noticesOf } from '../api/status';
 import { hhmmOf } from '../api/time';
 import { MEAL_LABEL, type Meal, type MenuItem, type Photo } from '../api/types';
+import { lang, t, tr } from '../lib/i18n';
 import { fixedPhotoOf } from './fixedPhotos';
 import { PhotoArrows, PhotoModal } from './PhotoModal';
 
@@ -22,12 +23,12 @@ export function MealPhoto({ meal, className, swipe }: { meal: Meal | undefined; 
   const [index, setIndex] = useState(0);
   const [viewing, setViewing] = useState<number | null>(null);
   const track = useRef<HTMLDivElement>(null);
-  if (!photos.length) return <div className={`photo photo--empty ${className}`}>아직 사진이 올라오지 않았어요</div>;
+  if (!photos.length) return <div className={`photo photo--empty ${className}`}>{t('아직 사진이 올라오지 않았어요')}</div>;
   if (!swipe) {
     return (
       <div className={`photo ${className}`}>
-        <img src={photos[0].url} alt="배식 사진" loading="lazy" decoding="async" />
-        {photos[0].at && <span className="photo__badge">업데이트 {hhmmOf(photos[0].at)}</span>}
+        <img src={photos[0].url} alt={t('배식 사진')} loading="lazy" decoding="async" />
+        {photos[0].at && <span className="photo__badge">{t('업데이트 {time}', { time: hhmmOf(photos[0].at) })}</span>}
       </div>
     );
   }
@@ -44,16 +45,16 @@ export function MealPhoto({ meal, className, swipe }: { meal: Meal | undefined; 
         ref={track}
         className="photo-swipe__track"
         role="group"
-        aria-label={many ? `배식 사진 ${photos.length}장, 옆으로 밀어서 넘기기` : '배식 사진'}
+        aria-label={many ? t('배식 사진 {n}장, 옆으로 밀어서 넘기기', { n: photos.length }) : t('배식 사진')}
         onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
       >
         {photos.map((p, i) => (
           <button key={p.id} type="button" className="photo-swipe__item" onClick={() => setViewing(i)}>
-            <img src={p.url} alt={many ? `배식 사진 ${i + 1}, 크게 보기` : '배식 사진, 크게 보기'} loading={i ? 'lazy' : undefined} decoding="async" />
+            <img src={p.url} alt={many ? t('배식 사진 {i}, 크게 보기', { i: i + 1 }) : t('배식 사진, 크게 보기')} loading={i ? 'lazy' : undefined} decoding="async" />
           </button>
         ))}
       </div>
-      {at && <span className="photo__badge">업데이트 {hhmmOf(at)}</span>}
+      {at && <span className="photo__badge">{t('업데이트 {time}', { time: hhmmOf(at) })}</span>}
       {many && (
         <>
           <span className="photo-swipe__count">
@@ -72,9 +73,9 @@ export function MealPhoto({ meal, className, swipe }: { meal: Meal | undefined; 
           photos={photos.map((p, i) => ({
             id: p.id,
             url: p.url,
-            alt: many ? `배식 사진 ${i + 1}/${photos.length}` : '배식 사진',
-            title: meal ? `오늘의 ${MEAL_LABEL[meal.meal_type]}` : '배식 사진',
-            sub: p.at ? `업데이트 ${hhmmOf(p.at)}` : undefined,
+            alt: many ? t('배식 사진 {i}/{n}', { i: i + 1, n: photos.length }) : t('배식 사진'),
+            title: meal ? t('오늘의 {meal}', { meal: t(MEAL_LABEL[meal.meal_type]) }) : t('배식 사진'),
+            sub: p.at ? t('업데이트 {time}', { time: hhmmOf(p.at) }) : undefined,
           }))}
           start={viewing}
           ratio="3 / 4"
@@ -92,7 +93,7 @@ export function Notices({ meal }: { meal: Meal | undefined }) {
   if (!list.length && !meal?.note) return null;
   return (
     <div className="notices">
-      {meal?.note && <p className="notice">{meal.note}</p>}
+      {meal?.note && <p className="notice">{tr(meal.note, meal.note_tr)}</p>}
       {list.map((n) => (
         <p key={n.key} className="notice">
           <b>{n.time}</b>
@@ -103,17 +104,25 @@ export function Notices({ meal }: { meal: Meal | undefined }) {
   );
 }
 
-export const SoldOutBadge = () => <span className="badge-soldout">품절</span>;
+/** 다른 언어로 볼 때 붙일 한국어 읽는 법. 번역 이름과 같으면 (Ganjjajang (Ganjjajang)) 붙이지 않는다 */
+const romanOf = (i: MenuItem) =>
+  lang() !== 'ko' && i.name_tr && i.name_roman && i.name_roman.toLowerCase() !== i.name_tr.toLowerCase() ? i.name_roman : null;
 
-/** "간짜장, 짬뽕국, ~~탕수육~~ [품절] 단무지" 한 줄 메뉴 */
+export const SoldOutBadge = () => <span className="badge-soldout">{t('품절')}</span>;
+
+/**
+ * "간짜장, 짬뽕국, ~~탕수육~~ [품절] 단무지" 한 줄 메뉴.
+ * 다른 언어로 볼 때는 번역 이름 옆에 한국어 읽는 법을 붙인다 "Steamed Rice (Baengmibap)" (식당에서 말할 수 있게)
+ */
 export function InlineMenu({ items }: { items: MenuItem[] }) {
   return (
     <p className="inline-menu">
       {items.map((i, idx) => (
         <Fragment key={i.id}>
           <span className={i.sold_out ? 'is-soldout' : undefined}>
-            {i.name}
-            {!i.sold_out && idx < items.length - 1 ? ',' : ''}
+            {tr(i.name, i.name_tr)}
+            {romanOf(i) && <small className="inline-menu__roman"> ({romanOf(i)})</small>}
+            {!i.sold_out && idx < items.length - 1 ? (lang() === 'zh' || lang() === 'ja' ? '、' : ',') : ''}
           </span>
           {i.sold_out && <SoldOutBadge />}
         </Fragment>
@@ -129,8 +138,8 @@ export function MenuCards({ items }: { items: MenuItem[] }) {
       {items.map((i) => (
         <div key={i.id} className={`menu-card${i.sold_out ? ' menu-card--soldout' : ''}`}>
           {fixedPhotoOf(i) && <img className="menu-card__img" src={fixedPhotoOf(i)} alt="" loading="lazy" decoding="async" />}
-          {i.sold_out && <span className="badge-soldout badge-soldout--solid">품절</span>}
-          <span>{i.name}</span>
+          {i.sold_out && <span className="badge-soldout badge-soldout--solid">{t('품절')}</span>}
+          <span>{tr(i.name, i.name_tr)}</span>
         </div>
       ))}
     </div>
@@ -148,11 +157,35 @@ export function EmptyMenu({ closed, small }: { closed: boolean; small?: boolean 
         <circle cx="32" cy="23" r="2.5" fill="var(--brand)" />
       </svg>
       <div>
-        <p className="empty-menu__title">{closed ? '오늘은 쉬는 날이에요' : '메뉴 준비 중이에요'}</p>
-        <p className="empty-menu__sub">{closed ? '다음 운영일에 다시 찾아와 주세요' : '식당에서 메뉴를 올리면 바로 보여요'}</p>
+        <p className="empty-menu__title">{t(closed ? '오늘은 쉬는 날이에요' : '메뉴 준비 중이에요')}</p>
+        <p className="empty-menu__sub">{t(closed ? '다음 운영일에 다시 찾아와 주세요' : '식당에서 메뉴를 올리면 바로 보여요')}</p>
       </div>
     </div>
   );
 }
 
 
+
+/**
+ * 메뉴 이름. 다른 언어로 볼 때는 번역 이름 아래에 한국어 원문(읽는 법)과 어떤 음식인지 한 줄을 작게 붙인다
+ * (식당에서 한국어로 주문·확인할 수 있게). 번역이 아직 없으면 한국어만
+ */
+export function MenuName({ item, soldOutClass, children }: { item: MenuItem; soldOutClass: string; children?: ReactNode }) {
+  const translated = lang() !== 'ko' && item.name_tr;
+  return (
+    <>
+      <span className={item.sold_out ? soldOutClass : undefined}>{tr(item.name, item.name_tr)}</span>
+      {children}
+      {translated && (
+        <small className="menu-name__sub" lang="ko">
+          {item.name}
+          {romanOf(item) && <span lang="ko-Latn"> ({romanOf(item)})</span>}
+          {item.description && <span lang={lang()}> · {item.description}</span>}
+        </small>
+      )}
+    </>
+  );
+}
+
+/** 다른 언어로 볼 때 메뉴 아래에 붙이는 'AI 번역' 안내 */
+export const AiTranslatedNote = () => (lang() === 'ko' ? null : <p className="ai-note">{t('AI가 번역했어요. 실제와 다를 수 있어요')}</p>);

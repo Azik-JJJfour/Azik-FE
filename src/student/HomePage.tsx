@@ -5,6 +5,8 @@ import { dateLabel, kstDate } from '../api/time';
 import { mealName, type Cafeteria, type CafeteriaMenus, type Meal } from '../api/types';
 import { Icon } from '../components/icons';
 import { TabBar, TopBar } from '../components/ui';
+import { LangPicker } from '../components/LangPicker';
+import { t, tr } from '../lib/i18n';
 import { primeKeyboard } from '../lib/keyboard';
 import { chatRemaining, STUDENT_TABS, TODAY, useMenus } from './data';
 import { EmptyMenu, InlineMenu, MealPhoto, MenuCards, Notices } from './parts';
@@ -53,29 +55,32 @@ export default function HomePage() {
 
   return (
     <div className="screen">
-      <TopBar brand meta={`${dateLabel(kstDate())} ${partOfDay()}`} />
+      <TopBar brand meta={`${dateLabel(kstDate())} ${partOfDay()}`} action={<LangPicker />} />
       <div className="screen__body screen__body--tight screen__body--wide">
         {/* 태블릿·웹에서만: 위쪽 바 대신 인사 문구 (폰은 위쪽 바에 날짜) */}
         <div className="home-hero">
-          <p className="home-hero__date">
-            {dateLabel(kstDate())} {partOfDay()}
-          </p>
-          <h1 className="home-hero__title">오늘 {partOfDay()}, 어디서 먹을까요?</h1>
-          <p className="home-hero__sub">제주대 학생식당의 오늘 메뉴와 품절을 한눈에 봐요</p>
+          <div className="home-hero__top">
+            <p className="home-hero__date">
+              {dateLabel(kstDate())} {partOfDay()}
+            </p>
+            <LangPicker />
+          </div>
+          <h1 className="home-hero__title">{t('오늘 {part}, 어디서 먹을까요?', { part: partOfDay() })}</h1>
+          <p className="home-hero__sub">{t('제주대 학생식당의 오늘 메뉴와 품절을 한눈에 봐요')}</p>
         </div>
         <div className="home-ask" style={{ paddingBottom: 12 }}>
           <button type="button" className="ask-entry" onClick={openChat}>
             <Icon name="message" />
-            <span>JBOB에게 물어보기</span>
-            <span className="ask-entry__count">오늘 {chatRemaining()}번</span>
+            <span>{t('JBOB에게 물어보기')}</span>
+            <span className="ask-entry__count">{t('오늘 {n}번', { n: chatRemaining() })}</span>
           </button>
         </div>
-        {data?.error && <p className="empty">메뉴를 불러오지 못했어요. 잠시 뒤 다시 열어주세요.</p>}
+        {data?.error && <p className="empty">{t('메뉴를 불러오지 못했어요. 잠시 뒤 다시 열어주세요.')}</p>}
 
         {noneOpen && (
           <div className="empty-hero">
-            <p className="empty-hero__title">지금 운영 중인 식당이 없어요</p>
-            <p className="empty-hero__sub">{nextOpening(rows.map((r) => r.c)) ?? '오늘 운영은 모두 끝났어요'}</p>
+            <p className="empty-hero__title">{t('지금 운영 중인 식당이 없어요')}</p>
+            <p className="empty-hero__sub">{nextOpening(rows.map((r) => r.c)) ?? t('오늘 운영은 모두 끝났어요')}</p>
           </div>
         )}
         <div className="cafe-list">
@@ -87,15 +92,15 @@ export default function HomePage() {
         </div>
 
         {/* 태블릿·웹에서만: 카드 아래 바로가기 (폰은 하단 탭·더보기로 간다) */}
-        <nav className="home-links" aria-label="바로가기">
+        <nav className="home-links" aria-label={t('바로가기')}>
           {HOME_LINKS.map((l) => (
             <Link key={l.to} to={l.to} className="home-link">
               <span className="home-link__icon">
                 <Icon name={l.icon} />
               </span>
               <span className="home-link__text">
-                <b>{l.title}</b>
-                <span>{l.desc}</span>
+                <b>{t(l.title)}</b>
+                <span>{t(l.desc)}</span>
               </span>
               <Icon name="chevron" />
             </Link>
@@ -118,7 +123,9 @@ function nextOpening(list: Cafeteria[]): string | null {
   const next = list
     .flatMap((c) => c.meal_types.filter((m) => mealState(c, m) === 'upcoming').map((m) => ({ c, m, open: hoursOf(c, m)!.open })))
     .sort((a, b) => a.open.localeCompare(b.open))[0];
-  return next ? `${next.c.name} ${mealName(next.m, next.c.meal_types)}이 ${next.open}에 가장 먼저 열려요` : null;
+  return next
+    ? t('{cafe} {meal}이 {time}에 가장 먼저 열려요', { cafe: tr(next.c.name, next.c.name_tr), meal: mealName(next.m, next.c.meal_types), time: next.open })
+    : null;
 }
 
 function CafeCardSkeleton() {
@@ -134,7 +141,7 @@ function CafeCardSkeleton() {
 function CafeTitle({ c, open }: { c: Cafeteria; open: boolean }) {
   return (
     <div className="cafe-title">
-      <span className="cafe-title__name">{c.name}</span>
+      <span className="cafe-title__name">{tr(c.name, c.name_tr)}</span>
       {open && <span className="cafe-title__status">{statusText(c)}</span>}
     </div>
   );
@@ -146,7 +153,7 @@ function CafeCard({ c, meal }: { c: Cafeteria; meal: Meal | undefined }) {
   const empty = !meal?.items.length && !meal?.note;
   const closed = (
     <p className={`cafe-card__closed${empty ? ' cafe-card__closed--solid' : ''}`}>
-      <span>지금 운영 중이 아니에요</span>
+      <span>{t('지금 운영 중이 아니에요')}</span>
       <b>{nextOpenText(c)}</b>
     </p>
   );
@@ -156,7 +163,7 @@ function CafeCard({ c, meal }: { c: Cafeteria; meal: Meal | undefined }) {
       <Link to={to} className="cafe-card">
         {closed}
         <CafeTitle c={c} open={open} />
-        {meal && hoursOf(c, meal.meal_type)?.price_label && <p className="cafe-card__price">{hoursOf(c, meal.meal_type)!.price_label}</p>}
+        {meal && <Price c={c} meal={meal} />}
       </Link>
     );
   }
@@ -164,7 +171,7 @@ function CafeCard({ c, meal }: { c: Cafeteria; meal: Meal | undefined }) {
     <Link to={to} className="cafe-card">
       <div className={`cafe-card__media${open ? '' : ' cafe-card__media--closed'}`}>
         {empty ? (
-          <EmptyMenu closed={statusText(c) === '오늘 휴무'} small />
+          <EmptyMenu closed={statusText(c) === t('오늘 휴무')} small />
         ) : c.menu_fixed ? (
           <MenuCards items={meal.items} />
         ) : (
@@ -175,7 +182,13 @@ function CafeCard({ c, meal }: { c: Cafeteria; meal: Meal | undefined }) {
       <CafeTitle c={c} open={open} />
       <Notices meal={meal} />
       {!c.menu_fixed && !!meal?.items.length && <InlineMenu items={meal.items} />}
-      {meal && hoursOf(c, meal.meal_type)?.price_label && <p className="cafe-card__price">{hoursOf(c, meal.meal_type)!.price_label}</p>}
+      {meal && <Price c={c} meal={meal} />}
     </Link>
   );
+}
+
+/** 그 끼니 가격 "6,000원" (없으면 그리지 않는다) */
+function Price({ c, meal }: { c: Cafeteria; meal: Meal }) {
+  const h = hoursOf(c, meal.meal_type);
+  return h?.price_label ? <p className="cafe-card__price">{tr(h.price_label, h.price_label_tr)}</p> : null;
 }

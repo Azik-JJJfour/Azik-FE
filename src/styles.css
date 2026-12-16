@@ -982,3 +982,16 @@ button.notice--edit { width: 100%; text-align: left; }
   .week-col + .week-col { border-left: 1px solid var(--line); }
   .week-col > .week-meal:last-child { border-bottom: 0; }
 }
+
+/* ---------- 다국어 ---------- */
+.lang-select { position: relative; margin-left: 8px; height: 36px; display: inline-flex; align-items: center; flex-shrink: 0; color: var(--sub); }
+.lang-select > svg:first-child { position: absolute; left: 10px; pointer-events: none; }
+.lang-select__caret { position: absolute; right: 10px; pointer-events: none; }
+.lang-select select { appearance: none; height: 36px; padding: 0 28px 0 34px; border: 1px solid var(--line); border-radius: 18px; background: var(--bg, #fff); font: inherit; font-size: 13px; font-weight: 700; color: var(--sub); cursor: pointer; }
+.lang-select select:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.topbar:not(:has(.topbar__meta)) .lang-select { margin-left: auto; }
+.inline-menu__roman { font-size: 13px; color: var(--sub); }
+.home-hero__top { display: flex; align-items: center; justify-content: space-between; }
+.menu-name__sub { display: block; font-size: 13px; color: var(--sub); line-height: 1.45; text-decoration: none; }
+.week-menu__name { min-width: 0; }
+.ai-note { margin-top: 12px; font-size: 12px; color: var(--faint); line-height: 1.5; }
