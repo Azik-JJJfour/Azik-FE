@@ -884,6 +884,8 @@ button.notice--edit { width: 100%; text-align: left; }
   .tabbar__brand { height: 56px; margin-bottom: 12px; padding: 0 12px; }
   .tabbar__item { padding: 12px; }
   body:has(.tabbar) .snackbar { left: calc(50% + var(--side) / 2); }
+  /* 태블릿 홈: 식당 4곳을 2×2로 */
+  .cafe-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* 노트북·웹: 위쪽 헤더 메뉴 + 가운데 본문 */
@@ -908,8 +910,9 @@ button.notice--edit { width: 100%; text-align: left; }
   .screen:has(.tabbar) .bottom-cta:not(.ask-dock > *) { display: flex; justify-content: flex-end; }
   .screen:has(.tabbar) .bottom-cta:not(.ask-dock > *) > * { width: auto; min-width: 320px; }
 
-  .cafe-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-  .cafe-card { --media-h: 200px; }
+  /* 식당 4곳을 한 줄에 */
+  .cafe-list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .cafe-card { --media-h: 180px; }
 }
 
 /* 태블릿·웹 홈: 인사 문구 → 물어보기 → 식당 카드 → 바로가기 */
