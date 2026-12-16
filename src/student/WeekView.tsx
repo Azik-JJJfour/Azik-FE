@@ -4,7 +4,6 @@ import { hoursOf, hoursText, mealState } from '../api/status';
 import { addDays, dateLabel, isoWeekday, kstDate } from '../api/time';
 import { mealName, type Cafeteria, type MealType } from '../api/types';
 import { DayStrip } from '../components/DayStrip';
-import { Icon } from '../components/icons';
 import { t, tr } from '../lib/i18n';
 import { menusOf, twoWeeks, useMenus } from './data';
 import { AiTranslatedNote, MenuName } from './parts';
@@ -90,7 +89,6 @@ export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
             })}`}
           >
             {t('메뉴가 실제와 달라요')}
-            <Icon name="chevron" />
           </Link>
         )}
       </div>
