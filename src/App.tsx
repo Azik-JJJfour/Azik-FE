@@ -14,6 +14,7 @@ import StudentFeedbackPage from './student/FeedbackPage';
 import GuidePage from './student/GuidePage';
 import HomePage from './student/HomePage';
 import MorePage from './student/MorePage';
+import InstallPage from './student/InstallPage';
 import PrivacyPage from './student/PrivacyPage';
 import RatePage from './student/RatePage';
 import WeekPage from './student/WeekPage';
@@ -63,6 +64,7 @@ export default function App() {
         <Route path="/claude-guide" element={<GuidePage />} />
         <Route path="/ask" element={<AskPage />} />
         <Route path="/more" element={<MorePage />} />
+        <Route path="/install" element={<InstallPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
 
         {/* 식당 (대표 폰) */}

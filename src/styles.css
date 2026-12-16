@@ -712,6 +712,7 @@ a { color: inherit; text-decoration: none; }
 .guide-before li + li { margin-top: 4px; }
 /* 연결 단계 */
 .guide-steps { display: flex; flex-direction: column; gap: 20px; padding-top: 16px; }
+.segmented + .guide-steps { margin-top: 20px; } /* 홈 화면에 추가하기: 휴대폰 고르기 바로 아래 */
 .guide-step__link { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; margin-top: 4px; color: var(--brand); font-size: 14px; font-weight: 700; }
 .guide-examples { padding-top: 12px; }
 /* 자주 묻는 것 */
