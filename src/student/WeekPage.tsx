@@ -15,7 +15,7 @@ export default function WeekPage() {
 
   return (
     <div className="screen">
-      <TopBar title={t('주간 메뉴')} />
+      <TopBar title={t('주간 메뉴')} action={<LangPicker />} />
       <div className="screen__body screen__body--tight">
         <div className="chips">
           {list.map((c) => (

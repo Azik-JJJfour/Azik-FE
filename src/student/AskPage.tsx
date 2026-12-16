@@ -222,7 +222,7 @@ export default function AskPage() {
 
   return (
     <div className="screen">
-      <TopBar title={t('JBOB 채팅')} meta={t('오늘 {n}번 남음', { n: remaining })} />
+      <TopBar title={t('JBOB 채팅')} meta={t('오늘 {n}번 남음', { n: remaining })} action={<LangPicker />} />
       <div ref={bodyRef} className="screen__body" style={{ display: 'flex', flexDirection: 'column' }}>
         {msgs.length === 0 ? (
           <div className="ask-empty">
