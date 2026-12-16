@@ -5,6 +5,7 @@ import { ApiError } from '../api/types';
 import { Icon } from '../components/icons';
 import { lang, t } from '../lib/i18n';
 import { LangPicker } from '../components/LangPicker';
+import { Jebap } from '../components/Jebap';
 import { Sheet, TabBar, TopBar } from '../components/ui';
 import { handOffKeyboard } from '../lib/keyboard';
 import { botCheck } from '../lib/turnstile';
@@ -191,9 +192,7 @@ export default function AskPage() {
       <div ref={bodyRef} className="screen__body" style={{ display: 'flex', flexDirection: 'column' }}>
         {msgs.length === 0 ? (
           <div className="ask-empty">
-            <span className="ask-empty__icon">
-              <Icon name="messageLg" />
-            </span>
+            <Jebap ai className="jebap--color ask-empty__jebap" />
             <p className="ask-empty__title">{t('학식, 무엇이든 물어보세요')}</p>
             <p className="ask-empty__sub">{t('오늘은 {n}번까지 물어볼 수 있어요', { n: CHAT_PER_DAY })}</p>
             <div className="suggestions">
