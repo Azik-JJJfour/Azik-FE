@@ -1,4 +1,4 @@
-import { useLayoutEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import FeedbackPage from './owner/FeedbackPage';
 import MenuReviewPage from './owner/MenuReviewPage';
@@ -17,6 +17,14 @@ import MorePage from './student/MorePage';
 import RatePage from './student/RatePage';
 import WeekPage from './student/WeekPage';
 import { useLang } from './lib/i18n';
+import { trackPage } from './lib/analytics';
+
+/** 화면을 옮길 때마다 방문 통계에 남긴다 (VITE_GA_ID가 있을 때만) */
+function PageViews() {
+  const { pathname } = useLocation();
+  useEffect(() => trackPage(pathname), [pathname]);
+  return null;
+}
 
 /**
  * 다른 화면으로 넘어가면 맨 위부터 보여준다 (주간 메뉴를 내려서 끼니를 누르면 식당 화면이 아래에서 열리던 문제).
@@ -37,6 +45,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <PageViews />
       <Routes key={lang}>
         {/* 학생 */}
         <Route path="/" element={<HomePage />} />

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { LANGS, setLang, t, useLang, type Lang } from '../lib/i18n';
+import { track } from '../lib/analytics';
 import { Icon } from './icons';
 
 /**
@@ -30,6 +31,7 @@ export function LangPicker({ compact }: { compact?: boolean }) {
   };
   const pick = (l: Lang) => {
     setLang(l);
+    track('lang_change', { lang: l });
     close();
   };
   const onMenuKey = (e: KeyboardEvent) => {
