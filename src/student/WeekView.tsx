@@ -59,7 +59,6 @@ export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
                   <>
                     <div className="week-meal__head">
                       {mealName(m.meal_type, cafeteria.meal_types)}
-                      {now && <span className="badge-now">{t('지금')}</span>}
                       <span className="week-meal__hours">{hoursText(hoursOf(cafeteria, m.meal_type, date), false)}</span>
                     </div>
                     {hoursOf(cafeteria, m.meal_type, date)?.note && (
