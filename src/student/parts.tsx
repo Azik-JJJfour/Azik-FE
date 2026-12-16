@@ -167,20 +167,21 @@ export function EmptyMenu({ closed, small }: { closed: boolean; small?: boolean 
 
 
 /**
- * 메뉴 이름. 다른 언어로 볼 때는 번역 이름 아래에 한국어 원문(읽는 법)과 어떤 음식인지 한 줄을 작게 붙인다
- * (식당에서 한국어로 주문·확인할 수 있게). 번역이 아직 없으면 한국어만
+ * 메뉴 이름. 다른 언어로 볼 때는 번역 이름 아래에 한국어 읽는 법과 어떤 음식인지 한 줄을 작게 붙인다
+ * (한글 원문은 외국인이 읽지 못하므로 붙이지 않는다). 번역이 아직 없으면 한국어만
  */
 export function MenuName({ item, soldOutClass, children }: { item: MenuItem; soldOutClass: string; children?: ReactNode }) {
-  const translated = lang() !== 'ko' && item.name_tr;
+  const roman = romanOf(item);
+  const description = lang() !== 'ko' && item.name_tr ? item.description : null;
   return (
     <>
       <span className={item.sold_out ? soldOutClass : undefined}>{tr(item.name, item.name_tr)}</span>
       {children}
-      {translated && (
-        <small className="menu-name__sub" lang="ko">
-          {item.name}
-          {romanOf(item) && <span lang="ko-Latn"> ({romanOf(item)})</span>}
-          {item.description && <span lang={lang()}> · {item.description}</span>}
+      {(roman || description) && (
+        <small className="menu-name__sub">
+          {roman && <span lang="ko-Latn">{roman}</span>}
+          {roman && description && ' · '}
+          {description && <span lang={lang()}>{description}</span>}
         </small>
       )}
     </>
