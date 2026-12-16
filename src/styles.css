@@ -57,7 +57,9 @@ a { color: inherit; text-decoration: none; }
 }
 .topbar--menu { padding-right: 8px; }
 .topbar__title { font-size: 18px; font-weight: 700; line-height: 1.35; white-space: nowrap; }
-.topbar__brand { font-size: 18px; font-weight: 800; color: var(--brand); letter-spacing: -0.02em; }
+.topbar__brand { display: inline-flex; align-items: center; gap: 6px; font-size: 18px; font-weight: 800; color: var(--brand); letter-spacing: -0.02em; }
+/* JBOB 로고 앞 제밥이 (파비콘과 같은 모양) */
+.jebap.brand__jebap { height: 24px; flex-shrink: 0; }
 .topbar__meta { margin-left: auto; font-size: 14px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .icon-btn { width: 44px; height: 44px; display: grid; place-items: center; flex-shrink: 0; }
 .icon-btn--lead { margin: 0 -11px; }
@@ -899,7 +901,8 @@ html:not(.ptr-drag) .screen__body { transition: transform 0.2s ease; }
   /* 하단 탭 → 메뉴. 버튼·입력칸과 묶인 탭도 묶음에서 빼서 고정한다 */
   .tabbar, .tabbar--wide, .foot > .tabbar, .ask-dock > .tabbar, .ask-dock:focus-within > .tabbar { position: fixed; display: flex; z-index: 6; }
   .tabbar { border-top: 0; padding-bottom: 0; }
-  .tabbar__brand { display: flex; align-items: center; font-size: 20px; font-weight: 800; color: var(--brand); letter-spacing: -0.02em; }
+  .tabbar__brand { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 800; color: var(--brand); letter-spacing: -0.02em; }
+  .tabbar__brand .brand__jebap { height: 28px; }
   .tabbar__item { flex: none; flex-direction: row; gap: 10px; border-radius: 10px; font-size: 15px; }
   .tabbar__item[aria-current='page'] { background: var(--brand-soft); color: var(--brand); }
   /* 메뉴에 JBOB이 있으니 홈 위쪽 바의 JBOB은 뺀다 */
