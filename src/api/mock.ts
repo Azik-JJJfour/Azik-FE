@@ -31,22 +31,34 @@ const MOCK_TR: Record<string, [string, string, string, string?, string?]> = {
   '6호관': ['Dorm 6', '6号馆', '6号館'],
   '1호관': ['Dorm 1', '1号馆', '1号館'],
   백두관: ['Baekdu Hall', '白头馆', '白頭館'],
-  간짜장: ['Ganjjajang', '干炸酱面', 'カンチャジャン', 'Noodles in a thick stir-fried black bean sauce.', 'Ganjjajang'],
-  짬뽕국: ['Jjamppong Soup', '炒码汤', 'チャンポンスープ', 'Spicy seafood and vegetable soup.', 'Jjamppongguk'],
-  수제흑돈탕수육: ['Black Pork Sweet and Sour', '手工黑猪糖醋肉', '黒豚の酢豚', 'Crispy fried Jeju black pork with sweet and sour sauce.', 'Sujeheukdon Tangsuyuk'],
-  추가밥: ['Extra Rice', '加饭', 'ご飯おかわり', 'An extra bowl of steamed rice.', 'Chugabap'],
-  '그린샐러드&드레싱': ['Green Salad', '蔬菜沙拉', 'グリーンサラダ', 'Fresh greens with dressing.', 'Geurin Saelleodeu & Deuresing'],
-  백미밥: ['Steamed Rice', '白米饭', '白ご飯', 'Plain steamed white rice.', 'Baengmibap'],
-  배추김치: ['Kimchi', '辣白菜', 'キムチ', 'Fermented spicy napa cabbage.', 'Baechu Kimchi'],
+  간짜장: ['Ganjjajang', '干炸酱面', 'カンチャジャン', 'Noodles with black bean sauce.', 'Ganjjajang'],
+  짬뽕국: ['Jjamppong Soup', '炒码汤', 'チャンポンスープ', 'Spicy jjamppong-style soup.', 'Jjamppongguk'],
+  수제흑돈탕수육: ['Black Pork Sweet and Sour', '手工黑猪糖醋肉', '黒豚の酢豚', 'Handmade sweet and sour black pork.', 'Sujeheukdon Tangsuyuk'],
+  추가밥: ['Extra Rice', '加饭', 'ご飯おかわり', 'Extra rice.', 'Chugabap'],
+  '그린샐러드&드레싱': ['Green Salad', '蔬菜沙拉', 'グリーンサラダ', 'Green salad with dressing.', 'Geurin Saelleodeu & Deuresing'],
+  백미밥: ['Steamed Rice', '白米饭', '白ご飯', 'Steamed white rice.', 'Baengmibap'],
+  배추김치: ['Kimchi', '辣白菜', 'キムチ', 'Napa cabbage kimchi.', 'Baechu Kimchi'],
   // 교수회관은 메뉴판의 공식 이름 (서버 app/i18n.py OFFICIAL 과 같다)
-  돌담아래순두부: ['Soft Tofu Stew', '石墙下软豆腐汤', '石垣の下のスンドゥブ', 'Spicy soft tofu stew topped with an egg.', 'Doldam Arae Sundubu'],
-  제주도새기국밥: ['Jeju Pork Soup with Rice', '济州猪肉汤饭', 'チェジュ豚肉クッパ', 'Rice in a rich pork broth topped with chives.', 'Jeju Dosaegi Gukbap'],
-  '장인떡만둣국(고기)': ['Artisan Rice Cake and Meat Dumpling Soup', '匠人年糕饺子汤（肉）', '職人のトックマンドゥクク（肉）', 'Rice cake and meat dumpling soup with egg and seaweed.', 'Jangin Tteok-mandutguk (Gogi)'],
-  '장인떡만둣국(김치)': ['Artisan Rice Cake and Kimchi Dumpling Soup', '匠人年糕饺子汤（泡菜）', '職人のトックマンドゥクク（キムチ）', 'Spicy rice cake and kimchi dumpling soup.', 'Jangin Tteok-mandutguk (Kimchi)'],
-  제주돔베고기국수: ['Jeju Pork Noodle Soup', '济州白切肉面', 'チェジュドムベ肉(ゆで豚)そうめん', 'Noodles in pork broth topped with sliced boiled pork.', 'Jeju Dombegogi Guksu'],
-  들기름비빔국수: ['Noodles with Perilla Oil', '苏子油拌面', 'えごま油ビビン麺', 'Noodles tossed in perilla oil with egg and seaweed. No pork.', 'Deulgireum Bibimguksu'],
+  돌담아래순두부: ['Soft Tofu Stew', '石墙下软豆腐汤', '石垣の下のスンドゥブ', 'Spicy soft tofu stew.', 'Doldam Arae Sundubu'],
+  제주도새기국밥: ['Jeju Pork Soup with Rice', '济州猪肉汤饭', 'チェジュ豚肉クッパ', 'Pork soup with rice.', 'Jeju Dosaegi Gukbap'],
+  '장인떡만둣국(고기)': ['Artisan Rice Cake and Meat Dumpling Soup', '匠人年糕饺子汤（肉）', '職人のトックマンドゥクク（肉）', 'Soup with rice cakes and meat dumplings.', 'Jangin Tteok-mandutguk (Gogi)'],
+  '장인떡만둣국(김치)': ['Artisan Rice Cake and Kimchi Dumpling Soup', '匠人年糕饺子汤（泡菜）', '職人のトックマンドゥクク（キムチ）', 'Spicy soup with rice cakes and kimchi dumplings.', 'Jangin Tteok-mandutguk (Kimchi)'],
+  제주돔베고기국수: ['Jeju Pork Noodle Soup', '济州白切肉面', 'チェジュドムベ肉(ゆで豚)そうめん', 'Noodles with sliced boiled pork.', 'Jeju Dombegogi Guksu'],
+  들기름비빔국수: ['Noodles with Perilla Oil', '苏子油拌面', 'えごま油ビビン麺', 'Noodles mixed with perilla oil. No pork.', 'Deulgireum Bibimguksu'],
   '돌담 밥상': ['Doldam Rice Table', '石墙饭桌', '石垣のごはん'],
   '돌담 국수': ['Doldam Noodles', '石墙面', '石垣の麺'],
+  군만두: ['Fried Dumplings', '煎饺', '焼き餃子', 'Fried dumplings.', 'Gunmandu'],
+  // 식당 안내 (진짜 서버는 위치·가격·안내 글도 AI가 번역한다)
+  '학생생활관 6호관 F동 지하 1층': ['Dormitory Building 6, Block F, B1', '学生生活馆6号馆F栋地下1层', '学生寮6号館F棟地下1階'],
+  '6호관 CU 편의점 오른쪽 건물 안쪽 계단이나 관리사무소 서쪽 바깥 계단으로 오면 돼요': [
+    'Take the inner stairs of the building to the right of the Dorm 6 CU store, or the outdoor stairs west of the dorm office.',
+    '从6号馆CU便利店右侧楼内的楼梯，或管理办公室西侧的室外楼梯过来即可。',
+    '6号館CUコンビニ右の建物内の階段か、管理事務所西側の屋外階段から来てください。'],
+  '외부인도 이용할 수 있어요': ['Open to visitors too', '校外人员也可以用餐', '学外の方も利用できます'],
+  '키오스크는 카드 결제만 돼요. 현금은 식당에 문의해 주세요': ['The kiosk takes cards only. For cash, ask the staff.', '自助点餐机只能刷卡。现金请询问餐厅。', 'キオスクはカードのみです。現金は食堂にお問い合わせください。'],
+  '8,000원 (잇츠미 조합원 7,000원)': ['₩8,000 (₩7,000 for Itsme co-op members)', '8,000韩元（Itsme合作社会员7,000韩元）', '8,000ウォン（Itsme組合員7,000ウォン）'],
+  '1,000원 (재학생)': ['₩1,000 (enrolled students)', '1,000韩元（在校生）', '1,000ウォン（在学生）'],
+  '6,000원': ['₩6,000', '6,000韩元', '6,000ウォン'],
 };
 const LANG_AT: Record<ForeignLang, 0 | 1 | 2> = { en: 0, zh: 1, ja: 2 };
 const mockTr = (ko: string, lang: ForeignLang) => MOCK_TR[ko]?.[LANG_AT[lang]] ?? null;
@@ -261,7 +273,12 @@ export const mockApi = {
 
   /** GET /api/cafeterias */
   async getCafeterias(lang?: ForeignLang): Promise<Cafeteria[]> {
-    return delay(lang ? CAFETERIAS.map((c) => ({ ...c, name_tr: mockTr(c.name, lang) })) : CAFETERIAS);
+    if (!lang) return delay(CAFETERIAS);
+    const t = (ko: string | null | undefined) => (ko ? mockTr(ko, lang) : null);
+    return delay(CAFETERIAS.map((c) => ({
+      ...c, name_tr: t(c.name), location_tr: t(c.location), directions_tr: t(c.directions), info_tr: c.info?.map((x) => t(x) ?? x),
+      meal_hours: c.meal_hours.map((h) => ({ ...h, price_label_tr: t(h.price_label), note_tr: t(h.note) })),
+    })));
   },
 
   /** GET /api/menus — 백엔드 get_menus 와 같은 규칙 */
@@ -288,12 +305,13 @@ export const mockApi = {
               note: s.notes?.[`${c.id}|${d}|${mt}`] ?? null,
               notices: (s.notices ?? [])
                 .filter((n) => n.cafeteria_id === c.id && n.date === d && n.meal_type === mt)
-                .map(({ id, at, content }) => ({ id, at, content })),
+                .map(({ id, at, content }) => ({ id, at, content, ...(p.lang && { content_tr: mockTr(content, p.lang) }) })),
               photos: photosAt(s, `${c.id}|${d}|${mt}`),
               photo_url: photosAt(s, `${c.id}|${d}|${mt}`)[0]?.url ?? null,
               photo_uploaded_at: photosAt(s, `${c.id}|${d}|${mt}`)[0]?.at ?? null,
               items: todays.map((i) => ({
-                id: i.id, name: i.name, corner: i.corner, fixed: i.date === null, sold_out: s.soldOuts[`${i.id}|${d}`] ?? null,
+                id: i.id, name: i.name, corner: i.corner, fixed: i.date === null,
+                sold_out: ((so) => so && p.lang ? { ...so, substitute_tr: so.substitute && mockTr(so.substitute, p.lang) } : so)(s.soldOuts[`${i.id}|${d}`] ?? null),
                 ...(p.lang && { name_tr: mockTr(i.name, p.lang), name_roman: MOCK_TR[i.name]?.[4] ?? null, description: mockDesc(i.name, p.lang), corner_tr: i.corner && mockTr(i.corner, p.lang) }),
               })),
             };
