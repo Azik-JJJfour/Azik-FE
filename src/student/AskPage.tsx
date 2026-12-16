@@ -251,6 +251,12 @@ export default function AskPage() {
 
       {/* 입력창과 하단 탭을 한 덩어리로 화면 아래에 붙인다 */}
       <div className="ask-dock">
+        {/* 대화 전에만: 입력칸 박스 바로 위(박스 바깥)에 AI 앱 연결 안내 */}
+        {msgs.length === 0 && (
+          <Link to="/claude-guide" className="link-btn ask-dock__guide">
+            {t('AI 앱에 연결하면 횟수 제한이 없어요')}
+          </Link>
+        )}
         <form
           className="bottom-cta"
           onSubmit={(e) => {
@@ -258,12 +264,6 @@ export default function AskPage() {
             ask(text);
           }}
         >
-          {/* 대화 전에만: 입력칸 바로 위에 AI 앱 연결 안내 */}
-          {msgs.length === 0 && (
-            <Link to="/claude-guide" className="link-btn ask-dock__guide">
-              {t('AI 앱에 연결하면 횟수 제한이 없어요')}
-            </Link>
-          )}
           <div className="composer">
             <textarea
               ref={inputRef}
