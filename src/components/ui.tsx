@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { t } from '../lib/i18n';
 import { Icon, type IconName } from './icons';
 import { BrandIcon } from './BrandIcon';
@@ -15,10 +15,22 @@ export function TopBar(props: {
   action?: ReactNode;
 }) {
   const lead = props.backTo ?? props.closeTo;
+  const navigate = useNavigate();
   return (
     <header className={`topbar${props.onMore ? ' topbar--menu' : ''}`}>
       {lead && (
-        <Link to={lead} className="icon-btn icon-btn--lead" aria-label={t(props.backTo ? '뒤로' : '닫기')}>
+        <Link
+          to={lead}
+          className="icon-btn icon-btn--lead"
+          aria-label={t(props.backTo ? '뒤로' : '닫기')}
+          // 앱 안에서 넘어왔으면 바로 전 화면으로 돌아간다 (주간 메뉴 → 식당 → 뒤로 = 주간 메뉴). 링크로 바로 들어왔으면 lead 로
+          onClick={(e) => {
+            if (((window.history.state as { idx?: number } | null)?.idx ?? 0) > 0) {
+              e.preventDefault();
+              navigate(-1);
+            }
+          }}
+        >
           <Icon name={props.backTo ? 'back' : 'close'} />
         </Link>
       )}
