@@ -19,7 +19,7 @@ interface Msg {
 }
 
 // 챗봇은 오늘 메뉴·품절·운영 시간·가격을 안다. '이런 것도 물어볼 수 있네' 싶게 내 사정을 담은 질문으로 보여준다
-const SUGGESTIONS = ['2시에 수업 끝나는데 점심 먹을 데 있어?', '5천 원으로 오늘 점심 해결할 수 있어?', '매운 거 못 먹는데 6호관 저녁 괜찮아?'];
+const SUGGESTIONS = ['2시에 수업 끝나는데 점심 먹을 데 있어?', '오늘 닭고기 나오는 식당 추천해줘', '매운 거 못 먹는데 6호관 저녁 괜찮아?'];
 
 // 대화는 다른 탭에 다녀와도 남게 브라우저 창을 닫기 전까지 sessionStorage 에 둔다.
 // 답을 기다리다 다른 탭으로 가도 답이 오면 여기에 들어가서, 돌아오면 보인다.
@@ -226,20 +226,16 @@ export default function AskPage() {
       <div ref={bodyRef} className="screen__body" style={{ display: 'flex', flexDirection: 'column' }}>
         {msgs.length === 0 ? (
           <div className="ask-empty">
-            <Jebap ai className="jebap--color ask-empty__jebap" />
+            <Jebap ai className="jebap--color jebap--alive ask-empty__jebap" />
             <p className="ask-empty__title">{t('학식, 무엇이든 물어보세요')}</p>
             <p className="ask-empty__sub">{t('오늘은 {n}번까지 물어볼 수 있어요', { n: CHAT_PER_DAY })}</p>
             <div className="suggestions">
-              <p className="section-label">{t('이렇게 물어보세요')}</p>
               {SUGGESTIONS.map((s) => t(s)).map((s) => (
                 <button key={s} type="button" className="suggestion" onClick={() => ask(s)}>
                   {s}
                 </button>
               ))}
             </div>
-            <Link to="/claude-guide" className="link-btn" style={{ justifyContent: 'flex-start' }}>
-              {t('AI 앱에 연결하면 횟수 제한이 없어요')}
-            </Link>
           </div>
         ) : (
           <div className="chat" aria-live="polite">
@@ -262,6 +258,12 @@ export default function AskPage() {
             ask(text);
           }}
         >
+          {/* 대화 전에만: 입력칸 바로 위에 AI 앱 연결 안내 */}
+          {msgs.length === 0 && (
+            <Link to="/claude-guide" className="link-btn ask-dock__guide">
+              {t('AI 앱에 연결하면 횟수 제한이 없어요')}
+            </Link>
+          )}
           <div className="composer">
             <textarea
               ref={inputRef}

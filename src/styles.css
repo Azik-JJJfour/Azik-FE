@@ -660,16 +660,17 @@ a { color: inherit; text-decoration: none; }
 .jebap.jebap--color { --jebap-cut: var(--bg); color: var(--brand); }
 .jebap--color .jebap__dark { fill: var(--ink); }
 .ask-empty__jebap { height: 64px; align-self: flex-start; } /* 글자와 같이 왼쪽 정렬 (웹 전체 화면에서는 가운데) */
-/* 채팅 화면 제밥이: 몸통만 천천히 돌고, 눈이 가끔 깜빡인다 (흰자·숟가락·손은 그대로, 눈동자만 가는 선으로 눌리고 별은 사라진다) */
-.ask-empty__jebap { overflow: visible; }
-.ask-empty__jebap .jebap__body { transform-box: fill-box; transform-origin: center; animation: jebap-spin 14s linear infinite; }
-.ask-empty__jebap .jebap__pupils { transform-box: fill-box; transform-origin: center; animation: jebap-blink 4s ease-in-out infinite; }
-.ask-empty__jebap .jebap__star { animation: jebap-blink-star 4s ease-in-out infinite; }
+/* 움직이는 제밥이 (.jebap--alive: 채팅 첫 화면, 당겨서 새로고침): 몸통만 천천히 돌고, ai 제밥이는 눈이 가끔 깜빡인다
+   (흰자·숟가락·손은 그대로, 눈동자만 가는 선으로 눌리고 별은 사라진다) */
+.jebap--alive { overflow: visible; }
+.jebap--alive .jebap__body { transform-box: fill-box; transform-origin: center; animation: jebap-spin 14s linear infinite; }
+.jebap--alive .jebap__pupils { transform-box: fill-box; transform-origin: center; animation: jebap-blink 4s ease-in-out infinite; }
+.jebap--alive .jebap__star { animation: jebap-blink-star 4s ease-in-out infinite; }
 @keyframes jebap-spin { to { transform: rotate(360deg); } }
 @keyframes jebap-blink { 0%, 90%, 98%, 100% { transform: scaleY(1); } 93%, 95% { transform: scaleY(0.19); } }
 @keyframes jebap-blink-star { 0%, 90%, 98%, 100% { opacity: 1; } 92%, 96% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .ask-empty__jebap .jebap__body, .ask-empty__jebap .jebap__pupils, .ask-empty__jebap .jebap__star { animation: none; }
+  .jebap--alive .jebap__body, .jebap--alive .jebap__pupils, .jebap--alive .jebap__star { animation: none; }
 }
 .ask-empty__title { padding-top: 8px; font-size: 24px; font-weight: 700; line-height: 1.35; }
 .ask-empty__sub { font-size: 16px; color: var(--sub); line-height: 1.5; }
@@ -681,6 +682,8 @@ a { color: inherit; text-decoration: none; }
 .ask-dock { position: sticky; bottom: 0; z-index: 5; }
 .ask-dock > .bottom-cta, .ask-dock > .tabbar { position: static; }
 .ask-dock > .bottom-cta { padding-bottom: 12px; }
+/* 입력칸 바로 위 가운데 'AI 앱에 연결하면 횟수 제한이 없어요' */
+.ask-dock__guide { height: auto; padding: 0 0 10px; font-size: 13px; }
 @media (hover: none) and (pointer: coarse) {
   .ask-dock:focus-within > .tabbar { display: none; }
   .ask-dock:focus-within > .bottom-cta { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
@@ -823,52 +826,25 @@ button.notice--edit { width: 100%; text-align: left; }
   .doc-foot { padding-top: 8pt; border-top: 0.75pt solid var(--line-strong); font-size: 9pt; color: var(--sub); }
 }
 
-/* 당겨서 새로고침: 맨 위에서 끌어내리면 위에 밥그릇이 나타난다 (components/PullToRefresh.tsx) */
-.ptr { margin: 0 calc(-1 * var(--pad)); overflow: hidden; display: flex; align-items: flex-end; justify-content: center; transition: height 0.2s ease; }
+/* 당겨서 새로고침 (components/PullToRefresh.tsx): 어느 화면이든 위쪽 바(헤더)는 그대로 두고 당긴 만큼 본문(.screen__body)만 내려가며,
+   그 사이(.ptr, 위쪽 바 바로 아래)에 제밥이와 글자가 나온다. 놓을 만큼 당기면·제밥이가 바뀔 때마다 통 튄다 */
+html.ptr-on .screen__body { transform: translateY(var(--ptr-y)); }
+html:not(.ptr-drag) .screen__body { transition: transform 0.2s ease; }
+.ptr {
+  position: fixed; top: var(--ptr-top, 0px); left: 0; right: 0; z-index: 4; overflow: hidden;
+  display: flex; align-items: flex-end; justify-content: center; background: var(--bg); transition: height 0.2s ease;
+}
+.ptr__inner { display: flex; align-items: center; gap: 8px; padding-bottom: 14px; transform-origin: 50% 100%; }
 .ptr--dragging { transition: none; }
-.ptr__inner { display: flex; flex-direction: column; align-items: center; gap: 2px; padding-bottom: 10px; }
-.ptr__label { font-size: 13px; color: var(--sub); line-height: 1.5; }
-.ptr__bowl { display: block; transform-origin: 50% 100%; }
-/* 놓을 만큼 당기면 한 번 통 튄다 */
-.ptr__bowl.is-ready .bowl { animation: ptr-pop 0.32s cubic-bezier(0.3, 1.5, 0.5, 1); }
-@keyframes ptr-pop { 0% { transform: scale(0.88); } 100% { transform: none; } }
-
-/* 밥그릇 (components/PullToRefresh.tsx Bowl): 브랜드색 한 가지로 꽉 채우고, 틈은 배경색으로 낸다.
-   굵기 규칙: 채운 막대 3, 틈·파낸 자리 2 */
-.bowl { display: block; width: 52px; height: 52px; overflow: visible; fill: var(--brand); }
-.bowl__cut { fill: none; stroke: var(--bg); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.bowl__bar { fill: none; stroke: var(--brand); stroke-width: 3; stroke-linecap: round; }
-.bowl__dish, .bowl__food { transform-box: view-box; transform-origin: 24px 45px; }
-/* 밥 → 면 → 국이 0.8초마다 그릇 안에서 솟아오르고, 다음 음식이 올라올 때 가라앉는다 */
-.bowl__food { opacity: 0; transform: translateY(14px); animation: bowl-food 2.4s infinite; }
-.bowl__food--noodle { animation-delay: 0.8s; }
-.bowl__food--soup { animation-delay: 1.6s; }
-.bowl__dish { animation: bowl-land 0.8s infinite; }
-/* 김: 길이는 그대로 두고 피어오르기만 한다 */
-.bowl__steam { animation: bowl-steam 0.9s ease-in-out infinite; }
-.bowl__steam:nth-last-of-type(2) { animation-delay: -0.3s; }
-.bowl__steam:last-of-type { animation-delay: -0.6s; }
-@keyframes bowl-food {
-  0% { opacity: 0; transform: translateY(14px); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.25); }
-  6% { opacity: 1; }
-  13% { transform: none; }
-  31% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.4); }
-  40%, 100% { opacity: 0; transform: translateY(14px); }
-}
-@keyframes bowl-land {
-  0%, 4% { transform: none; }
-  16% { transform: scale(1.05, 0.93); }
-  30% { transform: scale(0.98, 1.02); }
-  44%, 100% { transform: none; }
-}
-@keyframes bowl-steam {
-  0%, 100% { transform: translateY(0.5px); }
-  50% { transform: translateY(-1.5px); }
-}
+.ptr__jebap { display: flex; align-items: flex-end; height: 44px; transform-origin: 50% 100%; }
+.ptr__jebap .jebap { height: 38px; }
+.ptr__jebap--chef .jebap { height: 44px; } /* 모자만큼 키워 몸 크기를 맞춘다 */
+.ptr__jebap.is-ready { animation: ptr-hop 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+@keyframes ptr-hop { 0% { transform: translateY(6px) scale(0.8); } 100% { transform: none; } }
+.ptr__label { font-size: 13px; font-weight: 700; color: var(--sub); line-height: 1.5; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) {
   .ptr { transition: none; }
-  .bowl *, .ptr__bowl .bowl { animation: none !important; }
-  .bowl__food--rice { opacity: 1; transform: none; }
+  .ptr__jebap.is-ready { animation: none; }
 }
 
 /* ---------- 넓은 화면: 태블릿(아이패드)·노트북(웹) ----------
@@ -1006,9 +982,9 @@ button.notice--edit { width: 100%; text-align: left; }
   .ask-empty__jebap { height: 88px; align-self: center; }
   .ask-empty__title { font-size: 32px; }
   .ask-empty__sub { font-size: 17px; }
-  .suggestions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; padding-top: 32px; }
-  .suggestions .section-label { grid-column: 1 / -1; }
-  .suggestion { align-self: stretch; min-height: 88px; padding: 16px 20px; border-radius: 16px; font-size: 16px; display: flex; align-items: flex-start; }
+  /* 예시 질문: 글자 길이에 맞는 둥근 박스를 가운데에 나란히 */
+  .suggestions { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 12px; padding-top: 32px; }
+  .suggestion { align-self: auto; padding: 12px 20px; border-radius: 24px; }
   .chat { gap: 16px; padding-top: 8px; }
   .bubble { max-width: 72%; padding: 14px 20px; font-size: 17px; line-height: 1.6; }
   .ask-dock .composer { min-height: 60px; padding: 9px 10px 9px 22px; border-radius: 30px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05); }
@@ -1078,6 +1054,15 @@ button.notice--edit { width: 100%; text-align: left; }
 .lang-select--compact .lang-select__trigger > svg { width: 20px; height: 20px; }
 .lang-select--compact .lang-select__trigger[aria-expanded='true'] { background: var(--brand-soft); }
 .lang-select--compact .lang-select__trigger[aria-expanded='true'] > svg { color: var(--brand); }
+/* 휴대폰: 위쪽 바(홈·더보기)의 언어 선택도 지구본만 (누르면 목록이 아래로 펼쳐진다) */
+@media screen and (max-width: 767px) and (pointer: coarse) {
+  .topbar .lang-select { margin-right: -10px; }
+  .topbar .lang-select__trigger { width: 44px; height: 44px; padding: 0; justify-content: center; border: 0; border-radius: 10px; background: none; }
+  .topbar .lang-select__trigger > span { display: none; }
+  .topbar .lang-select__trigger > svg { width: 22px; height: 22px; color: var(--ink); }
+  .topbar .lang-select__trigger[aria-expanded='true'] { background: var(--brand-soft); }
+  .topbar .lang-select__trigger[aria-expanded='true'] > svg { color: var(--brand); }
+}
 @media (hover: hover) {
   .lang-select--compact .lang-select__trigger:hover:not([aria-expanded='true']) { background: var(--surface); }
   .lang-select--compact .lang-select__trigger:hover > svg { color: var(--ink); }

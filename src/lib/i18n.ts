@@ -199,13 +199,13 @@ export const DICT: Record<string, [string, string, string]> = {
   '{week} 날짜': ['{week} dates', '{week}日期', '{week}の日付'],
 
   // 당겨서 새로고침
-  '불러오는 중': ['Loading', '加载中', '読み込み中'],
-  '놓으면 새로 불러와요': ['Release to refresh', '松开即可刷新', '離すと更新'],
+  '새로고침 중': ['Refreshing', '正在刷新', '更新中'],
+  '놓으면 새로고침': ['Release to refresh', '松开即可刷新', '離すと更新'],
   '당겨서 새로고침': ['Pull to refresh', '下拉刷新', '引っ張って更新'],
 
   // 채팅 · 건의 · 평가 · AI 앱 연결
   '2시에 수업 끝나는데 점심 먹을 데 있어?': ['My class ends at 2. Anywhere I can still get lunch?', '我两点下课，还有地方吃午饭吗？', '2時に授業が終わるけど、お昼食べられるところある？'],
-  '5천 원으로 오늘 점심 해결할 수 있어?': ['Can I get lunch today for 5,000 won?', '5000韩元能解决今天的午饭吗？', '5千ウォンで今日のお昼は食べられる？'],
+  '오늘 닭고기 나오는 식당 추천해줘': ['Which cafeteria has chicken today?', '推荐一下今天有鸡肉的食堂', '今日鶏肉が出る食堂を教えて'],
   '매운 거 못 먹는데 6호관 저녁 괜찮아?': ['I can\'t eat spicy food. Is Dorm 6 dinner OK?', '我不能吃辣，6号馆晚餐可以吗？', '辛いものが苦手だけど、6号館の夕食は大丈夫？'],
   '답을 찾고 있어요': ['Finding an answer', '正在查找答案', '答えを探しています'],
   '사람인지 확인하고 있어요': ['Checking you\'re human', '正在进行人机验证', '人間か確認しています'],
@@ -214,7 +214,6 @@ export const DICT: Record<string, [string, string, string]> = {
   '오늘 {n}번 남음': ['{n} left today', '今天剩 {n} 次', '今日あと{n}回'],
   '학식, 무엇이든 물어보세요': ['Ask anything about the cafeterias', '关于食堂，尽管问吧', '学食のこと、何でも聞いてください'],
   '오늘은 {n}번까지 물어볼 수 있어요': ['You can ask up to {n} times today', '今天最多可以问 {n} 次', '今日は{n}回まで聞けます'],
-  '이렇게 물어보세요': ['Try asking', '可以这样问', 'こんなふうに聞いてみて'],
   'AI 앱에 연결하면 횟수 제한이 없어요': ['No limits when you connect your AI app', '连接 AI 应用即可不限次数', 'AIアプリにつなぐと回数制限なし'],
   '메시지 보내기': ['Send a message', '发送消息', 'メッセージを送る'],
   '질문': ['Question', '问题', '質問'],
