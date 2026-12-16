@@ -20,6 +20,13 @@ export default function MorePage() {
             </span>
             <Icon name="chevron" />
           </Link>
+          <Link to="/install" className="menu-row">
+            <span>
+              {t('홈 화면에 추가하기')}
+              <small>{t('아이폰, 안드로이드에서 앱처럼 바로 열어요')}</small>
+            </span>
+            <Icon name="chevron" />
+          </Link>
           <Link to="/feedback" className="menu-row">
             <span>
               {t('건의, 오류 신고')}

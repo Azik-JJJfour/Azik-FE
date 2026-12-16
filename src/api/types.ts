@@ -1,7 +1,7 @@
 // Azik-BE docs/api-spec.md 의 요청·응답 모양을 그대로 따른다. 백엔드·웹·MCP가 같이 쓰는 값.
 // *_tr 칸은 lang 을 주고 부를 때만 오는 AI 번역 (없으면 null 이라 원문을 보여준다)
 
-import { t, type ForeignLang } from '../lib/i18n';
+import { lang, t, type ForeignLang } from '../lib/i18n';
 
 export type CafeteriaId = number;
 export type MealType = 'simple' | 'breakfast' | 'lunch' | 'lunch2' | 'dinner';
@@ -18,6 +18,13 @@ export const MEAL_LABEL: Record<MealType, string> = {
 /** 끼니 이름. 점심이 정식·일품 둘인 식당(백두관, lunch2가 있음)은 lunch를 '중식-정식'으로 부른다 */
 export const mealName = (meal: MealType, mealTypes?: readonly MealType[]): string =>
   t(meal === 'lunch' && mealTypes?.includes('lunch2') ? '중식-정식' : MEAL_LABEL[meal]);
+
+/** 학생 화면에 보이는 끼니 이름: 아침, 점심, 저녁 (간편식과 일품은 그대로, 점심이 둘인 백두관은 정식과 일품).
+ * 식당에 가는 평가 글과 식당 화면은 mealName(조식, 중식)을 그대로 쓴다. 식당 보고서가 그 이름으로 글을 묶는다.
+ * 다른 언어는 Breakfast, Lunch, Dinner (mealName 번역) */
+const MEAL_WORD: Record<MealType, string> = { simple: '간편식', breakfast: '아침', lunch: '점심', lunch2: '일품', dinner: '저녁' };
+export const mealWord = (meal: MealType, mealTypes?: readonly MealType[]): string =>
+  lang() !== 'ko' ? mealName(meal, mealTypes) : meal === 'lunch' && mealTypes?.includes('lunch2') ? '정식' : MEAL_WORD[meal];
 
 /** 끼니별 운영 시간·가격. 요일마다 시간이 다르면 같은 끼니가 여러 줄 (6호관 중식: 평일 ~13:30, 주말 ~13:00) */
 export interface MealHour {

@@ -1,5 +1,5 @@
 import type { Cafeteria, CafeteriaMenus, CafeteriaStatus, Meal, MealHour, MealType, MenuItem } from './types';
-import { mealName } from './types';
+import { mealName, mealWord } from './types';
 import { hhmmOf, isoWeekday, kstDate, kstHHMM, now, toMin } from './time';
 import { euroRo } from '../lib/josa';
 import { lang, t, t as translate, tr } from '../lib/i18n';
@@ -26,7 +26,7 @@ export function hoursOf(c: Hours, meal: MealType, date: string = kstDate()): Mea
 
 /** "11:40~13:30", 안내가 있으면 "11:00~14:30 · 식권 14:00 마감" */
 export const hoursText = (h: MealHour | undefined, withNote = true) =>
-  h ? `${h.open}~${h.close}${withNote && h.note ? ` · ${tr(h.note, h.note_tr)}` : ''}` : '';
+  h ? `${h.open}~${h.close}${withNote && h.note ? ` (${tr(h.note, h.note_tr)})` : ''}` : '';
 
 /** 지금 그 끼니가 운영 중 · 운영 전 · 끝남 · 오늘 안 함 */
 export function mealState(c: Hours, meal: MealType, d: Date = now()): MealState {
@@ -55,23 +55,23 @@ export function statusAt(c: Hours, d: Date = now()): CafeteriaStatus {
   return todaysMeals(c, d).some((m) => mealState(c, m, d) === 'open') ? 'open' : 'closed';
 }
 
-/** 상태 한 줄: "중식 13:30까지" / "석식 17:00부터" / "운영 종료" / "오늘 휴무" */
+/** 상태 한 줄: "점심 13:30까지" / "저녁 17:00부터" / "운영 종료" / "오늘 휴무" */
 export function statusText(c: Hours, d: Date = now()): string {
   const today = todaysMeals(c, d);
   if (!today.length) return t('오늘 휴무');
   const open = today.find((m) => mealState(c, m, d) === 'open');
-  if (open) return t('{meal} {time}까지', { meal: mealName(open, c.meal_types), time: hoursOf(c, open, kstDate(d))!.close });
+  if (open) return t('{meal} {time}까지', { meal: mealWord(open, c.meal_types), time: hoursOf(c, open, kstDate(d))!.close });
   const next = today.find((m) => mealState(c, m, d) === 'upcoming');
-  if (next) return t('{meal} {time}부터', { meal: mealName(next, c.meal_types), time: hoursOf(c, next, kstDate(d))!.open });
+  if (next) return t('{meal} {time}부터', { meal: mealWord(next, c.meal_types), time: hoursOf(c, next, kstDate(d))!.open });
   return t('운영 종료');
 }
 
-/** 운영 중이 아닐 때 언제 여는지: "석식 17:00 오픈" / "오늘 운영 종료" / "오늘은 쉬어요" (홈 카드 사진 위에) */
+/** 운영 중이 아닐 때 언제 여는지: "저녁 17:00 오픈" / "오늘 운영 종료" / "오늘은 쉬어요" (홈 카드 사진 위에) */
 export function nextOpenText(c: Hours, d: Date = now()): string {
   const today = todaysMeals(c, d);
   if (!today.length) return t('오늘은 쉬어요');
   const next = today.find((m) => mealState(c, m, d) === 'upcoming');
-  return next ? t('{meal} {time} 오픈', { meal: mealName(next, c.meal_types), time: hoursOf(c, next, kstDate(d))!.open }) : t('오늘 운영 종료');
+  return next ? t('{meal} {time} 오픈', { meal: mealWord(next, c.meal_types), time: hoursOf(c, next, kstDate(d))!.open }) : t('오늘 운영 종료');
 }
 
 /** 홈에서 식당 순서: 운영 중 → 곧 여는 곳(이른 순) → 오늘 끝났거나 쉬는 곳 */

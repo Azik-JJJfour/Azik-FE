@@ -30,7 +30,7 @@ function insideScrolled(el: Element | null) {
  * 당겨서 새로고침: 어느 화면이든 맨 위에서 끌어내렸다 놓으면 걸려 있는 다시 불러오기를 모두 부른다 (터치 화면에서만, App 에 하나).
  * 위쪽 바(헤더)는 그대로 두고 당기는 만큼 본문만 아래로 내려가며, 그 사이에 제밥이(몸통이 돈다)와 글자가 나온다. 불러오는 동안 제밥이가 차례로 바뀐다.
  * '홈 화면에 추가'로 앱처럼 띄우면 브라우저 기본 당겨서 새로고침이 없어서 직접 만든다.
- * 창·시트가 열려 있거나, 옆으로 미는 중(사진·날짜 줄)이면 끼어들지 않는다. 새로고침 중에는 화면을 스크롤할 수 없다
+ * 채팅 화면, 창·시트가 열려 있을 때, 옆으로 미는 중(사진·날짜 줄)에는 끼어들지 않는다. 새로고침 중에는 화면을 스크롤할 수 없다
  */
 export default function PullToRefresh() {
   const [pull, setPull] = useState(0);
@@ -48,7 +48,13 @@ export default function PullToRefresh() {
     let moved = 0;
 
     const onStart = (e: TouchEvent) => {
-      const ok = window.scrollY <= 0 && !busyRef.current && document.body.style.overflow !== 'hidden' && !insideScrolled(e.target as Element);
+      // 채팅은 다시 불러올 것이 없고 대화를 올려 보는 화면이라 뺀다
+      const ok =
+        !location.pathname.startsWith('/ask') &&
+        window.scrollY <= 0 &&
+        !busyRef.current &&
+        document.body.style.overflow !== 'hidden' &&
+        !insideScrolled(e.target as Element);
       start = ok ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
       decided = false;
       moved = 0;

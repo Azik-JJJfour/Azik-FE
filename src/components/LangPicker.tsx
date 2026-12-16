@@ -55,7 +55,7 @@ export function LangPicker({ compact }: { compact?: boolean }) {
         className="lang-select__trigger"
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={`${t('언어')} · Language: ${LANGS.find((l) => l.value === current)?.label}`}
+        aria-label={`${t('언어')} (Language): ${LANGS.find((l) => l.value === current)?.label}`}
         onClick={() => setOpen((v) => !v)}
       >
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -72,7 +72,7 @@ export function LangPicker({ compact }: { compact?: boolean }) {
         )}
       </button>
       {open && (
-        <div className="lang-select__menu" role="menu" aria-label={`${t('언어')} · Language`} onKeyDown={onMenuKey}>
+        <div className="lang-select__menu" role="menu" aria-label={`${t('언어')} (Language)`} onKeyDown={onMenuKey}>
           {LANGS.map((l, i) => (
             <button
               key={l.value}

@@ -105,7 +105,7 @@ const CAFETERIAS: Cafeteria[] = [
     id: 3, name: '1호관', menu_fixed: false, meal_types: ['simple', 'breakfast', 'lunch', 'dinner'], close_time: '19:00', open_weekdays: EVERYDAY,
     location: '학생생활관 1호관 지하 1층',
     directions: 'GS25 편의점 안쪽',
-    info: ['공휴일 휴무, 아침은 토요일도 휴무', '키오스크 주문, 현금·카드 모두 가능', '문의: 쉐프스키스 070-8900-0900, 010-6363-2028'],
+    info: ['공휴일 휴무, 아침은 토요일도 휴무', '키오스크 주문, 현금과 카드 모두 가능', '문의: 쉐프스키스 070-8900-0900, 010-6363-2028'],
     meal_hours: [
       hour('simple', [1, 2, 3, 4, 5, 7], '07:30', '09:30', '1,000원'),
       hour('breakfast', [1, 2, 3, 4, 5, 7], '07:30', '09:30', '1,000원'),
@@ -116,11 +116,11 @@ const CAFETERIAS: Cafeteria[] = [
   {
     id: 4, name: '백두관', menu_fixed: false, meal_types: ['lunch', 'lunch2', 'dinner'], close_time: '18:30', open_weekdays: WEEKDAYS,
     location: '학생회관 1층',
-    info: ['외부인 이용 가능', '키오스크 카드 결제만 가능, 현금은 생협 사무실에서 결제 후 이용', '방학 중 일품·석식 코너 미운영'],
+    info: ['외부인 이용 가능', '키오스크 카드 결제만 가능, 현금은 생협 사무실에서 결제 후 이용', '방학 중 일품과 석식 코너 미운영'],
     meal_hours: [
-      hour('lunch', WEEKDAYS, '11:00', '14:30', '6,500원 (구성원·잇츠미 조합원 6,000원, 조합원 3% 추가 적립)', '식권 14:00 마감'),
-      hour('lunch2', [1, 2, 3, 4], '11:30', '14:30', '7,000원 (구성원·잇츠미 조합원 6,500원, 조합원 3% 추가 적립)', '한정 수량, 다 팔리면 마감'),
-      hour('dinner', [1, 2, 3, 4], '17:00', '18:30', '6,500원 (구성원·잇츠미 조합원 6,000원, 조합원 3% 추가 적립)'),
+      hour('lunch', WEEKDAYS, '11:00', '14:30', '6,500원 (구성원과 잇츠미 조합원 6,000원, 조합원 3% 추가 적립)', '식권 14:00 마감'),
+      hour('lunch2', [1, 2, 3, 4], '11:30', '14:30', '7,000원 (구성원과 잇츠미 조합원 6,500원, 조합원 3% 추가 적립)', '한정 수량, 다 팔리면 마감'),
+      hour('dinner', [1, 2, 3, 4], '17:00', '18:30', '6,500원 (구성원과 잇츠미 조합원 6,000원, 조합원 3% 추가 적립)'),
     ],
   },
 ];
@@ -396,7 +396,8 @@ export const mockApi = {
       const items = Array.from({ length: 7 }, (_, i) => addDays(monday, i)).flatMap((date) =>
         ['백미밥', '소고기무국', '떡갈비', '배추김치'].map((name) => ({ date, meal_type, name })),
       );
-      return delay({ items, notes: [{ date: monday, meal_type, note: '50개 한정' }] }, 1500);
+      // 진짜 서버처럼 시간이 걸리게 (읽는 중 화면의 문구가 바뀌는 걸 볼 수 있게)
+      return delay({ items, notes: [{ date: monday, meal_type, note: '50개 한정' }] }, 9000);
     }
     const names = src.text.split('\n').map((t) => t.trim()).filter(Boolean);
     return delay({ items: names.map((name) => ({ date: kstDate(), meal_type, name })), notes: [] }, 600);

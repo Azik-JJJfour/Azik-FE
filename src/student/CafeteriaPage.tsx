@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { byCorner, hoursOf, mealNow, mealStatusText, statusText } from '../api/status';
-import { mealName, type MealType } from '../api/types';
+import { mealWord, type MealType } from '../api/types';
 import { Icon } from '../components/icons';
 import { LangPicker } from '../components/LangPicker';
 import { Footer } from '../components/Footer';
+import { MealIcon } from '../components/MealIcon';
 import { Segmented, TabBar, TopBar } from '../components/ui';
 import { isRated, menusOf, STUDENT_TABS, TODAY, useMenus } from './data';
 import { fixedPhotoOf } from './fixedPhotos';
@@ -70,28 +71,30 @@ export default function CafeteriaPage() {
         {c && tab === 'today' && (
           <>
             {meals.length > 1 && (
-              <div className="chips" style={{ paddingTop: 16 }}>
+              <div className="chips chips--meals" style={{ paddingTop: 16 }}>
                 {meals.map((m) => (
                   <button
                     key={m.meal_type}
                     type="button"
+                    // 품절은 칩에 표시하지 않는다 (칩을 누르면 아래 메뉴 목록에 취소선과 '품절'로 보인다)
                     className="chip"
                     aria-pressed={m.meal_type === mealType}
                     onClick={() => set('meal', m.meal_type)}
                   >
-                    {mealName(m.meal_type, c?.meal_types)}
-                    {m.items.some((i) => i.sold_out) && <SoldOutBadge />}
+                    <MealIcon meal={m.meal_type} />
+                    {mealWord(m.meal_type, c?.meal_types)}
                   </button>
                 ))}
               </div>
             )}
             {/* 넓은 화면에서는 사진을 왼쪽, 메뉴를 오른쪽에 나란히 둔다 (폰에서는 위아래 그대로) */}
             <div className="detail-grid">
-              {!c.menu_fixed && (
+              {/* 메뉴도 사진도 없으면 사진 칸 없이 '메뉴 준비 중'만 보여 준다 */}
+              {!c.menu_fixed && (meal?.items.length || meal?.note || meal?.photo_url || meal?.photos?.length) ? (
                 <div className="detail-grid__media" style={{ paddingTop: 16 }}>
                   <MealPhoto key={mealType} meal={meal} className="detail-photo" swipe />
                 </div>
-              )}
+              ) : null}
               <div>
                 <div className="meta-row" style={{ paddingTop: 16 }}>
                   {status && <span className={status.open ? 'meta-row__open' : 'meta-row__closed'}>{status.text}</span>}
@@ -107,6 +110,17 @@ export default function CafeteriaPage() {
                       {g.corner && <p className="section-label corner-label">{tr(g.corner, g.items[0].corner_tr)}</p>}
                       {g.items.map((i) => (
                         <div key={i.id} className="row">
+                          {/* 메뉴 이름 아래에 가격, 사진은 오른쪽 */}
+                          <span className="row__name">
+                            <MenuName item={i} soldOutClass="row__name--soldout">
+                              {i.sold_out && (
+                                <span className="row__badge">
+                                  <SoldOutBadge />
+                                </span>
+                              )}
+                            </MenuName>
+                            {itemPrice && <span className="row__price">{itemPrice}</span>}
+                          </span>
                           {fixedPhotoOf(i) && (
                             <button
                               type="button"
@@ -117,16 +131,6 @@ export default function CafeteriaPage() {
                               <img src={fixedPhotoOf(i)} alt="" loading="lazy" decoding="async" />
                             </button>
                           )}
-                          <span className="row__name">
-                            <MenuName item={i} soldOutClass="row__name--soldout">
-                              {i.sold_out && (
-                                <span className="row__badge">
-                                  <SoldOutBadge />
-                                </span>
-                              )}
-                            </MenuName>
-                          </span>
-                          {itemPrice && <span className="row__price">{itemPrice}</span>}
                         </div>
                       ))}
                     </div>
@@ -184,7 +188,7 @@ export default function CafeteriaPage() {
                 {t('평가 남김, 수정하기')}
               </>
             ) : (
-              t('오늘 {meal} 평가하기', { meal: mealName(mealType, c?.meal_types) })
+              t('오늘 {meal} 평가하기', { meal: mealWord(mealType, c?.meal_types) })
             )}
           </Link>
         </div>

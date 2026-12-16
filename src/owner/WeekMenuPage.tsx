@@ -5,6 +5,7 @@ import { addDays, dateLabel, isoWeekday, kstDate } from '../api/time';
 import { mealName, type Meal, type MealType } from '../api/types';
 import { DayStrip } from '../components/DayStrip';
 import { Icon } from '../components/icons';
+import { Jebap } from '../components/Jebap';
 import { Dialog, TopBar, useSnackbar } from '../components/ui';
 import { useOwner } from './context';
 import { AddSheet, EditSheet } from './MenuSheets';
@@ -23,6 +24,27 @@ const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 const MAX_PHOTOS = 10; // 1호관은 끼니마다 한 장이라 여러 장을 한 번에 읽는다
 
 /** R2-4 주간 식단표: 식단표 사진을 올리면 이번 주·다음 주 메뉴가 채워지고, 고쳐서 학생 화면에 올린다 */
+/** 메뉴판을 읽는 동안 문구를 3초마다 바꿔서 멈춘 게 아니라 진행 중이라는 걸 보여 준다 */
+const READING_LINES = ['잠시만 기다려 주세요', '메뉴판을 열심히 읽고 있어요', '날짜와 끼니를 나누고 있어요'];
+
+/** 메뉴판 읽는 중: 요리사 제밥이 몸통이 돌고(채팅 화면과 같은 움직임), 아래 문구가 바뀐다 */
+function Reading() {
+  const [line, setLine] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => setLine((n) => (n + 1) % READING_LINES.length), 3000);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <div className="empty reading" role="status">
+      <Jebap chef className="jebap--color jebap--alive reading__jebap" />
+      <p key={line} className="empty__title reading__line">
+        {READING_LINES[line]}
+      </p>
+      <p>30초쯤 걸려요. 이 화면을 켜 두세요.</p>
+    </div>
+  );
+}
+
 export default function WeekMenuPage() {
   const { cafeteria } = useOwner();
   return cafeteria.menu_fixed ? <Navigate to="/owner/menu" replace /> : <WeekEditor />;
@@ -201,10 +223,7 @@ function WeekEditor() {
             </button>
           </div>
         ) : !saved ? null : reading ? (
-          <div className="empty" role="status">
-            <p className="empty__title">메뉴판을 읽고 있어요</p>
-            <p>30초쯤 걸려요. 이 화면을 켜 두세요.</p>
-          </div>
+          <Reading />
         ) : (
           <>
             {photos.length ? (
@@ -215,7 +234,7 @@ function WeekEditor() {
             ) : (
               <button type="button" className="photo-drop" style={{ height: 120 }} onClick={() => fileRef.current?.click()}>
                 <Icon name="camera" />
-                <span>식단표·메뉴판 사진 올리기</span>
+                <span>식단표나 메뉴판 사진 올리기</span>
                 <span className="photo-drop__hint">끼니마다 찍은 사진은 여러 장을 한 번에 골라 주세요</span>
               </button>
             )}

@@ -14,12 +14,15 @@
   --surface: #f4f4f2;
   --photo: #e9e9e6;
   --bg: #ffffff;
-  --brand-fill: #15803d; /* 흰 글자를 얹는 초록 칸 (버튼, 고른 날짜). 다크모드에서도 이 초록을 써서 흰 글자가 잘 읽힌다 */
+  --brand-fill: #15803d; /* 글자를 얹는 초록 칸 (버튼, 고른 날짜). 다크모드에서는 --brand 와 같은 밝은 초록 */
+  --on-brand: #ffffff; /* 초록 칸 위 글자·아이콘 (다크모드에서는 어둡게) */
   --danger-fill: #b42318; /* 흰 글자를 얹는 빨간 칸 */
   --canvas: #eeeeec; /* 넓은 화면에서 본문 바깥 */
   --glass: rgba(255, 255, 255, 0.92); /* 웹 위쪽 메뉴 (뒤가 비친다) */
   --eye-white: #ffffff; /* 제밥이 흰자·눈동자는 다크모드에서도 그대로 */
   --eye-pupil: #111111;
+  --chef-hat: #e6ebee; /* 원래 색 제밥이의 요리사 모자 (피그마 원본, 다크모드에서도 그대로) */
+  --chef-hat-line: #b9c4cc;
   /* 빈 화면의 회색 제밥이 */
   --jebap-body: #c9c9c6;
   --jebap-hat: #e4e4e2;
@@ -45,11 +48,13 @@
 }
 
 /* 다크모드: 처음에는 기기 설정을 따르고, 푸터의 해·달 토글로 고르면 그걸 따른다 (lib/theme.ts → <html data-theme>).
-   초록은 어두운 바탕에서 잘 보이게 밝게(글자·아이콘·선택 표시), 흰 글자를 얹는 칸(--brand-fill)은 원래 초록을 그대로 쓴다.
+   초록은 어두운 바탕에서 잘 보이게 밝은 초록 하나로 통일한다(글자·아이콘·선택 표시·버튼). 초록 칸 위 글자는 어둡게(--on-brand).
    같은 값을 두 번 쓴다: 기기가 다크인데 라이트를 고르지 않았을 때, 다크를 고른 때 */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     --brand: #4cc77f;
+    --brand-fill: #4cc77f;
+    --on-brand: #0b2414;
     --brand-soft: #173022;
     --soldout: #f97066;
     --ink: #f2f3f0;
@@ -73,6 +78,8 @@
 }
 :root[data-theme='dark'] {
   --brand: #4cc77f;
+  --brand-fill: #4cc77f;
+  --on-brand: #0b2414;
   --brand-soft: #173022;
   --soldout: #f97066;
   --ink: #f2f3f0;
@@ -161,7 +168,7 @@ a { color: inherit; text-decoration: none; }
   display: flex; align-items: center; justify-content: center; gap: 8px;
   font-size: 16px; font-weight: 700; line-height: 1.5;
 }
-.btn--primary { background: var(--brand-fill); color: #fff; }
+.btn--primary { background: var(--brand-fill); color: var(--on-brand); }
 .btn--primary:disabled { background: var(--line-strong); }
 .btn--outline { background: var(--bg); border: 1px solid var(--line); }
 .btn--danger { background: var(--danger-fill); color: #fff; }
@@ -182,6 +189,10 @@ a { color: inherit; text-decoration: none; }
   display: inline-flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1.5; white-space: nowrap;
 }
 .chip[aria-pressed='true'] { border-color: var(--brand); color: var(--brand); font-weight: 700; }
+/* 식당 상세 끼니 칩: 아이콘이 붙어도 폰 한 줄에 네 개가 들어가게 조금 좁게 */
+.chips--meals { gap: 6px; }
+.chips--meals .chip { gap: 4px; padding: 0 11px; }
+.chips--meals .meal-icon { width: 16px; height: 16px; }
 
 /* 배지 */
 .badge-soldout {
@@ -278,13 +289,12 @@ a { color: inherit; text-decoration: none; }
 .actions { display: flex; gap: 8px; }
 .dialog .actions { margin-top: 24px; }
 /* 사진 크게 보기 모달. 최대 너비는 사진마다 다르게 넘긴다 (고정 메뉴는 원본이 작아 550px) */
-.photo-modal { position: relative; width: 100%; background: var(--bg); border-radius: 16px; overflow: hidden; }
-/* 비율과 다른 사진도 잘리지 않게 contain, 남는 곳은 검게 (비율은 화면에서 넘긴다) */
-.photo-modal__track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior: contain; background: #000; }
+.photo-modal { position: relative; width: 100%; overflow: hidden; }
+/* 비율과 다른 사진도 잘리지 않게 contain. 남는 곳은 칠하지 않아 뒤의 어두운 배경과 이어진다 (검은 상자가 겹쳐 보이지 않게) */
+.photo-modal__track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior: contain; }
 .photo-modal__track::-webkit-scrollbar { display: none; }
 .photo-modal__track img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: contain; scroll-snap-align: start; scroll-snap-stop: always; }
-.photo-modal .photo-arrow { top: calc(50% - 30px); }
-.photo-modal__close { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: rgba(0, 0, 0, 0.55); color: #fff; }
+.photo-modal__close { position: fixed; top: max(8px, env(safe-area-inset-top)); left: 8px; z-index: 1; width: 44px; height: 44px; display: grid; place-items: center; color: #fff; }
 /* 설명 줄은 사진 아래쪽 위에 얹어서 사진을 화면 높이만큼 크게 쓴다 */
 .photo-modal__caption {
   position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: baseline; gap: 8px; padding: 40px 16px 16px;
@@ -293,7 +303,7 @@ a { color: inherit; text-decoration: none; }
 .photo-modal__caption b { flex: 1; font-size: 16px; line-height: 1.5; }
 .photo-modal__caption span { font-size: 12px; color: rgba(255, 255, 255, 0.85); white-space: nowrap; }
 /* 사진 크게 보기는 뒤를 더 어둡게 (사진에 눈이 가게) */
-.overlay--photo { background: rgba(0, 0, 0, 0.8); padding: 24px; }
+.overlay--photo { background: rgba(0, 0, 0, 0.9); padding: 24px; }
 .actions > .btn { flex: 1; }
 
 .field-label { display: block; font-size: 14px; font-weight: 700; color: var(--sub); margin: 16px 0 8px; }
@@ -314,12 +324,16 @@ a { color: inherit; text-decoration: none; }
 
 .btn-row { display: flex; gap: 8px; padding-top: 16px; }
 .btn-row > .btn { flex: 1; }
-/* 주간 메뉴 맨 아래 '메뉴가 실제와 달라요' (선 없이 조금 얇은 글씨) */
-.report-row { display: flex; align-items: center; justify-content: center; min-height: 52px; margin-top: 16px; font-size: 14px; font-weight: 500; color: var(--sub); }
+/* 주간 메뉴 맨 아래 오른쪽 '신고' (깃발): 메뉴가 실제와 다를 때 건의 화면으로 */
+.report-row { display: flex; align-items: center; justify-content: flex-end; gap: 4px; width: fit-content; min-height: 44px; margin: 12px 0 0 auto; padding: 0 4px; font-size: 13px; font-weight: 500; color: var(--muted); }
+@media (hover: hover) { .report-row:hover { color: var(--ink); } }
 /* 건의 화면: 어느 메뉴 얘기인지 (주간 메뉴에서 왔을 때) */
 /* 건의 화면 맨 위 인사 (개발팀이 직접 건네는 말) */
-.fb-intro { display: flex; flex-direction: column; gap: 6px; margin-bottom: 24px; padding: 14px 16px; font-size: 15px; }
-.fb-intro b { margin: 0 0 2px; }
+/* 건의 화면 맨 위: 제밥이가 말풍선으로 인사 (채팅의 답 말풍선과 같은 모양) */
+.fb-intro { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 24px; }
+.jebap.fb-intro__jebap { height: 44px; flex-shrink: 0; margin-top: 2px; }
+.fb-intro__bubble { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 14px 16px; border-radius: 4px 14px 14px 14px; background: var(--surface); font-size: 15px; line-height: 1.5; word-break: keep-all; }
+.fb-intro__bubble b { margin-bottom: 2px; }
 .about-chip { align-self: flex-start; padding: 4px 10px; border-radius: 8px; background: var(--surface); font-size: 14px; color: var(--sub); line-height: 1.5; }
 .link-btn { height: 44px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: var(--sub); text-decoration: underline; }
 .label-row { display: flex; align-items: center; gap: 8px; padding: 24px 0 8px; }
@@ -434,7 +448,7 @@ a { color: inherit; text-decoration: none; }
 .filter-check { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; font-size: 14px; color: var(--sub); }
 .filter-check[aria-pressed='true'] { color: var(--ink); font-weight: 700; }
 .filter-check__box { width: 20px; height: 20px; border: 1.5px solid var(--line-strong); border-radius: 6px; display: grid; place-items: center; flex-shrink: 0; }
-.filter-check__box .icon { width: 14px !important; height: 14px !important; color: #fff; }
+.filter-check__box .icon { width: 14px !important; height: 14px !important; color: var(--on-brand); }
 .filter-check[aria-pressed='true'] .filter-check__box { border-color: var(--brand-fill); background: var(--brand-fill); }
 .reviews__list { list-style: none; }
 .review { display: flex; flex-direction: column; gap: 8px; padding: 16px 0; border-bottom: 1px solid var(--line); }
@@ -505,6 +519,12 @@ a { color: inherit; text-decoration: none; }
 .report-save { margin-top: 32px; }
 
 .empty__title { font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+.reading { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.jebap.reading__jebap { height: 104px; margin-bottom: 12px; }
+/* 문구가 바뀔 때마다 살짝 떠오르며 나타난다 */
+.reading__line { animation: reading-in 0.4s ease; }
+@keyframes reading-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .reading__line { animation: none; } }
 .demo-links { margin-top: 8px; }
 .demo-links .section-label { margin-bottom: 4px; }
 
@@ -517,9 +537,8 @@ a { color: inherit; text-decoration: none; }
 }
 .ask-entry > span:nth-child(2) { flex: 1; }
 .ask-entry__count { font-size: 12px; font-weight: 700; color: var(--muted); }
-.cafe-card { display: flex; flex-direction: column; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--line); }
-/* 폰: 마지막 식당 아래 선은 빼서 푸터 위 선과 두 줄로 보이지 않게 */
-.cafe-card:last-child { border-bottom: 0; }
+/* 폰: 카드 사이에 선 없이 간격으로만 나눈다 */
+.cafe-card { display: flex; flex-direction: column; gap: 12px; padding: 16px 0; }
 /* 홈 카드 위쪽(배식 사진, 교수회관 메뉴 카드, 메뉴 준비 중, 사진 없음, 운영 안 함 안내)은 모두 같은 높이: 카드 폭의 4:3 */
 .cafe-card { container-type: inline-size; --media-h: calc(100cqw * 3 / 4); }
 .cafe-card .photo.cafe-card__photo, .cafe-card .menu-card, .cafe-card .empty-menu--small, .cafe-card__closed--solid { height: var(--media-h); }
@@ -553,7 +572,6 @@ a { color: inherit; text-decoration: none; }
 .cafe-title__status { font-size: 12px; font-weight: 700; line-height: 1.5; color: var(--brand); }
 .notices { display: flex; flex-direction: column; gap: 8px; }
 .inline-menu { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; font-size: 16px; line-height: 1.5; }
-.inline-menu .is-soldout { text-decoration: line-through; color: var(--muted); }
 .menu-cards { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-right: calc(var(--pad) * -1); padding-right: var(--pad); }
 .menu-cards::-webkit-scrollbar { display: none; }
 .menu-card {
@@ -562,24 +580,21 @@ a { color: inherit; text-decoration: none; }
   display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 4px; padding: 0 12px 10px;
   color: #fff; font-size: 14px; font-weight: 700; line-height: 1.5;
 }
-.menu-card--soldout::before { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.45); }
 .menu-card > * { position: relative; }
 .menu-card__img { position: absolute !important; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 /* 사진 위에서도 이름이 읽히게 아래쪽을 어둡게 (사진은 맨 뒤, 어둠·이름은 그 위) */
 .menu-card:has(.menu-card__img)::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.6) 100%); }
 .menu-card:has(.menu-card__img) > :not(.menu-card__img) { z-index: 1; }
-.menu-card--soldout:has(.menu-card__img)::before { z-index: 1; }
-.menu-card--soldout > span:last-child { text-decoration: line-through; }
 .empty-hero { padding: 16px 0 8px; }
 .empty-hero__title { font-size: 18px; font-weight: 700; line-height: 1.35; }
-.empty-menu { display: flex; flex-direction: column; align-items: center; padding: 48px 0; text-align: center; }
-.empty-menu__art { width: 64px; height: 64px; flex-shrink: 0; }
-.empty-menu__title { padding-top: 16px; font-size: 18px; font-weight: 700; line-height: 1.35; }
-.empty-menu__sub { padding-top: 6px; font-size: 14px; color: var(--sub); line-height: 1.5; }
-.empty-menu--small { flex-direction: row; gap: 12px; padding: 14px 16px; background: var(--surface); border-radius: var(--radius); text-align: left; }
-.empty-menu--small .empty-menu__art { width: 44px; height: 44px; }
-.empty-menu--small .empty-menu__title { padding-top: 0; font-size: 15px; }
-.empty-menu--small .empty-menu__sub { padding-top: 2px; font-size: 13px; }
+/* 메뉴 준비 중·쉬는 날: '사진 없음' 칸과 같은 모양 (회색 제밥이 + 가운데 글자) */
+.empty-menu { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 40px 16px; text-align: center; }
+.empty-menu .jebap { --jebap-cut: var(--bg); height: 96px; margin-bottom: 8px; }
+/* 다른 빈 화면('사진 없음', '메뉴 없는 날')처럼 회색 보통 굵기 한 줄 */
+.empty-menu__title { font-size: 14px; line-height: 1.5; color: var(--muted); }
+/* 홈 카드: 사진 칸과 같은 4:3 회색 칸 (높이는 .cafe-card 규칙) */
+.empty-menu--small { padding: 16px; border-radius: var(--radius); background: var(--surface); }
+.empty-menu--small .jebap { --jebap-cut: var(--surface); height: 64px; margin-bottom: 6px; }
 .empty-hero__sub { padding-top: 8px; font-size: 14px; color: var(--sub); line-height: 1.5; }
 
 /* S2 식당 상세 */
@@ -589,7 +604,7 @@ a { color: inherit; text-decoration: none; }
 .row__name--soldout { color: var(--faint); text-decoration: line-through; }
 /* 교수회관 고정 메뉴 사진 (4:3, 누르면 크게) */
 .row__thumb { flex: 0 0 auto; width: 112px; height: 84px; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: var(--photo); cursor: zoom-in; }
-.row__price { flex-shrink: 0; font-size: 15px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.row__price { display: block; margin-top: 4px; font-size: 15px; font-weight: 700; color: var(--ink); white-space: nowrap; }
 .row__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .row__thumb--soldout img { filter: grayscale(1); opacity: 0.5; }
 .row__badge { display: inline-flex; vertical-align: 1px; margin-left: 4px; text-decoration: none; }
@@ -608,7 +623,7 @@ a { color: inherit; text-decoration: none; }
 .days__week { flex: 0 0 100%; display: flex; scroll-snap-align: start; scroll-snap-stop: always; }
 .week__day { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 0; font-size: 12px; color: var(--sub); line-height: 1.5; }
 .week__date { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; color: var(--ink); }
-.week__day[aria-pressed='true'] .week__date { background: var(--brand-fill); color: #fff; font-weight: 700; }
+.week__day[aria-pressed='true'] .week__date { background: var(--brand-fill); color: var(--on-brand); font-weight: 700; }
 /* 휴무일: 회색 글씨, 누를 수 없음 */
 .week__day:disabled, .week__day:disabled .week__date { color: var(--faint); cursor: default; }
 /* 오늘은 글자 대신 동그라미로: 고르면 꽉 찬 원, 다른 날을 고르면 선만 남는다 */
@@ -617,14 +632,12 @@ a { color: inherit; text-decoration: none; }
 /* 맨 마지막 끼니는 아래 선을 빼서 '메뉴가 실제와 달라요' 위 구분선과 두 줄로 겹치지 않게 (폰) */
 .week-col:last-child > .week-meal:last-child { border-bottom: 0; }
 .week-meal__head { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; line-height: 1.5; }
-.badge-now { padding: 2px 8px; border-radius: 6px; background: var(--brand-soft); color: var(--brand); font-size: 12px; font-weight: 700; line-height: 1.5; }
-/* 주간 메뉴: 지금 운영 중인 끼니는 초록 테두리 박스, 오늘 끼니는 눌러서 그 끼니 화면으로.
-   박스·마우스 올림 배경은 글자보다 10px 넓게 (칸 사이 세로선과 14px 띄운다) */
-.week-meal--now { margin: 12px -10px; padding: 16px 10px; border-radius: var(--radius); border-bottom-color: transparent; box-shadow: inset 0 0 0 1.5px var(--brand); }
+/* 주간 메뉴: 지금 운영 중인 끼니는 제목(끼니 이름·시간)만 초록 글씨, 오늘 끼니는 눌러서 그 끼니 화면으로.
+   마우스 올림 배경은 글자보다 10px 넓게 (칸 사이 세로선과 14px 띄운다) */
+.week-meal--now .week-meal__head, .week-meal--now .week-meal__hours { color: var(--brand); }
 .week-meal--link { position: relative; isolation: isolate; color: inherit; }
 /* 마우스를 올리면 칸 크기는 그대로 두고, 위아래 가로선과 6px 띄운 회색 배경만 깐다 */
 .week-meal--link::before { content: ''; position: absolute; inset: 6px -10px; z-index: -1; border-radius: var(--radius); background: var(--surface); opacity: 0; transition: opacity 0.12s; }
-.week-meal--now::before { inset: 1.5px; border-radius: calc(var(--radius) - 1.5px); }
 @media (hover: hover) {
   .week-meal--link:hover::before { opacity: 1; }
 }
@@ -648,7 +661,7 @@ a { color: inherit; text-decoration: none; }
   display: inline-flex; align-items: center; gap: 4px; font-size: 14px; color: var(--sub); white-space: nowrap;
 }
 .rate-btn::after { content: ''; position: absolute; inset: -2px 0; }
-.rate-btn[aria-pressed='true'] { background: var(--brand-fill); border-color: var(--brand-fill); color: #fff; font-weight: 700; }
+.rate-btn[aria-pressed='true'] { background: var(--brand-fill); border-color: var(--brand-fill); color: var(--on-brand); font-weight: 700; }
 .reasons { display: flex; flex-direction: column; gap: 8px; }
 .chip--sm { height: 36px; padding: 0 12px; }
 .textarea {
@@ -705,6 +718,7 @@ a { color: inherit; text-decoration: none; }
 .guide-before li + li { margin-top: 4px; }
 /* 연결 단계 */
 .guide-steps { display: flex; flex-direction: column; gap: 20px; padding-top: 16px; }
+.segmented + .guide-steps { margin-top: 20px; } /* 홈 화면에 추가하기: 휴대폰 고르기 바로 아래 */
 .guide-step__link { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; margin-top: 4px; color: var(--brand); font-size: 14px; font-weight: 700; }
 .guide-examples { padding-top: 12px; }
 /* 자주 묻는 것 */
@@ -737,6 +751,8 @@ a { color: inherit; text-decoration: none; }
 .jebap.jebap--color { --jebap-cut: var(--eye-white); --jebap-eye: var(--eye-white); color: var(--brand); }
 .jebap--color .jebap__dark { fill: var(--ink); }
 .jebap--color .jebap__pupil { fill: var(--eye-pupil); }
+.jebap--color .jebap__hat { fill: var(--chef-hat); }
+.jebap--color .jebap__hat-line { fill: var(--chef-hat-line); }
 .ask-empty__jebap { height: 64px; align-self: flex-start; } /* 글자와 같이 왼쪽 정렬 (웹 전체 화면에서는 가운데) */
 /* 움직이는 제밥이 (.jebap--alive: 채팅 첫 화면, 당겨서 새로고침): 몸통만 천천히 돌고, ai 제밥이는 눈이 가끔 깜빡인다
    (흰자·숟가락·손은 그대로, 눈동자만 가는 선으로 눌리고 별은 사라진다) */
@@ -759,7 +775,7 @@ a { color: inherit; text-decoration: none; }
 /* 채팅 탭: 입력창 아래에 하단 탭. 폰에서 입력하는 동안(키보드가 올라와 있을 때)은 탭을 숨긴다 */
 .ask-dock { position: sticky; bottom: 0; z-index: 5; }
 .ask-dock > .bottom-cta, .ask-dock > .tabbar { position: static; }
-.ask-dock > .bottom-cta { padding-bottom: 12px; }
+.ask-dock > .bottom-cta { padding-bottom: 12px; border-top: 0; } /* 메시지 입력칸 위 구분선 없이 */
 /* 입력칸 박스 바로 위(박스 바깥) 가운데 'AI 앱에 연결하면 횟수 제한이 없어요' */
 .ask-dock__guide { height: auto; padding: 8px 0 10px; font-size: 13px; background: var(--bg); }
 @media (hover: none) and (pointer: coarse) {
@@ -779,7 +795,7 @@ a { color: inherit; text-decoration: none; }
 .composer { min-height: 52px; display: flex; align-items: flex-end; gap: 8px; padding: 7px 8px 7px 18px; border: 1px solid var(--line); border-radius: 26px; }
 .composer:focus-within { border-color: var(--line-strong); }
 .composer textarea { flex: 1; min-width: 0; border: 0; outline: none; resize: none; background: none; font: inherit; font-size: 16px; line-height: 24px; padding: 6px 0; max-height: 132px; }
-.composer button { width: 36px; height: 36px; border-radius: 50%; background: var(--brand-fill); color: #fff; display: grid; place-items: center; flex-shrink: 0; }
+.composer button { width: 36px; height: 36px; border-radius: 50%; background: var(--brand-fill); color: var(--on-brand); display: grid; place-items: center; flex-shrink: 0; }
 .composer button:disabled { background: var(--line-strong); }
 .option { display: flex; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--line); text-align: left; width: 100%; }
 .option:disabled { opacity: 0.55; }
@@ -1003,7 +1019,7 @@ html:not(.ptr-drag) .screen__body { transition: transform 0.2s ease; }
 
   /* 홈: 식당 카드를 테두리 있는 카드로 나란히 */
   .cafe-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; padding-top: 12px; }
-  .cafe-card, .cafe-card:last-child { padding: 16px; border: 1px solid var(--line); border-radius: 16px; }
+  .cafe-card { padding: 16px; border: 1px solid var(--line); border-radius: 16px; }
   .cafe-card .menu-cards { margin-right: 0; padding-right: 0; }
 
   /* 채팅도 다른 탭과 같은 폭 (말풍선은 줄 너비를 따로 제한해서 읽기 좋다) */
@@ -1132,8 +1148,6 @@ html:not(.ptr-drag) .screen__body { transition: transform 0.2s ease; }
   .week-col:last-child { padding-right: 0; }
   .week-col + .week-col { border-left: 1px solid var(--line); }
   .week-col > .week-meal:last-child { border-bottom: 0; }
-  /* 칸 맨 위의 '지금' 박스는 옆 칸 제목과 높이를 맞춘다 */
-  .week-col > .week-meal--now:first-child { margin-top: 0; }
 }
 
 /* ---------- 다국어 ---------- */

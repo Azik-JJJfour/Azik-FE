@@ -1,7 +1,7 @@
 import { Fragment, useRef, useState, type ReactNode } from 'react';
 import { noticesOf } from '../api/status';
 import { hhmmOf } from '../api/time';
-import { MEAL_LABEL, type Meal, type MenuItem, type Photo } from '../api/types';
+import { mealWord, type Meal, type MenuItem, type Photo } from '../api/types';
 import { Jebap } from '../components/Jebap';
 import { lang, t, tr } from '../lib/i18n';
 import { fixedPhotoOf } from './fixedPhotos';
@@ -83,7 +83,7 @@ export function MealPhoto({ meal, className, swipe }: { meal: Meal | undefined; 
             id: p.id,
             url: p.url,
             alt: many ? t('배식 사진 {i}/{n}', { i: i + 1, n: photos.length }) : t('배식 사진'),
-            title: meal ? t('오늘의 {meal}', { meal: t(MEAL_LABEL[meal.meal_type]) }) : t('배식 사진'),
+            title: meal ? t('오늘의 {meal}', { meal: mealWord(meal.meal_type) }) : t('배식 사진'),
             sub: p.at ? t('업데이트 {time}', { time: hhmmOf(p.at) }) : undefined,
           }))}
           start={viewing}
@@ -121,7 +121,7 @@ const romanOf = (i: MenuItem) =>
 export const SoldOutBadge = () => <span className="badge-soldout">{t('품절')}</span>;
 
 /**
- * "간짜장, 짬뽕국, ~~탕수육~~ [품절] 단무지" 한 줄 메뉴.
+ * 홈 카드의 "간짜장, 짬뽕국, 탕수육, 단무지" 한 줄 메뉴. 품절 표시는 하지 않는다 (배지가 붙으면 줄이 끊겨 헷갈린다. 품절은 식당 상세에서)
  * 다른 언어로 볼 때는 번역 이름 옆에 한국어 읽는 법을 붙인다 "Steamed Rice (Baengmibap)" (식당에서 말할 수 있게)
  */
 export function InlineMenu({ items }: { items: MenuItem[] }) {
@@ -129,12 +129,11 @@ export function InlineMenu({ items }: { items: MenuItem[] }) {
     <p className="inline-menu">
       {items.map((i, idx) => (
         <Fragment key={i.id}>
-          <span className={i.sold_out ? 'is-soldout' : undefined}>
+          <span>
             {tr(i.name, i.name_tr)}
             {romanOf(i) && <small className="inline-menu__roman"> ({romanOf(i)})</small>}
-            {!i.sold_out && idx < items.length - 1 ? (lang() === 'zh' || lang() === 'ja' ? '、' : ',') : ''}
+            {idx < items.length - 1 ? (lang() === 'zh' || lang() === 'ja' ? '、' : ',') : ''}
           </span>
-          {i.sold_out && <SoldOutBadge />}
         </Fragment>
       ))}
     </p>
@@ -146,9 +145,8 @@ export function MenuCards({ items }: { items: MenuItem[] }) {
   return (
     <div className="menu-cards">
       {items.map((i) => (
-        <div key={i.id} className={`menu-card${i.sold_out ? ' menu-card--soldout' : ''}`}>
+        <div key={i.id} className="menu-card">
           {fixedPhotoOf(i) && <img className="menu-card__img" src={fixedPhotoOf(i)} alt="" loading="lazy" decoding="async" />}
-          {i.sold_out && <span className="badge-soldout badge-soldout--solid">{t('품절')}</span>}
           <span>{tr(i.name, i.name_tr)}</span>
         </div>
       ))}
@@ -160,16 +158,9 @@ export function MenuCards({ items }: { items: MenuItem[] }) {
 export function EmptyMenu({ closed, small }: { closed: boolean; small?: boolean }) {
   return (
     <div className={`empty-menu${small ? ' empty-menu--small' : ''}`}>
-      <svg className="empty-menu__art" viewBox="0 0 64 64" aria-hidden="true">
-        <circle cx="32" cy="32" r="32" fill="var(--brand-soft)" />
-        <path d="M18 40a14 14 0 0 1 28 0" fill="none" stroke="var(--brand)" strokeWidth="3" />
-        <path d="M14 42h36" stroke="var(--brand)" strokeWidth="3" strokeLinecap="round" />
-        <circle cx="32" cy="23" r="2.5" fill="var(--brand)" />
-      </svg>
-      <div>
-        <p className="empty-menu__title">{t(closed ? '오늘은 쉬는 날이에요' : '메뉴 준비 중이에요')}</p>
-        <p className="empty-menu__sub">{t(closed ? '다음 운영일에 다시 찾아와 주세요' : '식당에서 메뉴를 올리면 바로 보여요')}</p>
-      </div>
+      {/* 주간 메뉴의 '메뉴 없는 날'과 같은 회색 눈 감은 요리사 제밥이 */}
+      <Jebap sad />
+      <p className="empty-menu__title">{t(closed ? '오늘은 쉬는 날이에요' : '메뉴 준비 중이에요')}</p>
     </div>
   );
 }

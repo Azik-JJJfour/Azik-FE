@@ -1,4 +1,4 @@
-// 학생 화면 다국어 (한국어 · English · 中文 · 日本語).
+// 학생 화면 다국어 (한국어, English, 中文, 日本語).
 // 화면 문구는 한국어 원문을 그대로 열쇠로 쓴다: t('오늘') → 'Today'. 사전에 없으면 한국어 그대로 보인다.
 // 메뉴·공지처럼 식당이 쓴 글은 서버가 AI로 번역해 *_tr 칸으로 보내 주고, tr()로 고른다.
 // 식당 화면(/owner)은 늘 한국어다.
@@ -112,7 +112,7 @@ export const DICT: Record<string, [string, string, string]> = {
   품절: ['Sold out', '售罄', '売切'],
   지금: ['Now', '现在', '今'],
 
-  // 탭 · 위쪽 바
+  // 탭, 위쪽 바
   오늘: ['Today', '今天', '今日'],
   '주간 메뉴': ['Weekly menu', '每周菜单', '週間メニュー'],
   'JBOB 채팅': ['JBOB chat', 'JBOB 聊天', 'JBOB チャット'],
@@ -153,7 +153,7 @@ export const DICT: Record<string, [string, string, string]> = {
     'AIアプリにつなぐと回数制限なしで聞けます',
   ],
 
-  // 사진 · 메뉴
+  // 사진, 메뉴
   '아직 사진이 올라오지 않았어요': ['No photo yet', '还没有上传照片', 'まだ写真がありません'],
   '배식 사진': ['Meal photo', '餐食照片', '料理の写真'],
   '업데이트 {time}': ['Updated {time}', '更新于 {time}', '{time} 更新'],
@@ -168,8 +168,6 @@ export const DICT: Record<string, [string, string, string]> = {
   '{title} 크게 보기': ['{title}, larger', '{title} 大图', '{title} 拡大'],
   '오늘은 쉬는 날이에요': ["We're closed today", '今天休息', '本日はお休みです'],
   '메뉴 준비 중이에요': ['Menu coming soon', '菜单准备中', 'メニュー準備中です'],
-  '다음 운영일에 다시 찾아와 주세요': ['Please come back on the next open day', '请在下一个营业日再来', '次の営業日にまたお越しください'],
-  '식당에서 메뉴를 올리면 바로 보여요': ['It will appear as soon as the cafeteria posts it', '食堂上传后会立即显示', '食堂が掲載するとすぐに表示されます'],
   'AI가 번역했어요. 실제와 다를 수 있어요': [
     'Translated by AI. May differ from the actual dish.',
     '由 AI 翻译，可能与实际有出入。',
@@ -186,13 +184,15 @@ export const DICT: Record<string, [string, string, string]> = {
   '예시 사진': ['Sample photo', '示例照片', '参考写真'],
   '찾아오는 길': ['How to get there', '交通指南', '行き方'],
   '이용 안내': ['Good to know', '使用须知', 'ご利用案内'],
-  '평가 남김, 수정하기': ['Rated · edit', '已评价 · 修改', '評価済み・修正'],
+  '평가 남김, 수정하기': ['Rated, edit', '已评价, 修改', '評価済み・修正'],
   '오늘 {meal} 평가하기': ["Rate today's {meal}", '评价今日{meal}', '今日の{meal}を評価'],
 
   // 주간
   '{date} 휴무': ['{date} closed', '{date} 休息', '{date} 休業'],
   '아직 올라온 메뉴가 없어요': ['No menu posted yet', '还没有上传菜单', 'まだメニューがありません'],
   '메뉴가 실제와 달라요': ['The menu is wrong', '菜单与实际不符', 'メニューが実際と違います'],
+  '신고': ['Report', '举报', '報告'],
+  '미운영': ['Closed', '不营业', '休業'],
   '이번 주': ['This week', '本周', '今週'],
   '다음 주': ['Next week', '下周', '来週'],
   '이전 주': ['Previous week', '上一周', '前の週'],
@@ -202,24 +202,51 @@ export const DICT: Record<string, [string, string, string]> = {
   '새로고침 중': ['Refreshing', '正在刷新', '更新中'],
   // 푸터
   '제주대 학생식당 메뉴': ['Jeju National University cafeteria menus', '济州大学学生食堂菜单', '済州大学学生食堂メニュー'],
-  '제주대학교 공식 서비스가 아니에요. 메뉴·품절은 각 식당이 올린 정보라 실제와 다를 수 있어요.': [
-    'Not an official Jeju National University service. Menus and sold-out items are posted by each cafeteria and may differ from reality.',
-    '本服务并非济州大学官方服务。菜单和售罄信息由各食堂上传，可能与实际情况不同。',
-    '済州大学の公式サービスではありません。メニュー・売り切れは各食堂が掲載した情報のため、実際と異なる場合があります。',
+  '제주대학교 컴퓨터공학과 학생들이 만든 프로젝트입니다.': [
+    'A project made by Computer Engineering students at Jeju National University.',
+    '由济州大学计算机工程系学生制作的项目。',
+    '済州大学コンピュータ工学科の学生たちが作ったプロジェクトです。',
   ],
-  'JBOB 채팅 답변과 메뉴 번역은 AI가 만들어서 틀릴 수 있어요.': [
-    'JBOB chat answers and menu translations are made by AI and may be wrong.',
-    'JBOB 聊天回答和菜单翻译由 AI 生成，可能有误。',
-    'JBOBチャットの回答とメニューの翻訳はAIが作成するため、誤りがある場合があります。',
+  '메뉴와 품절은 각 식당이 직접 올린 정보입니다.': [
+    'Menus and sold-out items are posted directly by each cafeteria.',
+    '菜单和售罄信息由各食堂直接发布。',
+    'メニューと売り切れは各食堂が直接掲載した情報です。',
+  ],
+  'JBOB 채팅 답변과 메뉴 번역은 AI로 만듭니다.': [
+    'JBOB chat answers and menu translations are generated with AI.',
+    'JBOB 聊天回答和菜单翻译由 AI 生成。',
+    'JBOBチャットの回答とメニューの翻訳はAIで作成しています。',
   ],
   '안내': ['About', '说明', 'ご案内'],
   '개인정보 처리방침': ['Privacy Policy', '隐私政策', 'プライバシーポリシー'],
   '다크 모드': ['Dark mode', '深色模式', 'ダークモード'],
-  '문의·오류 신고': ['Contact & report a problem', '咨询·报告错误', 'お問い合わせ・不具合の報告'],
+  // 홈 화면에 추가하기 (student/InstallPage.tsx)
+  '홈 화면에 추가하기': ['Add to Home Screen', '添加到主屏幕', 'ホーム画面に追加'],
+  '아이폰, 안드로이드에서 앱처럼 바로 열어요': ['Open it like an app on iPhone or Android', '在 iPhone 或安卓上像应用一样打开', 'iPhoneやAndroidでアプリのようにすぐ開けます'],
+  '홈 화면에 추가하면 앱처럼 아이콘을 눌러 바로 열 수 있어요': ['Add it to your home screen to open it with one tap, like an app', '添加到主屏幕后，点一下图标就能像应用一样打开', 'ホーム画面に追加すると、アプリのようにアイコンからすぐ開けます'],
+  '지금 홈 화면에 추가한 JBOB으로 보고 있어요': ["You're already using JBOB from your home screen", '你正在使用主屏幕上的 JBOB', 'いまホーム画面のJBOBで見ています'],
+  휴대폰: ['Phone', '手机', 'スマホ'],
+  아이폰: ['iPhone', 'iPhone', 'iPhone'],
+  안드로이드: ['Android', '安卓', 'Android'],
+  'Safari에서 JBOB 열기': ['Open JBOB in Safari', '在 Safari 中打开 JBOB', 'SafariでJBOBを開く'],
+  '카카오톡 같은 앱 안에서 열었다면 오른쪽 아래 메뉴에서 Safari로 열어 주세요': ['If you opened it inside an app like KakaoTalk, use the menu at the bottom right to open it in Safari', '如果是在 KakaoTalk 等应用内打开的，请用右下角菜单在 Safari 中打开', 'カカオトークなどのアプリ内で開いた場合は、右下のメニューからSafariで開いてください'],
+  '공유 버튼 누르기': ['Tap the Share button', '点击分享按钮', '共有ボタンをタップ'],
+  '화면 아래(아이패드는 위)에 있는, 네모에서 화살표가 위로 나온 버튼이에요': ['The square with an arrow pointing up, at the bottom of the screen (top on iPad)', '屏幕底部（iPad 在顶部）带向上箭头的方框按钮', '画面下（iPadは上）にある、四角から矢印が上に出たボタンです'],
+  '홈 화면에 추가 누르기': ['Tap Add to Home Screen', '点击添加到主屏幕', 'ホーム画面に追加をタップ'],
+  '목록을 조금 내리면 있어요': ['Scroll down the list a little to find it', '在列表中稍微往下滑就能找到', 'リストを少し下にスクロールするとあります'],
+  '오른쪽 위 추가 누르기': ['Tap Add at the top right', '点击右上角的添加', '右上の追加をタップ'],
+  '홈 화면에 JBOB 아이콘이 생겨요': ['The JBOB icon appears on your home screen', '主屏幕上会出现 JBOB 图标', 'ホーム画面にJBOBのアイコンができます'],
+  'Chrome에서 JBOB 열기': ['Open JBOB in Chrome', '在 Chrome 中打开 JBOB', 'ChromeでJBOBを開く'],
+  '카카오톡 같은 앱 안에서 열었다면 다른 브라우저로 열기를 눌러 Chrome으로 열어 주세요': ['If you opened it inside an app like KakaoTalk, choose Open in another browser and pick Chrome', '如果是在 KakaoTalk 等应用内打开的，请选择用其他浏览器打开并选 Chrome', 'カカオトークなどのアプリ内で開いた場合は、他のブラウザで開くからChromeを選んでください'],
+  '오른쪽 위 ⋮ 메뉴 누르기': ['Tap the ⋮ menu at the top right', '点击右上角的 ⋮ 菜单', '右上の⋮メニューをタップ'],
+  '홈 화면에 추가 또는 앱 설치 누르기': ['Tap Add to Home screen or Install app', '点击添加到主屏幕或安装应用', 'ホーム画面に追加またはアプリをインストールをタップ'],
+  '휴대폰에 따라 이름이 달라요': ['The name depends on your phone', '名称因手机而异', 'スマホによって名前が違います'],
+  '설치 또는 추가 누르기': ['Tap Install or Add', '点击安装或添加', 'インストールまたは追加をタップ'],
+  '문의, 오류 신고': ['Contact & report a problem', '咨询、报告错误', 'お問い合わせ、不具合の報告'],
   '놓으면 새로고침': ['Release to refresh', '松开即可刷新', '離すと更新'],
   '당겨서 새로고침': ['Pull to refresh', '下拉刷新', '引っ張って更新'],
 
-  // 채팅 · 건의 · 평가 · AI 앱 연결
+  // 채팅, 건의, 평가, AI 앱 연결
   '2시에 수업 끝나는데 점심 먹을 데 있어?': ['My class ends at 2. Anywhere I can still get lunch?', '我两点下课，还有地方吃午饭吗？', '2時に授業が終わるけど、お昼食べられるところある？'],
   '오늘 닭고기 나오는 식당 추천해줘': ['Which cafeteria has chicken today?', '推荐一下今天有鸡肉的食堂', '今日鶏肉が出る食堂を教えて'],
   '매운 거 못 먹는데 6호관 저녁 괜찮아?': ['I can\'t eat spicy food. Is Dorm 6 dinner OK?', '我不能吃辣，6号馆晚餐可以吗？', '辛いものが苦手だけど、6号館の夕食は大丈夫？'],
