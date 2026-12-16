@@ -854,6 +854,9 @@ html:not(.ptr-drag) .screen__body { transition: transform 0.2s ease; }
 /* 푸터 (components/Footer.tsx): 폰은 아래 탭 때문에 더보기 화면에만, 넓은 화면은 메뉴가 있는 화면마다 맨 아래 */
 .footer { display: none; margin-top: 40px; padding: 24px 0 8px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.6; color: var(--muted); word-break: keep-all; }
 .footer--always { display: block; }
+/* 더보기: 내용이 짧아도 푸터는 화면 맨 아래(아래 탭 바로 위)에 */
+.screen__body--stack { display: flex; flex-direction: column; }
+.screen__body--stack > .footer { margin-top: auto; }
 .footer > p + p { margin-top: 2px; }
 .footer__brand { margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--sub); }
 .footer__links { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 12px; }
