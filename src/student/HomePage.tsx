@@ -66,7 +66,7 @@ export default function HomePage() {
             <LangPicker />
           </div>
           <h1 className="home-hero__title">{t('오늘 {part}, 어디서 먹을까요?', { part: partOfDay() })}</h1>
-          <p className="home-hero__sub">{t('제주대 학생식당의 오늘 메뉴와 품절을 한눈에 봐요')}</p>
+          <p className="home-hero__sub">{t('제주대 학생식당의 오늘 메뉴와 품절을 한눈에')}</p>
         </div>
         <div className="home-ask" style={{ paddingBottom: 12 }}>
           <button type="button" className="ask-entry" onClick={openChat}>
