@@ -1054,6 +1054,15 @@ html:not(.ptr-drag) .screen__body { transition: transform 0.2s ease; }
 .lang-select--compact .lang-select__trigger > svg { width: 20px; height: 20px; }
 .lang-select--compact .lang-select__trigger[aria-expanded='true'] { background: var(--brand-soft); }
 .lang-select--compact .lang-select__trigger[aria-expanded='true'] > svg { color: var(--brand); }
+/* 휴대폰: 위쪽 바(홈·더보기)의 언어 선택도 지구본만 (누르면 목록이 아래로 펼쳐진다) */
+@media screen and (max-width: 767px) and (pointer: coarse) {
+  .topbar .lang-select { margin-right: -10px; }
+  .topbar .lang-select__trigger { width: 44px; height: 44px; padding: 0; justify-content: center; border: 0; border-radius: 10px; background: none; }
+  .topbar .lang-select__trigger > span { display: none; }
+  .topbar .lang-select__trigger > svg { width: 22px; height: 22px; color: var(--ink); }
+  .topbar .lang-select__trigger[aria-expanded='true'] { background: var(--brand-soft); }
+  .topbar .lang-select__trigger[aria-expanded='true'] > svg { color: var(--brand); }
+}
 @media (hover: hover) {
   .lang-select--compact .lang-select__trigger:hover:not([aria-expanded='true']) { background: var(--surface); }
   .lang-select--compact .lang-select__trigger:hover > svg { color: var(--ink); }
