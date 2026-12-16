@@ -19,6 +19,17 @@ function cardMeal(c: Cafeteria, menus: CafeteriaMenus | undefined): Meal | undef
 }
 
 /**
+ * 같은 운영 상태 안에서의 순서: 카드 끼니 사진을 먼저 올린 식당이 위, 사진이 없는 식당은 그 아래,
+ * 메뉴가 매일 같은 식당(교수회관)은 맨 뒤. 사진을 다시 올려도 처음 올린 시각으로 정해서 순서가 흔들리지 않는다
+ */
+function photoOrder(c: Cafeteria, meal: Meal | undefined): string {
+  if (c.menu_fixed) return '2';
+  const times = (meal?.photos ?? []).map((p) => p.at);
+  if (!times.length && meal?.photo_uploaded_at) times.push(meal.photo_uploaded_at);
+  return times.length ? `0 ${times.sort()[0]}` : '1';
+}
+
+/**
  * S1 학생 홈: 모든 식당의 오늘 메뉴. 운영 중인 곳이 위, 운영 중이 아닌 곳은 아래에 두고
  * 사진 위에 '지금 운영 중이 아니에요'와 여는 시각을 덮는다 (배달앱의 준비 중 가게처럼)
  */
@@ -36,7 +47,8 @@ export default function HomePage() {
 
   const rows = (data?.cafeterias ?? [])
     .map((c) => ({ c, menus: data?.days[0]?.cafeterias.find((m) => m.id === c.id) }))
-    .sort((a, b) => openOrder(a.c).localeCompare(openOrder(b.c)));
+    .map((r) => ({ ...r, key: `${openOrder(r.c)}|${photoOrder(r.c, cardMeal(r.c, r.menus))}` }))
+    .sort((a, b) => a.key.localeCompare(b.key));
   const noneOpen = !!data && !data.error && rows.length > 0 && !rows.some((r) => statusAt(r.c) === 'open');
 
   return (
