@@ -123,26 +123,34 @@ export default function AskPage() {
       root.setProperty('--vv-top', `${vv.offsetTop}px`);
       root.setProperty('--vv-height', `${height}px`);
     };
+    // 키보드가 없으면 다른 화면과 같은 높이(100dvh)를 쓴다. 보이는 영역 높이는 브라우저 툴바·홈 표시줄 때문에
+    // 100dvh 와 조금 달라서, 늘 맞추면 채팅 탭으로 넘어올 때 아래 탭이 살짝 올라가 보였다
+    const unplace = () => {
+      root.removeProperty('--vv-top');
+      root.removeProperty('--vv-height');
+    };
+    const keyboardOpen = () => window.innerHeight - vv.height > 120;
     const fit = () => {
       window.clearTimeout(guessed);
-      place(vv.height);
-      const keyboard = window.innerHeight - vv.height;
-      if (keyboard > 120) localStorage.setItem(KEYBOARD_KEY, String(Math.round(keyboard)));
+      if (keyboardOpen()) {
+        place(vv.height);
+        localStorage.setItem(KEYBOARD_KEY, String(Math.round(window.innerHeight - vv.height)));
+      } else unplace();
       scrollToEnd();
     };
     const guess = () => {
       const keyboard = Number(localStorage.getItem(KEYBOARD_KEY));
-      if (!keyboard || window.innerHeight - vv.height > 120) return; // 기억이 없거나 키보드가 이미 올라와 있다
+      if (!keyboard || keyboardOpen()) return; // 기억이 없거나 키보드가 이미 올라와 있다
       place(window.innerHeight - keyboard);
       scrollToEnd();
       // 키보드가 끝내 안 올라오면(외장 키보드 등) 원래대로 돌린다
       window.clearTimeout(guessed);
-      guessed = window.setTimeout(() => place(vv.height), 1000);
+      guessed = window.setTimeout(fit, 1000);
     };
     const onFocus = (e: FocusEvent) => {
       if (e.target === inputRef.current) guess();
     };
-    const onScroll = () => root.setProperty('--vv-top', `${vv.offsetTop}px`);
+    const onScroll = () => keyboardOpen() && root.setProperty('--vv-top', `${vv.offsetTop}px`);
     fit();
     if (document.activeElement === inputRef.current || document.activeElement?.getAttribute('aria-hidden') === 'true') guess();
     vv.addEventListener('resize', fit);
@@ -153,8 +161,7 @@ export default function AskPage() {
       vv.removeEventListener('resize', fit);
       vv.removeEventListener('scroll', onScroll);
       document.removeEventListener('focusin', onFocus);
-      root.removeProperty('--vv-top');
-      root.removeProperty('--vv-height');
+      unplace();
     };
   }, []);
 
