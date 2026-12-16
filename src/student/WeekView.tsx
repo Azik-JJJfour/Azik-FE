@@ -4,6 +4,7 @@ import { hoursOf, hoursText, mealState } from '../api/status';
 import { addDays, dateLabel, isoWeekday, kstDate } from '../api/time';
 import { mealName, type Cafeteria, type MealType } from '../api/types';
 import { DayStrip } from '../components/DayStrip';
+import { Jebap } from '../components/Jebap';
 import { t, tr } from '../lib/i18n';
 import { menusOf, twoWeeks, useMenus } from './data';
 import { AiTranslatedNote, MenuName } from './parts';
@@ -46,7 +47,12 @@ export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
       />
 
       <div style={{ paddingTop: 16 }}>
-        {data && meals.length === 0 && <p className="empty">{t('아직 올라온 메뉴가 없어요')}</p>}
+        {data && meals.length === 0 && (
+          <div className="empty empty--jebap">
+            <Jebap sad />
+            <p>{t('아직 올라온 메뉴가 없어요')}</p>
+          </div>
+        )}
         <div className="week-cols">
           {COLUMNS.map((types) => meals.filter((m) => types.includes(m.meal_type)))
             .filter((col) => col.length)
