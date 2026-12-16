@@ -33,7 +33,30 @@ function start() {
   window.gtag('js', new Date());
   // 화면 이동은 직접 센다 (한 페이지 앱이라 자동으로는 첫 화면만 잡힌다)
   window.gtag('config', ID, { send_page_view: false });
+  document.addEventListener('click', onClick, true);
   return true;
+}
+
+/**
+ * 버튼·링크를 누를 때마다 ui_click 으로 센다. 무엇을 많이 눌렀는지 보려는 것.
+ * - area: 누른 곳의 종류 (첫 클래스 이름. 예: tabbar__item 하단 탭, cafe-card 식당 카드, segmented__item 끼니 탭)
+ * - target: data-track 값 → 링크면 이동할 주소 → 아니면 버튼 글자(60자까지). 언어마다 글자가 달라지는 곳은 data-track 을 붙인다
+ * 입력칸에 쓴 글은 보내지 않는다 (버튼·링크만 본다)
+ */
+function onClick(e: MouseEvent) {
+  if (!on()) return;
+  const el = (e.target as Element | null)?.closest?.('a[href], button, [role="button"], summary');
+  if (!el) return;
+  const href = el instanceof HTMLAnchorElement ? new URL(el.href, location.href) : null;
+  const text = (el.getAttribute('aria-label') || (el as HTMLElement).innerText || '').replace(/\s+/g, ' ').trim();
+  const target =
+    el.getAttribute('data-track') ||
+    (href ? (href.origin === location.origin ? href.pathname : href.origin + href.pathname) : text).slice(0, 60);
+  window.gtag!('event', 'ui_click', {
+    area: (el.getAttribute('class') || el.tagName.toLowerCase()).split(' ')[0],
+    target,
+    page_path: location.pathname,
+  });
 }
 
 /** 화면이 바뀔 때마다 부른다 */

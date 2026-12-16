@@ -85,6 +85,7 @@ export function Segmented<T extends string>(props: {
           key={o.value}
           type="button"
           className="segmented__item"
+          data-track={o.value}
           aria-pressed={o.value === props.value}
           onClick={() => props.onChange(o.value)}
         >
