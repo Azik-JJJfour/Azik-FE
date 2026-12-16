@@ -1,0 +1,110 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Icon } from '../components/icons';
+
+/** 모달에 띄울 사진 한 장: 아래 설명 줄에 title 을 굵게, sub 를 옅게 쓴다 */
+export interface ModalPhoto {
+  id: number;
+  url: string;
+  alt: string;
+  title: string;
+  sub?: string;
+}
+
+/** 사진 줄을 from 번째에서 옆 장으로 넘긴다 (dir 1 다음, -1 이전) */
+const slide = (t: HTMLDivElement | null, from: number, dir: 1 | -1) => t?.scrollTo({ left: (from + dir) * t.clientWidth, behavior: 'smooth' });
+
+/** 사진 양옆 화살표. 끝 장에서는 없애지 않고 흐리게 둔다 (없애면 연달아 누르다 뒤의 사진이 눌린다) */
+export function PhotoArrows({ index, count, onMove }: { index: number; count: number; onMove: (dir: 1 | -1) => void }) {
+  return (
+    <>
+      <button type="button" className="photo-arrow photo-arrow--prev" aria-label="이전 사진" disabled={index <= 0} onClick={() => onMove(-1)}>
+        <Icon name="back" />
+      </button>
+      <button type="button" className="photo-arrow photo-arrow--next" aria-label="다음 사진" disabled={index >= count - 1} onClick={() => onMove(1)}>
+        <Icon name="back" />
+      </button>
+    </>
+  );
+}
+
+/**
+ * 사진 크게 보기 모달: 뒤를 어둡게 깔고 가운데 카드에 잘리지 않게 띄운다. 카드는 maxWidth 까지만 커진다
+ * (작은 원본을 화면 가득 늘리면 흐려진다). 여러 장이면 옆으로 밀거나 화살표·←→ 키로 넘기고,
+ * 닫기 버튼·카드 바깥·Esc 로 닫는다. 닫을 때 마지막으로 본 순서를 넘겨준다.
+ * 넓은 화면의 사진 칸(sticky) 안에 그리면 위아래 메뉴 밑에 깔려서 body 에 바로 붙인다
+ */
+export function PhotoModal({
+  photos,
+  start,
+  ratio,
+  maxWidth,
+  onClose,
+}: {
+  photos: ModalPhoto[];
+  start: number;
+  /** 사진 칸 가로세로 비율. 폰으로 세로로 찍은 배식 사진은 3/4, 고정 메뉴 사진은 4/3 */
+  ratio: '3 / 4' | '4 / 3';
+  maxWidth: number;
+  onClose: (at: number) => void;
+}) {
+  const track = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(start);
+  // Esc 로 닫을 때 쓰는 최신 값
+  const last = useRef({ index, onClose });
+  useEffect(() => {
+    last.current = { index, onClose };
+  });
+
+  useLayoutEffect(() => {
+    if (track.current) track.current.scrollLeft = start * track.current.clientWidth;
+  }, [start]);
+
+  // 뒤 화면이 같이 밀리지 않게 막고, 닫으면 누른 사진 버튼으로 초점을 돌려준다
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') last.current.onClose(last.current.index);
+      else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') slide(track.current, last.current.index, e.key === 'ArrowRight' ? 1 : -1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = overflow;
+      opener?.focus({ preventScroll: true });
+    };
+  }, []);
+
+  const p = photos[index];
+  const many = photos.length > 1;
+  return createPortal(
+    <div className="overlay overlay--center" onClick={() => onClose(index)}>
+      <div
+        className="photo-modal"
+        // 사진 칸 높이가 화면의 70%를 넘지 않게 너비도 같이 줄인다 (넘치면 사진만 작아지고 양옆이 검게 남는다)
+        style={{ maxWidth: `min(${maxWidth}px, calc(70vh * ${ratio}))` }} role="dialog" aria-modal="true" aria-label={`${p?.title ?? '사진'} 크게 보기`} onClick={(e) => e.stopPropagation()}>
+        <div
+          ref={track}
+          className="photo-modal__track"
+          style={{ aspectRatio: ratio }}
+          onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
+        >
+          {photos.map((x) => (
+            <img key={x.id} src={x.url} alt={x.alt} decoding="async" />
+          ))}
+        </div>
+        {many && <PhotoArrows index={index} count={photos.length} onMove={(dir) => slide(track.current, index, dir)} />}
+        <button type="button" className="photo-modal__close" aria-label="닫기" autoFocus onClick={() => onClose(index)}>
+          <Icon name="close" />
+        </button>
+        <p className="photo-modal__caption">
+          <b>{p?.title}</b>
+          <span>{[p?.sub, many && `${index + 1}/${photos.length}`].filter(Boolean).join(' · ')}</span>
+        </p>
+      </div>
+    </div>,
+    document.body,
+  );
+}
