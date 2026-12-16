@@ -11,8 +11,7 @@ export default function MorePage() {
   return (
     <div className="screen">
       <TopBar title={t('더보기')} action={<LangPicker />} />
-      {/* 본문을 세로로 늘려 푸터를 맨 아래(아래 탭 바로 위)에 붙인다 */}
-      <div className="screen__body screen__body--tight screen__body--stack">
+      <div className="screen__body screen__body--tight">
         <nav className="more-list" aria-label={t('더보기')}>
           <Link to="/claude-guide" className="menu-row">
             <span>
@@ -29,7 +28,7 @@ export default function MorePage() {
             <Icon name="chevron" />
           </Link>
         </nav>
-        <Footer always />
+        <Footer />
       </div>
       <TabBar tabs={STUDENT_TABS} action={<LangPicker compact />} />
     </div>
