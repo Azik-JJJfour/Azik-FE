@@ -4,6 +4,7 @@ import { hoursOf, hoursText, mealState } from '../api/status';
 import { addDays, dateLabel, isoWeekday, kstDate } from '../api/time';
 import { mealName, type Cafeteria, type MealType } from '../api/types';
 import { DayStrip } from '../components/DayStrip';
+import { Jebap } from '../components/Jebap';
 import { t, tr } from '../lib/i18n';
 import { menusOf, twoWeeks, useMenus } from './data';
 import { AiTranslatedNote, MenuName } from './parts';
@@ -31,8 +32,69 @@ export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
   const data = useMenus(twoWeeks()); // 모든 식당 두 주 치에서 이 식당만 쓴다 (앱을 열 때 미리 받아 둔다)
   const location = useLocation();
 
-  const day = data?.days.find((d) => d.date === picked);
-  const meals = menusOf(day ? [day] : undefined, cafeteria.id)?.meals.filter((m) => m.items.length || m.note) ?? [];
+  const mealsOf = (date: string) =>
+    menusOf(data?.days.filter((d) => d.date === date), cafeteria.id)?.meals.filter((m) => m.items.length || m.note) ?? [];
+  const meals = mealsOf(picked);
+
+  /** 한 날의 끼니별 메뉴 (메뉴가 없으면 눈 감은 제밥이) */
+  const dayView = (date: string) => {
+    const list = mealsOf(date);
+    if (!list.length) {
+      return (
+        <div className="empty empty--jebap">
+          <Jebap sad />
+          <p>{t('아직 올라온 메뉴가 없어요')}</p>
+        </div>
+      );
+    }
+    return (
+      <div className="week-cols">
+        {COLUMNS.map((types) => list.filter((m) => types.includes(m.meal_type)))
+          .filter((col) => col.length)
+          .map((col) => (
+            <div key={col[0].meal_type} className="week-col">
+              {col.map((m) => {
+                const now = date === today && mealState(cafeteria, m.meal_type) === 'open';
+                const inner = (
+                  <>
+                    <div className="week-meal__head">
+                      {mealName(m.meal_type, cafeteria.meal_types)}
+                      {now && <span className="badge-now">{t('지금')}</span>}
+                      <span className="week-meal__hours">{hoursText(hoursOf(cafeteria, m.meal_type, date), false)}</span>
+                    </div>
+                    {hoursOf(cafeteria, m.meal_type, date)?.note && (
+                      <p className="week-meal__note">{tr(hoursOf(cafeteria, m.meal_type, date)!.note, hoursOf(cafeteria, m.meal_type, date)!.note_tr)}</p>
+                    )}
+                    {m.note && <p className="meal-note">{tr(m.note, m.note_tr)}</p>}
+                    <ul className="week-menu">
+                      {m.items.map((i) => (
+                        <li key={i.id}>
+                          <span className="week-menu__name">
+                            <MenuName item={i} soldOutClass="is-soldout" />
+                          </span>
+                          {i.sold_out && <b>{t('품절')}</b>}
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                );
+                const cls = `week-meal${now ? ' week-meal--now' : ''}`;
+                // 오늘 끼니는 누르면 그 식당의 오늘 그 끼니 화면으로 (다른 날은 상세 화면이 없어 누를 수 없다)
+                return date === today ? (
+                  <Link key={m.meal_type} to={`/cafeterias/${cafeteria.id}?meal=${m.meal_type}`} className={`${cls} week-meal--link`}>
+                    {inner}
+                  </Link>
+                ) : (
+                  <div key={m.meal_type} className={cls}>
+                    {inner}
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+      </div>
+    );
+  };
 
   return (
     <>
@@ -46,38 +108,17 @@ export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
       />
 
       <div style={{ paddingTop: 16 }}>
-        {data && meals.length === 0 && <p className="empty">{t('아직 올라온 메뉴가 없어요')}</p>}
-        <div className="week-cols">
-          {COLUMNS.map((types) => meals.filter((m) => types.includes(m.meal_type)))
-            .filter((col) => col.length)
-            .map((col) => (
-              <div key={col[0].meal_type} className="week-col">
-                {col.map((m) => (
-                  <div key={m.meal_type} className="week-meal">
-                    <div className="week-meal__head">
-                      {mealName(m.meal_type, cafeteria.meal_types)}
-                      {picked === today && mealState(cafeteria, m.meal_type) === 'open' && <span className="badge-now">{t('지금')}</span>}
-                      <span className="week-meal__hours">{hoursText(hoursOf(cafeteria, m.meal_type, picked), false)}</span>
-                    </div>
-                    {hoursOf(cafeteria, m.meal_type, picked)?.note && (
-                      <p className="week-meal__note">{tr(hoursOf(cafeteria, m.meal_type, picked)!.note, hoursOf(cafeteria, m.meal_type, picked)!.note_tr)}</p>
-                    )}
-                    {m.note && <p className="notice">{tr(m.note, m.note_tr)}</p>}
-                    <ul className="week-menu">
-                      {m.items.map((i) => (
-                        <li key={i.id}>
-                          <span className="week-menu__name">
-                            <MenuName item={i} soldOutClass="is-soldout" />
-                          </span>
-                          {i.sold_out && <b>{t('품절')}</b>}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
+        {/* 넓은 화면: 두 주 치를 한 자리에 겹쳐 두고 고른 날만 보인다. 가장 긴 날에 높이가 맞춰져
+            날짜를 바꿔도 아래 'AI 번역'·'메뉴가 실제와 달라요'가 움직이지 않는다 (폰에서는 고른 날만 그린다) */}
+        {data && (
+          <div className="week-stack">
+            {days.map((d) => (
+              <div key={d} className="week-stack__day" hidden={d !== picked} aria-hidden={d !== picked || undefined} inert={d !== picked}>
+                {dayView(d)}
               </div>
             ))}
-        </div>
+          </div>
+        )}
         {meals.length > 0 && <AiTranslatedNote />}
         {meals.length > 0 && (
           <Link

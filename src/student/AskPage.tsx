@@ -6,9 +6,11 @@ import { Icon } from '../components/icons';
 import { lang, t } from '../lib/i18n';
 import { track } from '../lib/analytics';
 import { LangPicker } from '../components/LangPicker';
+import { Jebap } from '../components/Jebap';
 import { Sheet, TabBar, TopBar } from '../components/ui';
 import { handOffKeyboard } from '../lib/keyboard';
 import { botCheck } from '../lib/turnstile';
+import { kstDate } from '../api/time';
 import { CHAT_PER_DAY, chatRemaining, saveChatRemaining, STUDENT_TABS } from './data';
 
 interface Msg {
@@ -20,29 +22,45 @@ interface Msg {
 const SUGGESTIONS = ['2시에 수업 끝나는데 점심 먹을 데 있어?', '5천 원으로 오늘 점심 해결할 수 있어?', '매운 거 못 먹는데 6호관 저녁 괜찮아?'];
 
 // 대화는 다른 탭에 다녀와도 남게 브라우저 창을 닫기 전까지 sessionStorage 에 둔다.
-// 답을 기다리다 다른 탭으로 가도 답이 오면 여기에 들어가서, 돌아오면 보인다
+// 답을 기다리다 다른 탭으로 가도 답이 오면 여기에 들어가서, 돌아오면 보인다.
+// 날짜(KST)가 바뀌면 지난 대화는 지운다. 메뉴가 바뀌어 어제 답은 틀린 정보가 되고, 질문 횟수도 새로 시작한다
 const CHAT_KEY = 'jbob.chat';
 const listeners = new Set<() => void>();
+let chatDate = kstDate();
 let chat: Msg[] = loadChat();
 
 function loadChat(): Msg[] {
   try {
-    const saved = JSON.parse(sessionStorage.getItem(CHAT_KEY) ?? '[]') as Msg[];
+    const saved = JSON.parse(sessionStorage.getItem(CHAT_KEY) ?? 'null') as { date: string; msgs: Msg[] } | null;
+    if (!saved || saved.date !== chatDate || !Array.isArray(saved.msgs)) return [];
     // 답을 기다리던 중에 새로 고쳤으면 그 답은 오지 않는다
-    return saved.filter((m) => m.from !== 'wait');
+    return saved.msgs.filter((m) => m.from !== 'wait');
   } catch {
     return [];
   }
 }
 
-function setChat(update: (m: Msg[]) => Msg[]) {
-  chat = update(chat);
+function save() {
   try {
-    sessionStorage.setItem(CHAT_KEY, JSON.stringify(chat));
+    sessionStorage.setItem(CHAT_KEY, JSON.stringify({ date: chatDate, msgs: chat }));
   } catch {
     /* 저장이 막힌 브라우저에서는 이 화면을 여는 동안만 남는다 */
   }
   listeners.forEach((l) => l());
+}
+
+/** 화면을 연 채로 자정을 넘겼으면 지난 대화를 비운다 */
+function clearIfNewDay() {
+  if (chatDate === kstDate()) return;
+  chatDate = kstDate();
+  chat = [];
+  save();
+}
+
+function setChat(update: (m: Msg[]) => Msg[]) {
+  clearIfNewDay();
+  chat = update(chat);
+  save();
 }
 
 function subscribe(l: () => void) {
@@ -68,6 +86,21 @@ export default function AskPage() {
   const endRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  // 화면을 열 때, 그리고 켜 둔 채로 자정을 넘긴 뒤 다시 볼 때 날짜가 바뀌었으면 대화와 남은 횟수를 새로 시작한다
+  useEffect(() => {
+    const check = () => {
+      clearIfNewDay();
+      setRemaining(chatRemaining());
+    };
+    check();
+    document.addEventListener('visibilitychange', check);
+    const timer = window.setInterval(check, 60_000);
+    return () => {
+      document.removeEventListener('visibilitychange', check);
+      window.clearInterval(timer);
+    };
+  }, []);
 
   // 대화가 있으면 문서 끝까지 내린다. 입력창이 화면 아래에 붙어 있어서
   // 마지막 말풍선을 화면 끝에 맞추면 입력창에 가린다
@@ -193,9 +226,7 @@ export default function AskPage() {
       <div ref={bodyRef} className="screen__body" style={{ display: 'flex', flexDirection: 'column' }}>
         {msgs.length === 0 ? (
           <div className="ask-empty">
-            <span className="ask-empty__icon">
-              <Icon name="messageLg" />
-            </span>
+            <Jebap ai className="jebap--color ask-empty__jebap" />
             <p className="ask-empty__title">{t('학식, 무엇이든 물어보세요')}</p>
             <p className="ask-empty__sub">{t('오늘은 {n}번까지 물어볼 수 있어요', { n: CHAT_PER_DAY })}</p>
             <div className="suggestions">

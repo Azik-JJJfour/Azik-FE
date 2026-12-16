@@ -27,7 +27,8 @@ export default function PullToRefresh({ onRefresh }: { onRefresh: () => Promise<
   useEffect(() => {
     const html = document.documentElement;
     const before = html.style.overscrollBehaviorY;
-    html.style.overscrollBehaviorY = 'contain';
+    // 브라우저 기본 당겨서 새로고침·튕김을 끄고 직접 그린다 (contain 이면 아이폰에서 끝에서 튕겨 뒤 바탕이 보인다)
+    html.style.overscrollBehaviorY = 'none';
     let startY: number | null = null;
     let moved = 0;
 

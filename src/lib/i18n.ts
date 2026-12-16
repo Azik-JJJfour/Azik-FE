@@ -124,7 +124,7 @@ export const DICT: Record<string, [string, string, string]> = {
 
   // 홈
   '오늘 {part}, 어디서 먹을까요?': ['Where to eat this {part}?', '今天{part}去哪儿吃？', '今日の{part}、どこで食べる？'],
-  '제주대 학생식당의 오늘 메뉴와 품절을 한눈에 봐요': [
+  '제주대 학생식당의 오늘 메뉴와 품절을 한눈에': [
     "Today's menus and sold-out items at Jeju National University cafeterias",
     '一眼查看济州大学食堂的今日菜单和售罄信息',
     '済州大学の学生食堂の今日のメニューと売り切れを一目で',

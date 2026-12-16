@@ -80,12 +80,31 @@ export function PhotoModal({
 
   const p = photos[index];
   const many = photos.length > 1;
+  // 사진 바깥을 누르면 닫는다. 사진은 칸 안에 잘리지 않게(contain) 들어가 남는 곳이 검은 여백인데,
+  // 그 여백도 img 영역이라 실제 사진이 그려진 곳 밖이면 닫는다 (버튼·화살표는 제외)
+  const onModalClick = (e: React.MouseEvent) => {
+    const el = e.target as HTMLElement;
+    if (el.closest('button')) return;
+    if (el instanceof HTMLImageElement && el.naturalWidth) {
+      const box = el.getBoundingClientRect();
+      const scale = Math.min(box.width / el.naturalWidth, box.height / el.naturalHeight);
+      const w = el.naturalWidth * scale;
+      const h = el.naturalHeight * scale;
+      const x = e.clientX - box.left - (box.width - w) / 2;
+      const y = e.clientY - box.top - (box.height - h) / 2;
+      if (x >= 0 && x <= w && y >= 0 && y <= h) return;
+    }
+    onClose(index);
+  };
   return createPortal(
     <div className="overlay overlay--center overlay--photo" onClick={() => onClose(index)}>
       <div
         className="photo-modal"
         // 사진 칸이 화면 높이(위아래 여백 24px씩 뺀 만큼)를 넘지 않게 너비도 같이 줄인다 (넘치면 사진만 작아지고 양옆이 검게 남는다)
-        style={{ maxWidth: `min(${maxWidth}px, calc((100dvh - 48px) * ${ratio}))` }} role="dialog" aria-modal="true" aria-label={t('{title} 크게 보기', { title: p?.title ?? t('사진') })} onClick={(e) => e.stopPropagation()}>
+        style={{ maxWidth: `min(${maxWidth}px, calc((100dvh - 48px) * ${ratio}))` }} role="dialog" aria-modal="true" aria-label={t('{title} 크게 보기', { title: p?.title ?? t('사진') })} onClick={(e) => {
+          e.stopPropagation();
+          onModalClick(e);
+        }}>
         <div
           ref={track}
           className="photo-modal__track"

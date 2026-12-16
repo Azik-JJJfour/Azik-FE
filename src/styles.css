@@ -24,6 +24,11 @@
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
+/* 휴대폰: 화면 끝에서 끌어도 튕기지 않게 해서 아래 탭이 제자리에 있고, 뒤 회색 바탕이 드러나지 않게 (바탕도 흰색) */
+@media screen and (max-width: 767px) and (pointer: coarse) {
+  :root { background: var(--bg); overscroll-behavior-y: none; }
+  body { overscroll-behavior-y: none; }
+}
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 button, input, textarea { font: inherit; color: inherit; }
@@ -120,10 +125,11 @@ a { color: inherit; text-decoration: none; }
 .meta-row__open { color: var(--brand); font-weight: 700; white-space: nowrap; }
 .meta-row__closed { color: var(--sub); font-weight: 700; white-space: nowrap; }
 .meta-row__right { color: var(--muted); }
-/* 식당 화면 맨 아래 찾아오는 길·이용 안내 */
-.cafe-info { display: grid; gap: 8px; margin-top: 20px; padding: 12px 14px; border-radius: var(--radius); background: var(--surface); font-size: 12px; line-height: 1.6; color: var(--sub); }
-.cafe-info b { margin-right: 4px; color: var(--ink); }
-.cafe-info ul { margin: 2px 0 0; padding-left: 16px; }
+/* 식당 화면 맨 아래 찾아오는 길·이용 안내 (사진·메뉴 아래 전체 폭) */
+.cafe-info { display: grid; gap: 16px; margin-top: 24px; padding: 16px 18px; border-radius: var(--radius); background: var(--surface); font-size: 14px; line-height: 1.6; color: var(--sub); word-break: keep-all; }
+.cafe-info__title { margin-bottom: 4px; font-size: 14px; font-weight: 700; line-height: 1.5; color: var(--ink); }
+.cafe-info ul { padding-left: 18px; }
+.cafe-info li + li { margin-top: 2px; }
 
 .section-label { font-size: 14px; font-weight: 700; color: var(--sub); line-height: 1.5; }
 
@@ -133,6 +139,8 @@ a { color: inherit; text-decoration: none; }
   padding: 8px 12px; font-size: 16px; line-height: 1.5; word-break: keep-all;
 }
 .notice b { font-weight: 700; margin-right: 6px; }
+/* 식당이 적은 짧은 안내 (미운영, 50개 한정): 공지 상자 없이 글자만 */
+.meal-note { font-size: 15px; line-height: 1.5; color: var(--sub); word-break: keep-all; }
 
 /* 사진 자리 */
 .photo {
@@ -140,6 +148,8 @@ a { color: inherit; text-decoration: none; }
   color: var(--muted); font-size: 14px; overflow: hidden;
 }
 .photo img { width: 100%; height: 100%; object-fit: cover; }
+/* 사진 칸 바로 아래 사진은 칸을 꽉 채운다. 칸이 grid라 height 100%가 안 먹어서 세로로 긴 사진이 원래 높이로 그려지고 위쪽만 보이던 문제 (가운데를 보이게) */
+.photo > img { position: absolute; inset: 0; }
 /* 사진이 아직 없을 때: 회색 제밥이 + 안내 문구 (몸 --line-strong, 모자 --line, 숟가락·눈동자 --faint, 흰자는 바탕색) */
 .photo--empty { align-content: center; gap: 10px; text-align: center; padding: 16px; }
 .jebap { --jebap-cut: var(--surface); width: auto; height: 72px; color: var(--line-strong); }
@@ -148,6 +158,9 @@ a { color: inherit; text-decoration: none; }
 .jebap__hat { fill: var(--line); }
 .jebap__hat-line { fill: var(--line-strong); }
 .detail-photo .jebap { height: 104px; }
+/* 주간 메뉴에 그날 메뉴가 없을 때: 눈 감은 요리사 제밥이 (흰 바탕이라 흰자도 흰색) */
+.empty--jebap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.empty--jebap .jebap { --jebap-cut: var(--bg); height: 96px; }
 
 /* 목록 행 */
 .row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); min-height: 49px; }
@@ -524,8 +537,20 @@ a { color: inherit; text-decoration: none; }
 /* 오늘은 글자 대신 동그라미로: 고르면 꽉 찬 원, 다른 날을 고르면 선만 남는다 */
 .week__day--today:not([aria-pressed='true']) .week__date { box-shadow: inset 0 0 0 1.5px var(--brand); color: var(--brand); font-weight: 700; }
 .week-meal { display: flex; flex-direction: column; gap: 8px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+/* 맨 마지막 끼니는 아래 선을 빼서 '메뉴가 실제와 달라요' 위 구분선과 두 줄로 겹치지 않게 (폰) */
+.week-col:last-child > .week-meal:last-child { border-bottom: 0; }
 .week-meal__head { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; line-height: 1.5; }
 .badge-now { padding: 2px 8px; border-radius: 6px; background: var(--brand-soft); color: var(--brand); font-size: 12px; font-weight: 700; line-height: 1.5; }
+/* 주간 메뉴: 지금 운영 중인 끼니는 초록 테두리 박스, 오늘 끼니는 눌러서 그 끼니 화면으로.
+   박스·마우스 올림 배경은 글자보다 10px 넓게 (칸 사이 세로선과 14px 띄운다) */
+.week-meal--now { margin: 12px -10px; padding: 16px 10px; border-radius: var(--radius); border-bottom-color: transparent; box-shadow: inset 0 0 0 1.5px var(--brand); }
+.week-meal--link { position: relative; isolation: isolate; color: inherit; }
+/* 마우스를 올리면 칸 크기는 그대로 두고, 위아래 가로선과 6px 띄운 회색 배경만 깐다 */
+.week-meal--link::before { content: ''; position: absolute; inset: 6px -10px; z-index: -1; border-radius: var(--radius); background: var(--surface); opacity: 0; transition: opacity 0.12s; }
+.week-meal--now::before { inset: 1.5px; border-radius: calc(var(--radius) - 1.5px); }
+@media (hover: hover) {
+  .week-meal--link:hover::before { opacity: 1; }
+}
 .item-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 /* 학생 주간 메뉴: 한 줄에 메뉴 하나. 품절은 이름에 취소선, 줄 끝에 빨간 '품절' */
 .week-menu { list-style: none; display: flex; flex-direction: column; gap: 4px; }
@@ -631,7 +656,21 @@ a { color: inherit; text-decoration: none; }
 .bubble--bot { align-self: flex-start; background: var(--surface); border-radius: 14px 14px 14px 4px; }
 .bubble--wait { color: var(--muted); }
 .ask-empty { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
-.ask-empty__icon { width: 48px; height: 48px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; }
+/* 채팅 첫 화면의 ai 제밥이 (원래 색: 몸 브랜드색, 숟가락·눈동자 진한 색, 흰자·별 흰색) */
+.jebap.jebap--color { --jebap-cut: var(--bg); color: var(--brand); }
+.jebap--color .jebap__dark { fill: var(--ink); }
+.ask-empty__jebap { height: 64px; align-self: flex-start; } /* 글자와 같이 왼쪽 정렬 (웹 전체 화면에서는 가운데) */
+/* 채팅 화면 제밥이: 몸통만 천천히 돌고, 눈이 가끔 깜빡인다 (흰자·숟가락·손은 그대로, 눈동자만 가는 선으로 눌리고 별은 사라진다) */
+.ask-empty__jebap { overflow: visible; }
+.ask-empty__jebap .jebap__body { transform-box: fill-box; transform-origin: center; animation: jebap-spin 14s linear infinite; }
+.ask-empty__jebap .jebap__pupils { transform-box: fill-box; transform-origin: center; animation: jebap-blink 4s ease-in-out infinite; }
+.ask-empty__jebap .jebap__star { animation: jebap-blink-star 4s ease-in-out infinite; }
+@keyframes jebap-spin { to { transform: rotate(360deg); } }
+@keyframes jebap-blink { 0%, 90%, 98%, 100% { transform: scaleY(1); } 93%, 95% { transform: scaleY(0.19); } }
+@keyframes jebap-blink-star { 0%, 90%, 98%, 100% { opacity: 1; } 92%, 96% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ask-empty__jebap .jebap__body, .ask-empty__jebap .jebap__pupils, .ask-empty__jebap .jebap__star { animation: none; }
+}
 .ask-empty__title { padding-top: 8px; font-size: 24px; font-weight: 700; line-height: 1.35; }
 .ask-empty__sub { font-size: 16px; color: var(--sub); line-height: 1.5; }
 .suggestions { display: flex; flex-direction: column; gap: 8px; padding-top: 24px; }
@@ -836,12 +875,16 @@ button.notice--edit { width: 100%; text-align: left; }
    폰(767px까지)은 그대로 둔다. 색·글자·카드 모양은 같고 배치만 바꾼다.
    - 768~1199px (아이패드): 하단 탭이 왼쪽 사이드바가 되고 화면을 꽉 채운다
    - 1200px부터 (노트북·웹): 위쪽 헤더 메뉴 + 가운데 정렬 본문 (웹사이트처럼)
-   본문 폭: 메뉴가 있는 화면(홈·주간 메뉴·채팅·더보기)과 식당 상세는 1120px, 그 밖의 화면은 760px */
+   본문 폭: 메뉴가 있는 화면(홈·주간 메뉴·채팅·더보기)과 식당 상세는 1120px, 그 밖의 화면은 760px
+   마우스로 쓰는 노트북·PC는 창을 좁혀도 폰 모양으로 바뀌지 않고 태블릿 모양(875px)이 최소다. 더 좁히면 가로로 밀어서 본다 */
+@media screen and (hover: hover) and (pointer: fine) {
+  html { min-width: 875px; }
+}
 .cafe-list { padding-top: 4px; }
 .tabbar--wide { display: none; }
 .home-hero, .home-links { display: none; }
 
-@media screen and (min-width: 768px) {
+@media screen and (min-width: 768px), screen and (hover: hover) and (pointer: fine) {
   :root { --pad: 32px; --side: 220px; }
   /* 본문 좌우 여백: 화면이 넓으면 본문 폭(--container)만 남기고 나머지를 여백으로 */
   .screen { --container: 760px; --gutter: max(var(--pad), calc((100% - var(--container)) / 2)); }
@@ -891,7 +934,7 @@ button.notice--edit { width: 100%; text-align: left; }
 }
 
 /* 아이패드: 왼쪽 사이드바 */
-@media screen and (min-width: 768px) and (max-width: 1199px) {
+@media screen and (min-width: 768px) and (max-width: 1199px), screen and (hover: hover) and (pointer: fine) and (max-width: 1199px) {
   .screen:has(.tabbar) { padding-left: var(--side); }
   .tabbar {
     top: 0; bottom: 0; left: 0; width: var(--side);
@@ -932,7 +975,7 @@ button.notice--edit { width: 100%; text-align: left; }
 }
 
 /* 태블릿·웹 홈: 인사 문구 → 물어보기 → 식당 카드 → 바로가기 */
-@media screen and (min-width: 768px) {
+@media screen and (min-width: 768px), screen and (hover: hover) and (pointer: fine) {
   .screen:has(.home-hero) > .topbar { display: none; }
   .home-hero { display: block; padding: 24px 0 20px; }
   .home-hero__date { font-size: 14px; font-weight: 700; color: var(--brand); line-height: 1.5; }
@@ -960,7 +1003,7 @@ button.notice--edit { width: 100%; text-align: left; }
 /* 웹 채팅: 넓은 화면을 살려 크게. 시작 화면은 가운데, 추천 질문은 카드 3개, 입력칸·말풍선도 키운다 */
 @media screen and (min-width: 1200px) {
   .ask-empty { align-items: center; text-align: center; gap: 10px; }
-  .ask-empty__icon { width: 64px; height: 64px; }
+  .ask-empty__jebap { height: 88px; align-self: center; }
   .ask-empty__title { font-size: 32px; }
   .ask-empty__sub { font-size: 17px; }
   .suggestions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; padding-top: 32px; }
@@ -980,16 +1023,25 @@ button.notice--edit { width: 100%; text-align: left; }
   .detail-grid__media { position: sticky; top: calc(var(--header, 0px) + 16px); }
   /* 사진이 없는 식당(교수회관)은 메뉴 줄이 너무 길어지지 않게 */
   .detail-grid:not(:has(> .detail-grid__media)) { max-width: 760px; }
+  /* 찾아오는 길·이용 안내: 두 칸으로 나란히 */
+  .cafe-info { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px 40px; margin-top: 32px; padding: 20px 24px; font-size: 15px; }
+  .cafe-info__title { font-size: 15px; }
 }
 
 /* 학생 주간 메뉴: 넓으면 조식·중식·석식을 3열로, 좁으면 위아래로(3행) */
 @media screen and (min-width: 1024px) {
   .week-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* 날짜를 바꿔도 본문 높이가 그대로 (가장 긴 날에 맞춤). 다른 날은 자리만 차지하고 보이지 않는다 */
+  .week-stack { display: grid; }
+  .week-stack__day { grid-area: 1 / 1; }
+  .week-stack__day[hidden] { display: block; visibility: hidden; }
   .week-col { padding: 0 24px; }
   .week-col:first-child { padding-left: 0; }
   .week-col:last-child { padding-right: 0; }
   .week-col + .week-col { border-left: 1px solid var(--line); }
   .week-col > .week-meal:last-child { border-bottom: 0; }
+  /* 칸 맨 위의 '지금' 박스는 옆 칸 제목과 높이를 맞춘다 */
+  .week-col > .week-meal--now:first-child { margin-top: 0; }
 }
 
 /* ---------- 다국어 ---------- */

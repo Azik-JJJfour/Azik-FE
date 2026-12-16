@@ -128,27 +128,29 @@ export default function CafeteriaPage() {
                     </div>
                   ))}
                 {!!meal?.items.length && <AiTranslatedNote />}
-                {(c.directions || !!c.info?.length) && (
-                  <div className="cafe-info">
-                    {c.directions && (
-                      <p>
-                        <b>{t('찾아오는 길')}</b> {tr(c.directions, c.directions_tr)}
-                      </p>
-                    )}
-                    {!!c.info?.length && (
-                      <>
-                        <b>{t('이용 안내')}</b>
-                        <ul>
-                          {c.info.map((line, n) => (
-                            <li key={line}>{tr(line, c.info_tr?.[n])}</li>
-                          ))}
-                        </ul>
-                      </>
-                    )}
-                  </div>
-                )}
               </div>
             </div>
+            {/* 찾아오는 길·이용 안내: 사진·메뉴 아래에 전체 폭으로 (넓은 화면은 두 칸) */}
+            {(c.directions || !!c.info?.length) && (
+              <div className="cafe-info">
+                {c.directions && (
+                  <section>
+                    <h2 className="cafe-info__title">{t('찾아오는 길')}</h2>
+                    <p>{tr(c.directions, c.directions_tr)}</p>
+                  </section>
+                )}
+                {!!c.info?.length && (
+                  <section>
+                    <h2 className="cafe-info__title">{t('이용 안내')}</h2>
+                    <ul>
+                      {c.info.map((line, n) => (
+                        <li key={line}>{tr(line, c.info_tr?.[n])}</li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+              </div>
+            )}
           </>
         )}
       </div>
