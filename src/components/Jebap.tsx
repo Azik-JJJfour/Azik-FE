@@ -4,14 +4,13 @@
  * chef: 요리사 모자를 쓴 제밥이
  * sad: 눈을 질끈 감고 숟가락이 깨진 요리사 제밥이 (피그마 'Group 18', 메뉴가 아직 없을 때)
  * ai: 눈동자에 별이 반짝이는 제밥이 (피그마 'ai제밥이', 채팅). 회색 대신 원래 색(.jebap--color)으로 쓴다
- * wide: 모자 없는 제밥이를 고친 몸 모양(넓힌 왼쪽 볼)으로 (로고·파비콘과 같은 모양)
  */
-export function Jebap({ chef, sad, ai, wide, className }: { chef?: boolean; sad?: boolean; ai?: boolean; wide?: boolean; className?: string }) {
+export function Jebap({ chef, sad, ai, className }: { chef?: boolean; sad?: boolean; ai?: boolean; className?: string }) {
   if (sad) chef = true;
   // 요리사 모자가 들어갈 자리만큼 몸을 아래로 내린다.
   // 요리사제밥·ai제밥이는 왼쪽이 찌그러져 보이지 않게 왼쪽 볼을 넓히고, 숟가락·손을 오른쪽으로 옮겼다 (그만큼 폭 186)
   const y = chef ? 23 : 0;
-  if (chef || ai) wide = true;
+  const wide = chef || ai;
   const spoonX = wide ? 10.1 : 0;
   return (
     <svg
