@@ -71,18 +71,19 @@ export default function CafeteriaPage() {
         {c && tab === 'today' && (
           <>
             {meals.length > 1 && (
-              <div className="chips" style={{ paddingTop: 16 }}>
+              <div className="chips chips--meals" style={{ paddingTop: 16 }}>
                 {meals.map((m) => (
                   <button
                     key={m.meal_type}
                     type="button"
-                    className="chip"
+                    // 품절 메뉴가 있는 끼니는 '품절' 글자 대신 칩을 빨갛게 (글자가 붙으면 칩이 두 줄로 밀린다)
+                    className={`chip${m.items.some((i) => i.sold_out) ? ' chip--soldout' : ''}`}
                     aria-pressed={m.meal_type === mealType}
+                    aria-label={m.items.some((i) => i.sold_out) ? `${mealWord(m.meal_type, c?.meal_types)}, ${t('품절 있음')}` : undefined}
                     onClick={() => set('meal', m.meal_type)}
                   >
                     <MealIcon meal={m.meal_type} />
                     {mealWord(m.meal_type, c?.meal_types)}
-                    {m.items.some((i) => i.sold_out) && <SoldOutBadge />}
                   </button>
                 ))}
               </div>
