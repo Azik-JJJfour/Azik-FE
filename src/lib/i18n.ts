@@ -202,15 +202,20 @@ export const DICT: Record<string, [string, string, string]> = {
   '새로고침 중': ['Refreshing', '正在刷新', '更新中'],
   // 푸터
   '제주대 학생식당 메뉴': ['Jeju National University cafeteria menus', '济州大学学生食堂菜单', '済州大学学生食堂メニュー'],
-  '제주대학교 공식 서비스가 아니에요. 메뉴·품절은 각 식당이 올린 정보라 실제와 다를 수 있어요.': [
-    'Not an official Jeju National University service. Menus and sold-out items are posted by each cafeteria and may differ from reality.',
-    '本服务并非济州大学官方服务。菜单和售罄信息由各食堂上传，可能与实际情况不同。',
-    '済州大学の公式サービスではありません。メニュー・売り切れは各食堂が掲載した情報のため、実際と異なる場合があります。',
+  '제주대학교 컴퓨터공학과 학생들이 만든 프로젝트예요.': [
+    'A project made by Computer Engineering students at Jeju National University.',
+    '由济州大学计算机工程系学生制作的项目。',
+    '済州大学コンピュータ工学科の学生たちが作ったプロジェクトです。',
   ],
-  'JBOB 채팅 답변과 메뉴 번역은 AI가 만들어서 틀릴 수 있어요.': [
-    'JBOB chat answers and menu translations are made by AI and may be wrong.',
-    'JBOB 聊天回答和菜单翻译由 AI 生成，可能有误。',
-    'JBOBチャットの回答とメニューの翻訳はAIが作成するため、誤りがある場合があります。',
+  '메뉴·품절은 각 식당이 직접 올린 정보예요.': [
+    'Menus and sold-out items are posted directly by each cafeteria.',
+    '菜单和售罄信息由各食堂直接发布。',
+    'メニューと売り切れは各食堂が直接掲載した情報です。',
+  ],
+  'JBOB 채팅 답변과 메뉴 번역은 AI로 만들어요.': [
+    'JBOB chat answers and menu translations are generated with AI.',
+    'JBOB 聊天回答和菜单翻译由 AI 生成。',
+    'JBOBチャットの回答とメニューの翻訳はAIで作成しています。',
   ],
   '안내': ['About', '说明', 'ご案内'],
   '개인정보 처리방침': ['Privacy Policy', '隐私政策', 'プライバシーポリシー'],
