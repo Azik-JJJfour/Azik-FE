@@ -161,7 +161,6 @@ export function EmptyMenu({ closed, small }: { closed: boolean; small?: boolean 
       {/* 주간 메뉴의 '메뉴 없는 날'과 같은 회색 눈 감은 요리사 제밥이 */}
       <Jebap sad />
       <p className="empty-menu__title">{t(closed ? '오늘은 쉬는 날이에요' : '메뉴 준비 중이에요')}</p>
-      <p className="empty-menu__sub">{t(closed ? '다음 운영일에 다시 찾아와 주세요' : '식당에서 메뉴를 올리면 바로 보여요')}</p>
     </div>
   );
 }

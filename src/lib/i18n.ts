@@ -168,8 +168,6 @@ export const DICT: Record<string, [string, string, string]> = {
   '{title} 크게 보기': ['{title}, larger', '{title} 大图', '{title} 拡大'],
   '오늘은 쉬는 날이에요': ["We're closed today", '今天休息', '本日はお休みです'],
   '메뉴 준비 중이에요': ['Menu coming soon', '菜单准备中', 'メニュー準備中です'],
-  '다음 운영일에 다시 찾아와 주세요': ['Please come back on the next open day', '请在下一个营业日再来', '次の営業日にまたお越しください'],
-  '식당에서 메뉴를 올리면 바로 보여요': ['It will appear as soon as the cafeteria posts it', '食堂上传后会立即显示', '食堂が掲載するとすぐに表示されます'],
   'AI가 번역했어요. 실제와 다를 수 있어요': [
     'Translated by AI. May differ from the actual dish.',
     '由 AI 翻译，可能与实际有出入。',
