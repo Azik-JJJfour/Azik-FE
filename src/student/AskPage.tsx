@@ -230,7 +230,6 @@ export default function AskPage() {
             <p className="ask-empty__title">{t('학식, 무엇이든 물어보세요')}</p>
             <p className="ask-empty__sub">{t('오늘은 {n}번까지 물어볼 수 있어요', { n: CHAT_PER_DAY })}</p>
             <div className="suggestions">
-              <p className="section-label">{t('이렇게 물어보세요')}</p>
               {SUGGESTIONS.map((s) => t(s)).map((s) => (
                 <button key={s} type="button" className="suggestion" onClick={() => ask(s)}>
                   {s}

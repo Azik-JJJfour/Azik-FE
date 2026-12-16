@@ -1008,9 +1008,9 @@ button.notice--edit { width: 100%; text-align: left; }
   .ask-empty__jebap { height: 88px; align-self: center; }
   .ask-empty__title { font-size: 32px; }
   .ask-empty__sub { font-size: 17px; }
-  .suggestions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; padding-top: 32px; }
-  .suggestions .section-label { grid-column: 1 / -1; }
-  .suggestion { align-self: stretch; min-height: 88px; padding: 16px 20px; border-radius: 16px; font-size: 16px; display: flex; align-items: flex-start; }
+  /* 예시 질문: 글자 길이에 맞는 둥근 박스를 가운데에 나란히 */
+  .suggestions { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 12px; padding-top: 32px; }
+  .suggestion { align-self: auto; padding: 12px 20px; border-radius: 24px; }
   .chat { gap: 16px; padding-top: 8px; }
   .bubble { max-width: 72%; padding: 14px 20px; font-size: 17px; line-height: 1.6; }
   .ask-dock .composer { min-height: 60px; padding: 9px 10px 9px 22px; border-radius: 30px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05); }

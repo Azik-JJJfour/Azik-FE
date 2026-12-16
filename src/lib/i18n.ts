@@ -214,7 +214,6 @@ export const DICT: Record<string, [string, string, string]> = {
   '오늘 {n}번 남음': ['{n} left today', '今天剩 {n} 次', '今日あと{n}回'],
   '학식, 무엇이든 물어보세요': ['Ask anything about the cafeterias', '关于食堂，尽管问吧', '学食のこと、何でも聞いてください'],
   '오늘은 {n}번까지 물어볼 수 있어요': ['You can ask up to {n} times today', '今天最多可以问 {n} 次', '今日は{n}回まで聞けます'],
-  '이렇게 물어보세요': ['Try asking', '可以这样问', 'こんなふうに聞いてみて'],
   'AI 앱에 연결하면 횟수 제한이 없어요': ['No limits when you connect your AI app', '连接 AI 应用即可不限次数', 'AIアプリにつなぐと回数制限なし'],
   '메시지 보내기': ['Send a message', '发送消息', 'メッセージを送る'],
   '질문': ['Question', '问题', '質問'],
