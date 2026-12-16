@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { hoursOf, hoursText, mealState } from '../api/status';
 import { addDays, dateLabel, isoWeekday, kstDate } from '../api/time';
-import { mealName, type Cafeteria, type MealType } from '../api/types';
+import { mealName, type Cafeteria, type Meal, type MealType } from '../api/types';
 import { DayStrip } from '../components/DayStrip';
 import { Jebap } from '../components/Jebap';
 import { t, tr } from '../lib/i18n';
@@ -32,8 +32,13 @@ export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
   const data = useMenus(twoWeeks()); // 모든 식당 두 주 치에서 이 식당만 쓴다 (앱을 열 때 미리 받아 둔다)
   const location = useLocation();
 
-  const mealsOf = (date: string) =>
-    menusOf(data?.days.filter((d) => d.date === date), cafeteria.id)?.meals.filter((m) => m.items.length || m.note) ?? [];
+  const mealsOf = (date: string) => {
+    const list = menusOf(data?.days.filter((d) => d.date === date), cafeteria.id)?.meals.filter((m) => m.items.length || m.note) ?? [];
+    // 교수회관(메뉴가 정해진 식당)은 점심만 해도 조식·중식·석식 세 칸으로 보여 주고, 조식·석식은 '미운영'
+    if (!cafeteria.menu_fixed || !list.length) return list;
+    const closed = (meal_type: 'breakfast' | 'dinner'): Meal => ({ meal_type, note: '미운영', note_tr: t('미운영'), notices: [], photo_url: null, photo_uploaded_at: null, items: [] });
+    return [closed('breakfast'), ...list, closed('dinner')].filter((m, i, all) => all.findIndex((x) => x.meal_type === m.meal_type) === i);
+  };
   const meals = mealsOf(picked);
 
   /** 한 날의 끼니별 메뉴 (메뉴가 없으면 눈 감은 제밥이) */
@@ -78,8 +83,8 @@ export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
                   </>
                 );
                 const cls = `week-meal${now ? ' week-meal--now' : ''}`;
-                // 오늘 끼니는 누르면 그 식당의 오늘 그 끼니 화면으로 (다른 날은 상세 화면이 없어 누를 수 없다)
-                return date === today ? (
+                // 오늘 끼니는 누르면 그 식당의 오늘 그 끼니 화면으로 (다른 날은 상세 화면이 없어 누를 수 없다. 메뉴 없는 '미운영' 칸도)
+                return date === today && m.items.length > 0 ? (
                   <Link key={m.meal_type} to={`/cafeterias/${cafeteria.id}?meal=${m.meal_type}`} className={`${cls} week-meal--link`}>
                     {inner}
                   </Link>
