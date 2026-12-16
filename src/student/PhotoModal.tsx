@@ -80,11 +80,11 @@ export function PhotoModal({
   const p = photos[index];
   const many = photos.length > 1;
   return createPortal(
-    <div className="overlay overlay--center" onClick={() => onClose(index)}>
+    <div className="overlay overlay--center overlay--photo" onClick={() => onClose(index)}>
       <div
         className="photo-modal"
-        // 사진 칸 높이가 화면의 70%를 넘지 않게 너비도 같이 줄인다 (넘치면 사진만 작아지고 양옆이 검게 남는다)
-        style={{ maxWidth: `min(${maxWidth}px, calc(70vh * ${ratio}))` }} role="dialog" aria-modal="true" aria-label={`${p?.title ?? '사진'} 크게 보기`} onClick={(e) => e.stopPropagation()}>
+        // 사진 칸이 화면 높이(위아래 여백 24px씩 뺀 만큼)를 넘지 않게 너비도 같이 줄인다 (넘치면 사진만 작아지고 양옆이 검게 남는다)
+        style={{ maxWidth: `min(${maxWidth}px, calc((100dvh - 48px) * ${ratio}))` }} role="dialog" aria-modal="true" aria-label={`${p?.title ?? '사진'} 크게 보기`} onClick={(e) => e.stopPropagation()}>
         <div
           ref={track}
           className="photo-modal__track"
