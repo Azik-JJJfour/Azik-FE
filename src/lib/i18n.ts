@@ -205,7 +205,7 @@ export const DICT: Record<string, [string, string, string]> = {
 
   // 채팅 · 건의 · 평가 · AI 앱 연결
   '2시에 수업 끝나는데 점심 먹을 데 있어?': ['My class ends at 2. Anywhere I can still get lunch?', '我两点下课，还有地方吃午饭吗？', '2時に授業が終わるけど、お昼食べられるところある？'],
-  '5천 원으로 오늘 점심 해결할 수 있어?': ['Can I get lunch today for 5,000 won?', '5000韩元能解决今天的午饭吗？', '5千ウォンで今日のお昼は食べられる？'],
+  '오늘 닭고기 나오는 식당 추천해줘': ['Which cafeteria has chicken today?', '推荐一下今天有鸡肉的食堂', '今日鶏肉が出る食堂を教えて'],
   '매운 거 못 먹는데 6호관 저녁 괜찮아?': ['I can\'t eat spicy food. Is Dorm 6 dinner OK?', '我不能吃辣，6号馆晚餐可以吗？', '辛いものが苦手だけど、6号館の夕食は大丈夫？'],
   '답을 찾고 있어요': ['Finding an answer', '正在查找答案', '答えを探しています'],
   '사람인지 확인하고 있어요': ['Checking you\'re human', '正在进行人机验证', '人間か確認しています'],
