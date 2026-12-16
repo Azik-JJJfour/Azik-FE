@@ -14,7 +14,7 @@ const photosOf = (meal: Meal | undefined): Photo[] =>
 const slide = (t: HTMLDivElement | null, from: number, dir: 1 | -1) => t?.scrollTo({ left: (from + dir) * t.clientWidth, behavior: 'smooth' });
 
 /**
- * 배식 사진. 없으면 메뉴가 밀리지 않게 한 줄 높이의 회색 자리에 안내 문구.
+ * 배식 사진. 없으면 사진과 같은 크기(4:3)의 회색 자리에 안내 문구.
  * swipe 면 (식당 상세) 여러 장을 옆으로 밀거나 화살표로 넘겨 보고, 누르면 잘리지 않은 사진을 모달로 크게 띄운다.
  * 아니면 대표 사진 한 장만 보여준다 (홈 카드는 눌러서 들어가야 하므로)
  */

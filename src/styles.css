@@ -52,7 +52,7 @@ a { color: inherit; text-decoration: none; }
 }
 .topbar--menu { padding-right: 8px; }
 .topbar__title { font-size: 18px; font-weight: 700; line-height: 1.35; white-space: nowrap; }
-.topbar__brand { font-size: 18px; font-weight: 700; color: var(--brand); letter-spacing: 0.04em; }
+.topbar__brand { font-size: 18px; font-weight: 800; color: var(--brand); letter-spacing: -0.02em; }
 .topbar__meta { margin-left: auto; font-size: 14px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .icon-btn { width: 44px; height: 44px; display: grid; place-items: center; flex-shrink: 0; }
 .icon-btn--lead { margin: 0 -11px; }
@@ -489,7 +489,6 @@ a { color: inherit; text-decoration: none; }
 .chip .badge-soldout { margin-left: 0; }
 /* 배식 사진은 모든 화면에서 4:3 */
 .detail-photo { height: auto; aspect-ratio: 4 / 3; }
-.photo.photo--empty { height: 48px; }
 .row__name--soldout { color: var(--faint); text-decoration: line-through; }
 .row__thumb { flex: 0 0 auto; width: 56px; height: 42px; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: var(--photo); cursor: zoom-in; }
 .row__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -828,7 +827,7 @@ button.notice--edit { width: 100%; text-align: left; }
    폰(767px까지)은 그대로 둔다. 색·글자·카드 모양은 같고 배치만 바꾼다.
    - 768~1199px (아이패드): 하단 탭이 왼쪽 사이드바가 되고 화면을 꽉 채운다
    - 1200px부터 (노트북·웹): 위쪽 헤더 메뉴 + 가운데 정렬 본문 (웹사이트처럼)
-   본문 폭: 메뉴가 있는 화면(홈·주간 메뉴·채팅·더보기)과 식당 상세는 1360px, 그 밖의 화면은 760px */
+   본문 폭: 메뉴가 있는 화면(홈·주간 메뉴·채팅·더보기)과 식당 상세는 1120px, 그 밖의 화면은 760px */
 .cafe-list { padding-top: 4px; }
 .tabbar--wide { display: none; }
 .home-hero, .home-links { display: none; }
@@ -838,7 +837,7 @@ button.notice--edit { width: 100%; text-align: left; }
   /* 본문 좌우 여백: 화면이 넓으면 본문 폭(--container)만 남기고 나머지를 여백으로 */
   .screen { --container: 760px; --gutter: max(var(--pad), calc((100% - var(--container)) / 2)); }
   /* 메뉴(탭)가 있는 화면은 모두 홈과 같은 폭으로 (탭을 오갈 때 제목·본문의 좌우 여백이 바뀌지 않게) */
-  .screen:has(.tabbar), .screen:has(.screen__body--wide) { --container: 1360px; }
+  .screen:has(.tabbar), .screen:has(.screen__body--wide) { --container: 1120px; }
 
   /* 메뉴가 없는 화면(평가, 건의, 식당 로그인)은 폰 모양 그대로 가운데 */
   .screen { max-width: 780px; box-shadow: 0 0 0 1px var(--line); }
@@ -848,7 +847,7 @@ button.notice--edit { width: 100%; text-align: left; }
   /* 하단 탭 → 메뉴. 버튼·입력칸과 묶인 탭도 묶음에서 빼서 고정한다 */
   .tabbar, .tabbar--wide, .foot > .tabbar, .ask-dock > .tabbar, .ask-dock:focus-within > .tabbar { position: fixed; display: flex; z-index: 6; }
   .tabbar { border-top: 0; padding-bottom: 0; }
-  .tabbar__brand { display: flex; align-items: center; font-size: 20px; font-weight: 700; color: var(--brand); letter-spacing: 0.04em; }
+  .tabbar__brand { display: flex; align-items: center; font-size: 20px; font-weight: 800; color: var(--brand); letter-spacing: -0.02em; }
   .tabbar__item { flex: none; flex-direction: row; gap: 10px; border-radius: 10px; font-size: 15px; }
   .tabbar__item[aria-current='page'] { background: var(--brand-soft); color: var(--brand); }
   /* 메뉴에 JBOB이 있으니 홈 위쪽 바의 JBOB은 뺀다 */
@@ -903,10 +902,11 @@ button.notice--edit { width: 100%; text-align: left; }
   .tabbar {
     top: 0; left: 0; right: 0; height: var(--header);
     flex-direction: row; align-items: center; gap: 4px;
-    padding: 0 max(32px, calc((100% - 1360px) / 2)); border-bottom: 1px solid var(--line); background: rgba(255, 255, 255, 0.92);
+    padding: 0 max(32px, calc((100% - 1120px) / 2)); border-bottom: 1px solid var(--line); background: rgba(255, 255, 255, 0.92);
     backdrop-filter: saturate(180%) blur(12px); -webkit-backdrop-filter: saturate(180%) blur(12px);
   }
-  .tabbar__brand { margin-right: auto; }
+  /* JBOB 바로 옆에 메뉴, 지구본(언어 선택)만 오른쪽 끝 */
+  .tabbar__brand { margin-right: 28px; }
   .tabbar__item { padding: 8px 14px; }
   .tabbar__item .icon { display: none; }
   /* 화면 제목은 헤더 아래 큰 제목으로 (붙어 다니지 않게) */
@@ -984,11 +984,48 @@ button.notice--edit { width: 100%; text-align: left; }
 }
 
 /* ---------- 다국어 ---------- */
-.lang-select { position: relative; margin-left: 8px; height: 36px; display: inline-flex; align-items: center; flex-shrink: 0; color: var(--sub); }
-.lang-select > svg:first-child { position: absolute; left: 10px; pointer-events: none; }
-.lang-select__caret { position: absolute; right: 10px; pointer-events: none; }
-.lang-select select { appearance: none; height: 36px; padding: 0 28px 0 34px; border: 1px solid var(--line); border-radius: 18px; background: var(--bg, #fff); font: inherit; font-size: 13px; font-weight: 700; color: var(--sub); cursor: pointer; }
-.lang-select select:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+/* 언어 선택: 칩 모양 버튼 + 아래로 펼쳐지는 목록 (고른 언어는 브랜드색·체크) */
+.lang-select { position: relative; margin-left: 8px; flex-shrink: 0; }
+.lang-select__trigger {
+  height: 36px; padding: 0 10px 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg);
+  display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; line-height: 1.5; color: var(--ink); white-space: nowrap;
+}
+.lang-select__trigger > svg { color: var(--sub); }
+.lang-select__trigger[aria-expanded='true'] { border-color: var(--line-strong); }
+.lang-select__caret { display: inline-flex; color: var(--muted); transform: rotate(90deg); transition: transform 0.15s; }
+.lang-select__trigger[aria-expanded='true'] .lang-select__caret { transform: rotate(-90deg); }
+.lang-select__menu {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 30; min-width: 160px; padding: 4px;
+  background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  display: flex; flex-direction: column;
+}
+.lang-select__item {
+  height: 44px; padding: 0 12px; border-radius: 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  font-size: 15px; line-height: 1.5; color: var(--ink); text-align: left;
+}
+.lang-select__item[aria-checked='true'] { background: var(--brand-soft); color: var(--brand); font-weight: 700; }
+.lang-select__item:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+@media (hover: hover) {
+  .lang-select__trigger:hover { border-color: var(--line-strong); }
+  .lang-select__item:hover:not([aria-checked='true']) { background: var(--surface); }
+}
+@media (prefers-reduced-motion: reduce) { .lang-select__caret { transition: none; } }
+/* 웹 위쪽 메뉴: '더보기' 옆 지구본 버튼. 폰(아래 탭)·태블릿(사이드바)에서는 숨긴다 */
+.tabbar__action { display: none; }
+.lang-select--compact { margin-left: 0; }
+.lang-select--compact .lang-select__trigger { width: 40px; height: 40px; padding: 0; justify-content: center; border: 0; border-radius: 10px; background: none; }
+.lang-select--compact .lang-select__trigger > svg { width: 20px; height: 20px; }
+.lang-select--compact .lang-select__trigger[aria-expanded='true'] { background: var(--brand-soft); }
+.lang-select--compact .lang-select__trigger[aria-expanded='true'] > svg { color: var(--brand); }
+@media (hover: hover) {
+  .lang-select--compact .lang-select__trigger:hover:not([aria-expanded='true']) { background: var(--surface); }
+  .lang-select--compact .lang-select__trigger:hover > svg { color: var(--ink); }
+}
+@media screen and (min-width: 1200px) {
+  .tabbar__action { display: flex; align-items: center; margin-left: auto; }
+  /* 위쪽 메뉴에 붙어 있으니 화면 안의 언어 선택(홈 인사 문구·더보기 제목 줄)은 뺀다 */
+  .screen:has(.tabbar) :is(.topbar, .screen__body) .lang-select { display: none; }
+}
 .topbar:not(:has(.topbar__meta)) .lang-select { margin-left: auto; }
 .inline-menu__roman { font-size: 13px; color: var(--sub); }
 .home-hero__top { display: flex; align-items: center; justify-content: space-between; }

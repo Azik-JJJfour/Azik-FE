@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { byCorner, hoursOf, mealNow, mealStatusText, statusText } from '../api/status';
 import { mealName, type MealType } from '../api/types';
 import { Icon } from '../components/icons';
+import { LangPicker } from '../components/LangPicker';
 import { Segmented, TabBar, TopBar } from '../components/ui';
 import { isRated, menusOf, STUDENT_TABS, TODAY, useMenus } from './data';
 import { fixedPhotoOf } from './fixedPhotos';
@@ -181,7 +182,7 @@ export default function CafeteriaPage() {
           </Link>
         </div>
       )}
-      <TabBar tabs={STUDENT_TABS} wideOnly />
+      <TabBar tabs={STUDENT_TABS} action={<LangPicker compact />} wideOnly />
     </div>
   );
 }

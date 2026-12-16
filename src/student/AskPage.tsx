@@ -4,6 +4,7 @@ import { api } from '../api/client';
 import { ApiError } from '../api/types';
 import { Icon } from '../components/icons';
 import { lang, t } from '../lib/i18n';
+import { LangPicker } from '../components/LangPicker';
 import { Sheet, TabBar, TopBar } from '../components/ui';
 import { handOffKeyboard } from '../lib/keyboard';
 import { botCheck } from '../lib/turnstile';
@@ -252,7 +253,7 @@ export default function AskPage() {
             </button>
           </div>
         </form>
-        <TabBar tabs={STUDENT_TABS} />
+        <TabBar tabs={STUDENT_TABS} action={<LangPicker compact />} />
       </div>
 
       {limit && (

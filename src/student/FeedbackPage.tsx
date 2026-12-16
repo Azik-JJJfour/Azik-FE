@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { Icon } from '../components/icons';
+import { LangPicker } from '../components/LangPicker';
 import { TabBar, TopBar, useSnackbar } from '../components/ui';
 import { lang, t } from '../lib/i18n';
 import { STUDENT_TABS } from './data';
@@ -58,7 +59,7 @@ export default function FeedbackPage() {
             {t('홈으로')}
           </Link>
         </div>
-        <TabBar tabs={STUDENT_TABS} wideOnly />
+        <TabBar tabs={STUDENT_TABS} action={<LangPicker compact />} wideOnly />
       </div>
     );
   }
@@ -101,7 +102,7 @@ export default function FeedbackPage() {
         </button>
       </div>
       {snack.node}
-      <TabBar tabs={STUDENT_TABS} wideOnly />
+      <TabBar tabs={STUDENT_TABS} action={<LangPicker compact />} wideOnly />
     </div>
   );
 }

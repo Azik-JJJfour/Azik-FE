@@ -107,7 +107,7 @@ export default function HomePage() {
           ))}
         </nav>
       </div>
-      <TabBar tabs={STUDENT_TABS} />
+      <TabBar tabs={STUDENT_TABS} action={<LangPicker compact />} />
     </div>
   );
 }

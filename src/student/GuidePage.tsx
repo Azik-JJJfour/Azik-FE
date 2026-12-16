@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Icon } from '../components/icons';
+import { LangPicker } from '../components/LangPicker';
 import { Segmented, TabBar, TopBar, useSnackbar } from '../components/ui';
 import { t } from '../lib/i18n';
 import { STUDENT_TABS } from './data';
@@ -219,7 +220,7 @@ export default function GuidePage() {
           </div>
         </section>
       </div>
-      <TabBar tabs={STUDENT_TABS} />
+      <TabBar tabs={STUDENT_TABS} action={<LangPicker compact />} />
       {snack.node}
     </div>
   );

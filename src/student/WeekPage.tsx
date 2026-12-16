@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router-dom';
+import { LangPicker } from '../components/LangPicker';
 import { TabBar, TopBar } from '../components/ui';
 import { t, tr } from '../lib/i18n';
 import { STUDENT_TABS, TODAY, useMenus } from './data';
@@ -30,7 +31,7 @@ export default function WeekPage() {
         </div>
         {picked && <WeekView key={picked.id} cafeteria={picked} />}
       </div>
-      <TabBar tabs={STUDENT_TABS} />
+      <TabBar tabs={STUDENT_TABS} action={<LangPicker compact />} />
     </div>
   );
 }

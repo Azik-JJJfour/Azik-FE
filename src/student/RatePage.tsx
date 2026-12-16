@@ -5,6 +5,7 @@ import { dateLabel, kstDate } from '../api/time';
 import { mealName, type MealType, type MenuItem } from '../api/types';
 import { Icon } from '../components/icons';
 import { lang, t, tr } from '../lib/i18n';
+import { LangPicker } from '../components/LangPicker';
 import { TabBar, TopBar, useSnackbar } from '../components/ui';
 import { markRated, menusOf, STUDENT_TABS, TODAY, useMenus } from './data';
 
@@ -107,7 +108,7 @@ export default function RatePage() {
             {t('홈으로')}
           </Link>
         </div>
-        <TabBar tabs={STUDENT_TABS} wideOnly />
+        <TabBar tabs={STUDENT_TABS} action={<LangPicker compact />} wideOnly />
       </div>
     );
   }
@@ -201,7 +202,7 @@ export default function RatePage() {
         </button>
       </div>
       {snack.node}
-      <TabBar tabs={STUDENT_TABS} wideOnly />
+      <TabBar tabs={STUDENT_TABS} action={<LangPicker compact />} wideOnly />
     </div>
   );
 }

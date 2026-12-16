@@ -48,8 +48,9 @@ export interface TabDef {
 /**
  * 지금 주소가 탭 주소(또는 그 탭의 하위 화면)로 시작하면 그 탭을 켠다 ('/'는 정확히 같을 때만).
  * wideOnly: 폰에서는 숨기고 태블릿·노트북에서만 메뉴로 보인다 (식당 상세처럼 폰에서는 탭이 없는 화면)
+ * action: 웹 위쪽 메뉴의 '더보기' 옆에 붙일 버튼
  */
-export function TabBar({ tabs, wideOnly }: { tabs: TabDef[]; wideOnly?: boolean }) {
+export function TabBar({ tabs, wideOnly, action }: { tabs: TabDef[]; wideOnly?: boolean; action?: ReactNode }) {
   const { pathname } = useLocation();
   const on = (tab: TabDef) =>
     (tab.to === '/' ? pathname === '/' : pathname.startsWith(tab.to)) || (tab.also ?? []).some((p) => pathname.startsWith(p));
@@ -65,6 +66,8 @@ export function TabBar({ tabs, wideOnly }: { tabs: TabDef[]; wideOnly?: boolean 
           {t(tab.label)}
         </Link>
       ))}
+      {/* 웹 위쪽 메뉴의 오른쪽 끝 (학생 화면의 언어 선택). 폰·태블릿에서는 숨김 */}
+      {action && <div className="tabbar__action">{action}</div>}
     </nav>
   );
 }
