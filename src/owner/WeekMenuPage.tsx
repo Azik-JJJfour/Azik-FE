@@ -215,7 +215,7 @@ function WeekEditor() {
             ) : (
               <button type="button" className="photo-drop" style={{ height: 120 }} onClick={() => fileRef.current?.click()}>
                 <Icon name="camera" />
-                <span>식단표·메뉴판 사진 올리기</span>
+                <span>식단표나 메뉴판 사진 올리기</span>
                 <span className="photo-drop__hint">끼니마다 찍은 사진은 여러 장을 한 번에 골라 주세요</span>
               </button>
             )}

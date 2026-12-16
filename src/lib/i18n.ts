@@ -1,4 +1,4 @@
-// 학생 화면 다국어 (한국어 · English · 中文 · 日本語).
+// 학생 화면 다국어 (한국어, English, 中文, 日本語).
 // 화면 문구는 한국어 원문을 그대로 열쇠로 쓴다: t('오늘') → 'Today'. 사전에 없으면 한국어 그대로 보인다.
 // 메뉴·공지처럼 식당이 쓴 글은 서버가 AI로 번역해 *_tr 칸으로 보내 주고, tr()로 고른다.
 // 식당 화면(/owner)은 늘 한국어다.
@@ -112,7 +112,7 @@ export const DICT: Record<string, [string, string, string]> = {
   품절: ['Sold out', '售罄', '売切'],
   지금: ['Now', '现在', '今'],
 
-  // 탭 · 위쪽 바
+  // 탭, 위쪽 바
   오늘: ['Today', '今天', '今日'],
   '주간 메뉴': ['Weekly menu', '每周菜单', '週間メニュー'],
   'JBOB 채팅': ['JBOB chat', 'JBOB 聊天', 'JBOB チャット'],
@@ -153,7 +153,7 @@ export const DICT: Record<string, [string, string, string]> = {
     'AIアプリにつなぐと回数制限なしで聞けます',
   ],
 
-  // 사진 · 메뉴
+  // 사진, 메뉴
   '아직 사진이 올라오지 않았어요': ['No photo yet', '还没有上传照片', 'まだ写真がありません'],
   '배식 사진': ['Meal photo', '餐食照片', '料理の写真'],
   '업데이트 {time}': ['Updated {time}', '更新于 {time}', '{time} 更新'],
@@ -186,7 +186,7 @@ export const DICT: Record<string, [string, string, string]> = {
   '예시 사진': ['Sample photo', '示例照片', '参考写真'],
   '찾아오는 길': ['How to get there', '交通指南', '行き方'],
   '이용 안내': ['Good to know', '使用须知', 'ご利用案内'],
-  '평가 남김, 수정하기': ['Rated · edit', '已评价 · 修改', '評価済み・修正'],
+  '평가 남김, 수정하기': ['Rated, edit', '已评价, 修改', '評価済み・修正'],
   '오늘 {meal} 평가하기': ["Rate today's {meal}", '评价今日{meal}', '今日の{meal}を評価'],
 
   // 주간
@@ -209,7 +209,7 @@ export const DICT: Record<string, [string, string, string]> = {
     '由济州大学计算机工程系学生制作的项目。',
     '済州大学コンピュータ工学科の学生たちが作ったプロジェクトです。',
   ],
-  '메뉴·품절은 각 식당이 직접 올린 정보입니다.': [
+  '메뉴와 품절은 각 식당이 직접 올린 정보입니다.': [
     'Menus and sold-out items are posted directly by each cafeteria.',
     '菜单和售罄信息由各食堂直接发布。',
     'メニューと売り切れは各食堂が直接掲載した情報です。',
@@ -222,11 +222,11 @@ export const DICT: Record<string, [string, string, string]> = {
   '안내': ['About', '说明', 'ご案内'],
   '개인정보 처리방침': ['Privacy Policy', '隐私政策', 'プライバシーポリシー'],
   '다크 모드': ['Dark mode', '深色模式', 'ダークモード'],
-  '문의·오류 신고': ['Contact & report a problem', '咨询·报告错误', 'お問い合わせ・不具合の報告'],
+  '문의, 오류 신고': ['Contact & report a problem', '咨询、报告错误', 'お問い合わせ、不具合の報告'],
   '놓으면 새로고침': ['Release to refresh', '松开即可刷新', '離すと更新'],
   '당겨서 새로고침': ['Pull to refresh', '下拉刷新', '引っ張って更新'],
 
-  // 채팅 · 건의 · 평가 · AI 앱 연결
+  // 채팅, 건의, 평가, AI 앱 연결
   '2시에 수업 끝나는데 점심 먹을 데 있어?': ['My class ends at 2. Anywhere I can still get lunch?', '我两点下课，还有地方吃午饭吗？', '2時に授業が終わるけど、お昼食べられるところある？'],
   '오늘 닭고기 나오는 식당 추천해줘': ['Which cafeteria has chicken today?', '推荐一下今天有鸡肉的食堂', '今日鶏肉が出る食堂を教えて'],
   '매운 거 못 먹는데 6호관 저녁 괜찮아?': ['I can\'t eat spicy food. Is Dorm 6 dinner OK?', '我不能吃辣，6号馆晚餐可以吗？', '辛いものが苦手だけど、6号館の夕食は大丈夫？'],

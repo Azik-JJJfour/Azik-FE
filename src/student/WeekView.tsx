@@ -128,10 +128,10 @@ export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
         {meals.length > 0 && (
           <Link
             className="report-row"
-            aria-label={`${t('메뉴가 실제와 달라요')} · ${t('신고')}`}
+            aria-label={`${t('메뉴가 실제와 달라요')}, ${t('신고')}`}
             to={`/feedback?${new URLSearchParams({
               kind: 'bug',
-              about: `${cafeteria.name} · ${dateLabel(picked)} 메뉴`,
+              about: `${cafeteria.name} ${dateLabel(picked)} 메뉴`,
               back: location.pathname + location.search,
             })}`}
           >

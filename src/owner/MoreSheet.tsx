@@ -14,11 +14,11 @@ function daysText(days: number[]): string {
   const d = [...days].sort((a, b) => a - b);
   if (d.length === 7) return '매일';
   const run = d.every((x, i) => i === 0 || x === d[i - 1] + 1);
-  return run && d.length > 2 ? `${DOW[d[0]]}~${DOW[d.at(-1)!]}` : d.map((x) => DOW[x]).join('·');
+  return run && d.length > 2 ? `${DOW[d[0]]}~${DOW[d.at(-1)!]}` : d.map((x) => DOW[x]).join(', ');
 }
 
 const hourLine = (h: MealHour, mealTypes: MealType[]) =>
-  `${mealName(h.meal_type, mealTypes)} ${daysText(h.weekdays)} ${h.open}~${h.close}${h.note ? ` (${h.note})` : ''}${h.price_label ? ` · ${h.price_label}` : ''}`;
+  `${mealName(h.meal_type, mealTypes)} ${daysText(h.weekdays)} ${h.open}~${h.close}${h.note ? ` (${h.note})` : ''}${h.price_label ? `, ${h.price_label}` : ''}`;
 
 /**
  * 식당 탭 화면(품절, 오늘 메뉴, 공지, 학생 의견)의 상단 바. 어느 탭에서든 오른쪽 위 ••• 로 같은 식당 메뉴를 연다.

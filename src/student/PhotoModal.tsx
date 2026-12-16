@@ -147,7 +147,8 @@ export function PhotoModal({
         </div>
         <p className="photo-modal__caption">
           <b>{p?.title}</b>
-          <span>{[p?.sub, many && `${index + 1}/${photos.length}`].filter(Boolean).join(' · ')}</span>
+          {p?.sub && <span>{p.sub}</span>}
+          {many && <span>{`${index + 1}/${photos.length}`}</span>}
         </p>
       </div>
     </div>,

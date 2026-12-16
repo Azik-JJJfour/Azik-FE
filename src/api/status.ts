@@ -26,7 +26,7 @@ export function hoursOf(c: Hours, meal: MealType, date: string = kstDate()): Mea
 
 /** "11:40~13:30", 안내가 있으면 "11:00~14:30 · 식권 14:00 마감" */
 export const hoursText = (h: MealHour | undefined, withNote = true) =>
-  h ? `${h.open}~${h.close}${withNote && h.note ? ` · ${tr(h.note, h.note_tr)}` : ''}` : '';
+  h ? `${h.open}~${h.close}${withNote && h.note ? ` (${tr(h.note, h.note_tr)})` : ''}` : '';
 
 /** 지금 그 끼니가 운영 중 · 운영 전 · 끝남 · 오늘 안 함 */
 export function mealState(c: Hours, meal: MealType, d: Date = now()): MealState {
