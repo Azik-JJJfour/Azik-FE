@@ -193,6 +193,7 @@ export const DICT: Record<string, [string, string, string]> = {
   '{date} 휴무': ['{date} closed', '{date} 休息', '{date} 休業'],
   '아직 올라온 메뉴가 없어요': ['No menu posted yet', '还没有上传菜单', 'まだメニューがありません'],
   '메뉴가 실제와 달라요': ['The menu is wrong', '菜单与实际不符', 'メニューが実際と違います'],
+  '신고': ['Report', '举报', '報告'],
   '이번 주': ['This week', '本周', '今週'],
   '다음 주': ['Next week', '下周', '来週'],
   '이전 주': ['Previous week', '上一周', '前の週'],
@@ -202,17 +203,17 @@ export const DICT: Record<string, [string, string, string]> = {
   '새로고침 중': ['Refreshing', '正在刷新', '更新中'],
   // 푸터
   '제주대 학생식당 메뉴': ['Jeju National University cafeteria menus', '济州大学学生食堂菜单', '済州大学学生食堂メニュー'],
-  '제주대학교 컴퓨터공학과 학생들이 만든 프로젝트예요.': [
+  '제주대학교 컴퓨터공학과 학생들이 만든 프로젝트입니다.': [
     'A project made by Computer Engineering students at Jeju National University.',
     '由济州大学计算机工程系学生制作的项目。',
     '済州大学コンピュータ工学科の学生たちが作ったプロジェクトです。',
   ],
-  '메뉴·품절은 각 식당이 직접 올린 정보예요.': [
+  '메뉴·품절은 각 식당이 직접 올린 정보입니다.': [
     'Menus and sold-out items are posted directly by each cafeteria.',
     '菜单和售罄信息由各食堂直接发布。',
     'メニューと売り切れは各食堂が直接掲載した情報です。',
   ],
-  'JBOB 채팅 답변과 메뉴 번역은 AI로 만들어요.': [
+  'JBOB 채팅 답변과 메뉴 번역은 AI로 만듭니다.': [
     'JBOB chat answers and menu translations are generated with AI.',
     'JBOB 聊天回答和菜单翻译由 AI 生成。',
     'JBOBチャットの回答とメニューの翻訳はAIで作成しています。',
