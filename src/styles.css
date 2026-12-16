@@ -140,6 +140,14 @@ a { color: inherit; text-decoration: none; }
   color: var(--muted); font-size: 14px; overflow: hidden;
 }
 .photo img { width: 100%; height: 100%; object-fit: cover; }
+/* 사진이 아직 없을 때: 회색 제밥이 + 안내 문구 (몸 --line-strong, 모자 --line, 숟가락·눈동자 --faint, 흰자는 바탕색) */
+.photo--empty { align-content: center; gap: 10px; text-align: center; padding: 16px; }
+.jebap { --jebap-cut: var(--surface); width: auto; height: 72px; color: var(--line-strong); }
+.jebap__cut { fill: var(--jebap-cut); }
+.jebap__dark { fill: var(--faint); }
+.jebap__hat { fill: var(--line); }
+.jebap__hat-line { fill: var(--line-strong); }
+.detail-photo .jebap { height: 104px; }
 
 /* 목록 행 */
 .row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); min-height: 49px; }
@@ -444,6 +452,7 @@ a { color: inherit; text-decoration: none; }
 .cafe-card__media--closed :is(.photo__badge, .badge-soldout) { display: none; }
 /* 사진이 없을 때 나오는 '아직 사진이 올라오지 않았어요'가 덮개 글자와 겹치지 않게 감춘다 */
 .cafe-card__media--closed .photo { color: transparent; }
+.cafe-card__media--closed .jebap { visibility: hidden; }
 .cafe-card__closed {
   position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   border-radius: var(--radius); background: rgba(0, 0, 0, 0.55); color: #fff; text-align: center; line-height: 1.4;

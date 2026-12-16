@@ -2,6 +2,7 @@ import { Fragment, useRef, useState, type ReactNode } from 'react';
 import { noticesOf } from '../api/status';
 import { hhmmOf } from '../api/time';
 import { MEAL_LABEL, type Meal, type MenuItem, type Photo } from '../api/types';
+import { Jebap } from '../components/Jebap';
 import { lang, t, tr } from '../lib/i18n';
 import { fixedPhotoOf } from './fixedPhotos';
 import { PhotoArrows, PhotoModal } from './PhotoModal';
@@ -14,7 +15,7 @@ const photosOf = (meal: Meal | undefined): Photo[] =>
 const slide = (t: HTMLDivElement | null, from: number, dir: 1 | -1) => t?.scrollTo({ left: (from + dir) * t.clientWidth, behavior: 'smooth' });
 
 /**
- * 배식 사진. 없으면 사진과 같은 크기(4:3)의 회색 자리에 안내 문구.
+ * 배식 사진. 없으면 사진과 같은 크기(4:3)의 회색 자리에 제밥이 그림과 안내 문구.
  * swipe 면 (식당 상세) 여러 장을 옆으로 밀거나 화살표로 넘겨 보고, 누르면 잘리지 않은 사진을 모달로 크게 띄운다.
  * 아니면 대표 사진 한 장만 보여준다 (홈 카드는 눌러서 들어가야 하므로)
  */
@@ -23,7 +24,15 @@ export function MealPhoto({ meal, className, swipe }: { meal: Meal | undefined; 
   const [index, setIndex] = useState(0);
   const [viewing, setViewing] = useState<number | null>(null);
   const track = useRef<HTMLDivElement>(null);
-  if (!photos.length) return <div className={`photo photo--empty ${className}`}>{t('아직 사진이 올라오지 않았어요')}</div>;
+  if (!photos.length) {
+    // 식당 상세(큰 칸)는 요리사 모자를 쓴 제밥이, 홈 카드는 제밥이
+    return (
+      <div className={`photo photo--empty ${className}`}>
+        <Jebap chef={swipe} />
+        <span>{t('아직 사진이 올라오지 않았어요')}</span>
+      </div>
+    );
+  }
   if (!swipe) {
     return (
       <div className={`photo ${className}`}>
