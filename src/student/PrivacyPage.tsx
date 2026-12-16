@@ -215,7 +215,9 @@ export default function PrivacyPage() {
         <p>개인정보 처리에 관한 문의, 불만 처리, 피해 구제는 아래로 연락해 주세요. 지체 없이 답변하고 처리합니다.</p>
         <ul>
           <li>개인정보 보호책임자: Team Azik [확인 필요: 이름]</li>
-          <li>이메일: [확인 필요: 문의 이메일]</li>
+          <li>
+            이메일: <a href="mailto:jbobjbob303@gmail.com">jbobjbob303@gmail.com</a>
+          </li>
           <li>서비스 안의 '문의·오류 신고'로도 연락할 수 있습니다.</li>
         </ul>
 

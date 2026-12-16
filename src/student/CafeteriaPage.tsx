@@ -43,6 +43,8 @@ export default function CafeteriaPage() {
   const status = c && mealType ? mealStatusText(c, mealType) : null;
   const hours = c && mealType ? hoursOf(c, mealType) : undefined;
   const price = hours?.price_label ? tr(hours.price_label, hours.price_label_tr) : null;
+  // 메뉴가 정해진 식당(교수회관)은 메뉴마다 값이 같아서 줄마다 기본 값만 적는다 ("8,000원 (잇츠미 조합원 7,000원)" → "8,000원")
+  const itemPrice = c?.menu_fixed && price ? price.split(' (')[0] : null;
   const rated = c && mealType && isRated(c.id, mealType);
 
   return (
@@ -123,6 +125,7 @@ export default function CafeteriaPage() {
                               )}
                             </MenuName>
                           </span>
+                          {itemPrice && <span className="row__price">{itemPrice}</span>}
                         </div>
                       ))}
                     </div>

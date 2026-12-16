@@ -514,7 +514,9 @@ a { color: inherit; text-decoration: none; }
 /* 배식 사진은 모든 화면에서 4:3 */
 .detail-photo { height: auto; aspect-ratio: 4 / 3; }
 .row__name--soldout { color: var(--faint); text-decoration: line-through; }
-.row__thumb { flex: 0 0 auto; width: 56px; height: 42px; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: var(--photo); cursor: zoom-in; }
+/* 교수회관 고정 메뉴 사진 (4:3, 누르면 크게) */
+.row__thumb { flex: 0 0 auto; width: 112px; height: 84px; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: var(--photo); cursor: zoom-in; }
+.row__price { flex-shrink: 0; font-size: 15px; font-weight: 700; color: var(--ink); white-space: nowrap; }
 .row__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .row__thumb--soldout img { filter: grayscale(1); opacity: 0.5; }
 .row__badge { display: inline-flex; vertical-align: 1px; margin-left: 4px; text-decoration: none; }
@@ -865,6 +867,7 @@ html:not(.ptr-drag) .screen__body { transition: transform 0.2s ease; }
 .privacy__summary { margin-top: 20px; padding: 16px 18px; border-radius: var(--radius); background: var(--surface); }
 .privacy .privacy__summary h2 { margin-top: 0; }
 .privacy__note { margin-top: 8px; font-size: 13px; color: var(--sub); }
+.privacy a { color: var(--brand); text-decoration: underline; }
 .privacy p + p, .privacy table + p, .privacy p + table, .privacy p + ul { margin-top: 8px; }
 .privacy h2 { margin: 28px 0 8px; font-size: 16px; font-weight: 700; }
 .privacy ul { padding-left: 18px; }

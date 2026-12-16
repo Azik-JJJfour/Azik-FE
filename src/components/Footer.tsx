@@ -16,6 +16,7 @@ export function Footer({ always }: { always?: boolean }) {
           {t('개인정보 처리방침')}
         </Link>
         <Link to="/feedback">{t('문의·오류 신고')}</Link>
+        <a href="mailto:jbobjbob303@gmail.com">jbobjbob303@gmail.com</a>
       </nav>
       <p className="footer__copy">© 2026 Azik</p>
     </footer>
