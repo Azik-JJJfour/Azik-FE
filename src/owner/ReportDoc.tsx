@@ -1,5 +1,5 @@
 import { dateLabel, hhmmOf, kstDate, kstHHMM } from '../api/time';
-import { MEAL_LABEL } from '../api/types';
+import { mealName, type MealType } from '../api/types';
 import { MIN_FOR_RATIO, num, reasonsText, topReason, type ItemScore, type Quote, type Report } from './feedbackReport';
 
 const DASH = '—';
@@ -23,7 +23,7 @@ function mealTopReason(items: ItemScore[]): string {
  * 머리(식당·날짜·출력 시각) → 결론 → 끼니별 요약표 → 메뉴별 표 → 학생이 쓴 글 순서로, 흑백으로 뽑아도 읽히게 표와 숫자로만 쓴다.
  * 화면에서는 숨긴다 (styles.css @media print)
  */
-export default function ReportDoc({ cafeteria, report }: { cafeteria: string; report: Report }) {
+export default function ReportDoc({ cafeteria, mealTypes, report }: { cafeteria: string; mealTypes: MealType[]; report: Report }) {
   const today = kstDate();
   const meals = report.meals.map((m) => ({ ...m, items: [...m.issues, ...m.liked] }));
   let no = 0;
@@ -42,7 +42,7 @@ export default function ReportDoc({ cafeteria, report }: { cafeteria: string; re
             </tr>
             <tr>
               <th>대상</th>
-              <td>{meals.length ? meals.map((m) => (m.meal ? MEAL_LABEL[m.meal] : '기타')).join(', ') : DASH}</td>
+              <td>{meals.length ? meals.map((m) => (m.meal ? mealName(m.meal, mealTypes) : '기타')).join(', ') : DASH}</td>
               <th>출력</th>
               <td>
                 {today.replaceAll('-', '.')} {kstHHMM()}
@@ -69,7 +69,7 @@ export default function ReportDoc({ cafeteria, report }: { cafeteria: string; re
             <tbody>
               {meals.map((m) => (
                 <tr key={m.meal ?? '-'}>
-                  <td className="meal">{m.meal ? MEAL_LABEL[m.meal] : '기타'}</td>
+                  <td className="meal">{m.meal ? mealName(m.meal, mealTypes) : '기타'}</td>
                   <td className="num">{num(m.raters)}명</td>
                   <td className="num">{num(m.items.reduce((n, i) => n + i.good, 0))}</td>
                   <td className="num">{num(m.items.reduce((n, i) => n + i.bad, 0))}</td>
@@ -100,7 +100,7 @@ export default function ReportDoc({ cafeteria, report }: { cafeteria: string; re
           {meals.map((m) => (
             <div key={m.meal ?? '-'} className="doc-meal">
               <h3>
-                {m.meal ? MEAL_LABEL[m.meal] : '메뉴 평가'} <span>평가 {num(m.raters)}명, 아쉬움이 있는 메뉴부터</span>
+                {m.meal ? mealName(m.meal, mealTypes) : '메뉴 평가'} <span>평가 {num(m.raters)}명, 아쉬움이 있는 메뉴부터</span>
               </h3>
               <table className="doc-table">
                 <thead>
@@ -169,8 +169,8 @@ export default function ReportDoc({ cafeteria, report }: { cafeteria: string; re
           </table>
         </section>
       )}
-      {report.comments.length > 0 && <QuoteTable no={++no} title="학생 한마디" list={report.comments} />}
-      {report.others.length > 0 && <QuoteTable no={++no} title="그 밖의 의견" list={report.others} />}
+      {report.comments.length > 0 && <QuoteTable no={++no} title="학생 한마디" list={report.comments} mealTypes={mealTypes} />}
+      {report.others.length > 0 && <QuoteTable no={++no} title="그 밖의 의견" list={report.others} mealTypes={mealTypes} />}
 
       <footer className="doc-foot">
         <p>운영팀이 확인해 식당에 전달한 의견만 모았습니다.</p>
@@ -185,7 +185,7 @@ export default function ReportDoc({ cafeteria, report }: { cafeteria: string; re
   );
 }
 
-function QuoteTable({ no, title, list }: { no: number; title: string; list: Quote[] }) {
+function QuoteTable({ no, title, list, mealTypes }: { no: number; title: string; list: Quote[]; mealTypes: MealType[] }) {
   return (
     <section>
       <h2>
@@ -205,7 +205,7 @@ function QuoteTable({ no, title, list }: { no: number; title: string; list: Quot
               <td className="time">
                 {q.at.slice(0, 10) === kstDate() ? hhmmOf(q.at) : `${Number(q.at.slice(5, 7))}/${Number(q.at.slice(8, 10))} ${hhmmOf(q.at)}`}
               </td>
-              <td className="meal">{q.meal ? MEAL_LABEL[q.meal] : DASH}</td>
+              <td className="meal">{q.meal ? mealName(q.meal, mealTypes) : DASH}</td>
               <td>
                 {cut(q.text, QUOTE_CHARS)}
                 {q.count > 1 && <b> (같은 의견 {num(q.count)}개)</b>}

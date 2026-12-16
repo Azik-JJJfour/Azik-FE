@@ -31,12 +31,13 @@ export const MOCK_LOGINS: Record<string, { cafeteriaId: CafeteriaId; pin: string
   'demo-faculty': { cafeteriaId: 1, pin: '654321' },
   'demo-6': { cafeteriaId: 2, pin: '123456' },
   'demo-1': { cafeteriaId: 3, pin: '111111' },
+  'demo-baekdu': { cafeteriaId: 4, pin: '444444' },
 };
 
 const WEEKDAYS = [1, 2, 3, 4, 5];
 const EVERYDAY = [1, 2, 3, 4, 5, 6, 7];
-const hour = (meal_type: MealType, weekdays: number[], open: string, close: string, price_label: string | null) => ({
-  meal_type, weekdays, open, close, price_label,
+const hour = (meal_type: MealType, weekdays: number[], open: string, close: string, price_label: string | null, note: string | null = null) => ({
+  meal_type, weekdays, open, close, price_label, note,
 });
 
 /** 백엔드 seed 와 같은 값 (Azik-BE app/seed.py) */
@@ -44,11 +45,13 @@ const CAFETERIAS: Cafeteria[] = [
   {
     id: 1, name: '교수회관', menu_fixed: true, meal_types: ['lunch'], close_time: '15:00', open_weekdays: WEEKDAYS,
     location: '교수회관',
+    info: ['외부인도 이용할 수 있어요', '키오스크는 카드 결제만 돼요. 현금은 식당에 문의해 주세요'],
     meal_hours: [hour('lunch', WEEKDAYS, '10:30', '15:00', '8,000원 (잇츠미 조합원 7,000원)')],
   },
   {
     id: 2, name: '6호관', menu_fixed: false, meal_types: ['simple', 'breakfast', 'lunch', 'dinner'], close_time: '19:00', open_weekdays: EVERYDAY,
-    location: '기숙사 6호관 지하 1층',
+    location: '학생생활관 6호관 F동 지하 1층',
+    directions: '6호관 CU 편의점 오른쪽 건물 안쪽 계단이나 관리사무소 서쪽 바깥 계단으로 오면 돼요',
     meal_hours: [
       hour('simple', [1, 2, 3, 4, 5, 6], '07:30', '09:30', '1,000원 (재학생)'),
       hour('breakfast', [1, 2, 3, 4, 5, 6], '07:30', '09:30', '6,000원'),
@@ -59,12 +62,24 @@ const CAFETERIAS: Cafeteria[] = [
   },
   {
     id: 3, name: '1호관', menu_fixed: false, meal_types: ['simple', 'breakfast', 'lunch', 'dinner'], close_time: '19:00', open_weekdays: EVERYDAY,
-    location: '기숙사 1호관 1층',
+    location: '학생생활관 1호관 지하 1층',
+    directions: 'GS25 편의점 안쪽에 있어요',
+    info: ['공휴일은 쉬어요. 아침은 토요일도 쉬어요', '키오스크로 주문하고 현금·카드 모두 돼요', '문의: 쉐프스키스 070-8900-0900, 010-6363-2028'],
     meal_hours: [
       hour('simple', [1, 2, 3, 4, 5, 7], '07:30', '09:30', '1,000원'),
       hour('breakfast', [1, 2, 3, 4, 5, 7], '07:30', '09:30', '1,000원'),
       hour('lunch', EVERYDAY, '11:00', '14:00', '6,000원'),
       hour('dinner', EVERYDAY, '17:00', '19:00', '6,000원'),
+    ],
+  },
+  {
+    id: 4, name: '백두관', menu_fixed: false, meal_types: ['lunch', 'lunch2', 'dinner'], close_time: '18:30', open_weekdays: WEEKDAYS,
+    location: '학생회관 1층',
+    info: ['외부인도 식사할 수 있어요', '키오스크는 카드 결제만 돼요. 현금은 생협 사무실에서 결제한 뒤 이용해요', '방학 동안에는 일품·석식 코너를 운영하지 않아요'],
+    meal_hours: [
+      hour('lunch', WEEKDAYS, '11:00', '14:30', '6,500원 (구성원·잇츠미 조합원 6,000원, 조합원 3% 추가 적립)', '식권 14:00 마감'),
+      hour('lunch2', [1, 2, 3, 4], '11:30', '14:30', '7,000원 (구성원·잇츠미 조합원 6,500원, 조합원 3% 추가 적립)', '한정 수량, 다 팔리면 마감'),
+      hour('dinner', [1, 2, 3, 4], '17:00', '18:30', '6,500원 (구성원·잇츠미 조합원 6,000원, 조합원 3% 추가 적립)'),
     ],
   },
 ];
@@ -121,6 +136,9 @@ function seed(today: string): Store {
   add(2, today, 'breakfast', ['백미밥', '소고기무국', '미트볼카레조림', '배추김치']);
   const lunch = add(2, today, 'lunch', ['간짜장', '짬뽕국', '수제흑돈탕수육', '추가밥', '그린샐러드&드레싱']);
   add(2, today, 'dinner', ['백미밥', '돼지김치찌개', '계란말이', '배추김치']);
+  add(4, today, 'lunch', ['쌀밥', '된장찌개', '제육볶음', '배추김치']);
+  add(4, today, 'lunch2', ['돈가스']);
+  add(4, today, 'dinner', ['쌀밥', '김치찌개', '계란말이', '깍두기']);
 
   s.soldOuts[`${lunch[2].id}|${today}`] = { at: `${today}T12:32:00+09:00`, substitute: '군만두' };
   s.soldOuts[`${faculty[2].id}|${today}`] = { at: `${today}T11:50:00+09:00`, substitute: null }; // 장인떡만둣국(고기)

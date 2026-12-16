@@ -3,7 +3,8 @@ import checkIcon from './icons/check.svg';
 import chevron from './icons/chevron.svg';
 import {
   CAFETERIA_NAME,
-  MEAL_LABEL,
+  mealName,
+  type Code,
   type Current,
   type Day,
   type FeedbackInput,
@@ -45,9 +46,9 @@ export function CurrentView({ data, onOpen }: { data: Current; onOpen: (code: Cu
         const open = c.open_meals[0];
         const next = c.upcoming_meals[0];
         const label = open
-          ? `${MEAL_LABEL[open.meal]} ${end(open.hours)}까지`
+          ? `${mealName(open.meal, c.cafeteria_id)} ${end(open.hours)}까지`
           : next
-            ? `${MEAL_LABEL[next.meal]} ${start(next.hours)}부터`
+            ? `${mealName(next.meal, c.cafeteria_id)} ${start(next.hours)}부터`
             : '운영 종료';
         return open ? (
           <button key={c.cafeteria_id} type="button" className="list__row" onClick={() => onOpen(c.cafeteria_id)}>
@@ -68,8 +69,8 @@ export function CurrentView({ data, onOpen }: { data: Current; onOpen: (code: Cu
 
 // ---------- M2·M3 식당 메뉴 ----------
 
-function mealStatus(m: Meal): { text: string; open: boolean } {
-  const name = MEAL_LABEL[m.meal];
+function mealStatus(m: Meal, code: Code): { text: string; open: boolean } {
+  const name = mealName(m.meal, code);
   if (m.status === 'open') return { text: `${name} ${end(m.hours)}까지`, open: true };
   if (m.status === 'upcoming' && m.hours) return { text: `${name} ${start(m.hours)}부터`, open: false };
   return { text: m.hours ? `${name} ${m.hours}` : name, open: false };
@@ -109,15 +110,15 @@ function defaultMeal(meals: Meal[]): Meal['meal'] {
 }
 
 /** 식당 하나: 끼니가 여러 개면 탭으로 하나씩 (카드가 길어지지 않게) */
-function CafeteriaCard(props: { name: string; meals: Meal[]; fixed: boolean; onWeek: () => void }) {
+function CafeteriaCard(props: { code: Code; name: string; meals: Meal[]; fixed: boolean; onWeek: () => void }) {
   const [picked, setPicked] = useState(() => defaultMeal(props.meals));
   const meal = props.meals.find((m) => m.meal === picked) ?? props.meals[0];
-  const st = mealStatus(meal);
+  const st = mealStatus(meal, props.code);
   return (
     <section className={`menu${meal.photo_url && !props.fixed ? ' menu--photo' : ''}`}>
       {meal.photo_url && !props.fixed && (
         <div className="photo">
-          <img src={meal.photo_url} alt={`${MEAL_LABEL[meal.meal]} 배식 사진`} />
+          <img src={meal.photo_url} alt={`${mealName(meal.meal, props.code)} 배식 사진`} />
         </div>
       )}
       <div className="menu__info">
@@ -129,7 +130,7 @@ function CafeteriaCard(props: { name: string; meals: Meal[]; fixed: boolean; onW
           <div className="tabs" role="group" aria-label="끼니">
             {props.meals.map((m) => (
               <button key={m.meal} type="button" className="tab" aria-pressed={m.meal === meal.meal} onClick={() => setPicked(m.meal)}>
-                {MEAL_LABEL[m.meal]}
+                {mealName(m.meal, props.code)}
                 {m.items.some((i) => i.status === 'sold_out') && <span className="tab__dot" aria-label="품절 있음" />}
               </button>
             ))}
@@ -178,6 +179,7 @@ export function MenuView({ data, onWeek }: { data: Menus; onWeek: (code: Day['ca
       {list.map((c) => (
         <CafeteriaCard
           key={c.cafeteria_id}
+          code={c.cafeteria_id}
           name={c.name}
           meals={c.meals}
           fixed={c.cafeteria_id === 'faculty_hall'} // 교수회관은 메뉴가 정해져 있어 카드로 넘겨 본다
@@ -202,7 +204,7 @@ function WeekView({ data }: { data: Menus }) {
               <div key={`${c.cafeteria_id}-${m.meal}`} className="week__meal">
                 <p className="week__label">
                   {many ? `${c.name} ` : ''}
-                  {MEAL_LABEL[m.meal]}
+                  {mealName(m.meal, c.cafeteria_id)}
                 </p>
                 <div className="chips">
                   {m.items.map((i) => (
@@ -226,7 +228,7 @@ export function ReceiptView({ data, input }: { data: Receipt; input: FeedbackInp
   const service = input.type === 'service';
   const rows: [string, string][] = [];
   if (input.cafeteria_id) rows.push(['식당', CAFETERIA_NAME[input.cafeteria_id] ?? input.cafeteria_id]);
-  if (input.meal) rows.push(['끼니', MEAL_LABEL[input.meal] ?? input.meal]);
+  if (input.meal) rows.push(['끼니', mealName(input.meal, input.cafeteria_id)]);
   rows.push(['접수 번호', `#${data.receipt_id}`]);
   return (
     <div className="done">

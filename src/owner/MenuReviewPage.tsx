@@ -1,5 +1,5 @@
 import { useParams } from 'react-router-dom';
-import { MEAL_LABEL, type MealType } from '../api/types';
+import { mealName, type MealType } from '../api/types';
 import PullToRefresh from '../components/PullToRefresh';
 import { TopBar, useSnackbar } from '../components/ui';
 import { Icon } from '../components/icons';
@@ -7,6 +7,7 @@ import { num } from './feedbackReport';
 import { OwnerFoot } from './OwnerLayout';
 import ReviewList from './ReviewList';
 import { useFeedbacks } from './useFeedbacks';
+import { useOwner } from './context';
 
 /**
  * 학생 의견 > 메뉴 상세: 보고서에서 메뉴를 누르면 들어온다 (/owner/feedback/:meal/:name).
@@ -16,6 +17,7 @@ export default function MenuReviewPage() {
   const params = useParams();
   const meal = (params.meal === 'etc' ? null : params.meal) as MealType | null;
   const name = params.name ?? '';
+  const { cafeteria } = useOwner();
   const { report, error, reload } = useFeedbacks();
   const snack = useSnackbar(104);
   const refresh = () => reload().then((fail) => snack.show(fail || '새로 불러왔어요'));
@@ -27,7 +29,7 @@ export default function MenuReviewPage() {
 
   return (
     <div className="screen">
-      <TopBar title={name} meta={meal ? MEAL_LABEL[meal] : undefined} backTo="/owner/feedback" />
+      <TopBar title={name} meta={meal ? mealName(meal, cafeteria.meal_types) : undefined} backTo="/owner/feedback" />
       <div className="screen__body">
         <PullToRefresh onRefresh={refresh} />
         {error && <p className="empty">{error}</p>}
@@ -36,7 +38,7 @@ export default function MenuReviewPage() {
           <div className="report">
             <div className="menu-review__head">
               <p className="report-head__meta">
-                <span>{meal ? MEAL_LABEL[meal] : '메뉴'}</span>
+                <span>{meal ? mealName(meal, cafeteria.meal_types) : '메뉴'}</span>
                 <span>평가 {num(total)}명</span>
               </p>
               <div className="menu-stat">

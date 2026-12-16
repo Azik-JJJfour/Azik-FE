@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { dateLabel, kstDate } from '../api/time';
-import { MEAL_LABEL, type MealType, type MenuItem } from '../api/types';
+import { mealName, type MealType, type MenuItem } from '../api/types';
 import { Icon } from '../components/icons';
 import { TabBar, TopBar, useSnackbar } from '../components/ui';
 import { markRated, menusOf, STUDENT_TABS, TODAY, useMenus } from './data';
@@ -28,9 +28,9 @@ function verdict(r: Rating): string {
  * 평가를 의견 글 하나로 만든다. 백엔드에 평가 전용 API가 없어서 POST /api/feedbacks 로 보낸다
  * (식당 학생 의견 화면에 이 글이 그대로 보인다)
  */
-function toContent(meal: MealType, items: MenuItem[], ratings: Record<number, Rating>, wish: string, comment: string): string {
+function toContent(meal: MealType, mealTypes: MealType[] | undefined, items: MenuItem[], ratings: Record<number, Rating>, wish: string, comment: string): string {
   const lines = items.filter((i) => ratings[i.id]?.vote).map((i) => `${i.name}: ${verdict(ratings[i.id])}`);
-  const head = `[${MEAL_LABEL[meal]} 메뉴 평가]`;
+  const head = `[${mealName(meal, mealTypes)} 메뉴 평가]`;
   // 하고 싶은 말은 예전 글과 같이 '한 줄 의견'으로 보낸다 (식당 보고서가 이미 그 이름으로 읽는다)
   const extra = [...(wish.trim() ? [`먹고 싶은 메뉴: ${wish.trim()}`] : []), ...(comment.trim() ? [`한 줄 의견: ${comment.trim()}`] : [])];
   return [head, ...lines, ...extra].join('\n').slice(0, 1000);
@@ -65,7 +65,7 @@ export default function RatePage() {
   async function send() {
     setSending(true);
     try {
-      await api.postFeedback({ kind: 'cafeteria', cafeteria_id: id, meal_type: meal, content: toContent(meal, items, ratings, wish, comment) });
+      await api.postFeedback({ kind: 'cafeteria', cafeteria_id: id, meal_type: meal, content: toContent(meal, c?.meal_types, items, ratings, wish, comment) });
       markRated(id, meal);
       setSent(true);
     } catch (e) {
@@ -110,9 +110,9 @@ export default function RatePage() {
       <div className="screen__body">
         <div className="rate-intro">
           <p>
-            {c?.name}, {dateLabel(kstDate())} {MEAL_LABEL[meal]}
+            {c?.name}, {dateLabel(kstDate())} {mealName(meal, c?.meal_types)}
           </p>
-          <h2>오늘 {MEAL_LABEL[meal]} 어땠나요?</h2>
+          <h2>오늘 {mealName(meal, c?.meal_types)} 어땠나요?</h2>
         </div>
 
         {items.map((i) => {

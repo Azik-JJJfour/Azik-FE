@@ -2,13 +2,16 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { hoursOf, hoursText, mealState } from '../api/status';
 import { addDays, dateLabel, isoWeekday, kstDate } from '../api/time';
-import { MEAL_LABEL, type Cafeteria, type MealType } from '../api/types';
+import { mealName, type Cafeteria, type MealType } from '../api/types';
 import { DayStrip } from '../components/DayStrip';
 import { Icon } from '../components/icons';
 import { menusOf, twoWeeks, useMenus } from './data';
 
-/** 넓은 화면의 세 칸(아침·점심·저녁). 간편식은 조식과 같은 시간이라 한 칸에 위아래로 둔다 */
-const COLUMNS: MealType[][] = [['simple', 'breakfast'], ['lunch'], ['dinner']];
+/**
+ * 넓은 화면의 세 칸. 간편식은 조식과 같은 시간이라 한 칸에 위아래로 둔다 (아침·점심·저녁).
+ * 백두관은 아침이 없어 정식·일품·석식이 한 칸씩이다
+ */
+const COLUMNS: MealType[][] = [['simple', 'breakfast'], ['lunch'], ['lunch2'], ['dinner']];
 
 /** 이번 주·다음 주(월~일) 날짜 줄과 고른 날의 끼니별 메뉴. 날짜 줄은 좌우로 밀어 주를 넘긴다 */
 export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
@@ -51,10 +54,13 @@ export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
                 {col.map((m) => (
                   <div key={m.meal_type} className="week-meal">
                     <div className="week-meal__head">
-                      {MEAL_LABEL[m.meal_type]}
+                      {mealName(m.meal_type, cafeteria.meal_types)}
                       {picked === today && mealState(cafeteria, m.meal_type) === 'open' && <span className="badge-now">지금</span>}
-                      <span className="week-meal__hours">{hoursText(hoursOf(cafeteria, m.meal_type, picked))}</span>
+                      <span className="week-meal__hours">{hoursText(hoursOf(cafeteria, m.meal_type, picked), false)}</span>
                     </div>
+                    {hoursOf(cafeteria, m.meal_type, picked)?.note && (
+                      <p className="week-meal__note">{hoursOf(cafeteria, m.meal_type, picked)!.note}</p>
+                    )}
                     {m.note && <p className="notice">{m.note}</p>}
                     <ul className="week-menu">
                       {m.items.map((i) => (

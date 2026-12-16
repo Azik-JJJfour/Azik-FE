@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { hhmmOf, kstDate } from '../api/time';
-import { MEAL_LABEL, type MealType } from '../api/types';
+import { mealName, type MealType } from '../api/types';
 import { Icon } from '../components/icons';
 import { hasText, num, type Review, type Vote } from './feedbackReport';
+import { useOwner } from './context';
 
 const PAGE = 10;
 
@@ -13,7 +14,7 @@ function when(iso: string): string {
   return `${mo}/${da} ${hhmmOf(iso)}`;
 }
 
-const MEAL_ORDER: (MealType | null)[] = ['simple', 'breakfast', 'lunch', 'dinner', null];
+const MEAL_ORDER: (MealType | null)[] = ['simple', 'breakfast', 'lunch', 'lunch2', 'dinner', null];
 
 /**
  * 학생 리뷰 목록 (배민 사장님 리뷰처럼 한 명이 남긴 평가를 카드 한 장으로). 최근 것부터 10개씩 더 보기.
@@ -21,6 +22,7 @@ const MEAL_ORDER: (MealType | null)[] = ['simple', 'breakfast', 'lunch', 'dinner
  * focus 를 주면 그 메뉴 평가를 카드 맨 앞에 두고 굵게 보여준다 (메뉴 상세에서)
  */
 export default function ReviewList({ reviews, focus }: { reviews: Review[]; focus?: string }) {
+  const { cafeteria } = useOwner();
   const [meal, setMeal] = useState<MealType | null | 'all'>('all');
   const [onlyText, setOnlyText] = useState(reviews.some(hasText));
   const [shown, setShown] = useState(PAGE);
@@ -46,7 +48,7 @@ export default function ReviewList({ reviews, focus }: { reviews: Review[]; focu
                 aria-pressed={meal === m}
                 onClick={() => (setMeal(m), reset())}
               >
-                {m === 'all' ? '전체' : m ? MEAL_LABEL[m] : '기타'} <span className="chip__count">{num(m === 'all' ? matched.length : matched.filter((r) => r.meal === m).length)}</span>
+                {m === 'all' ? '전체' : m ? mealName(m, cafeteria.meal_types) : '기타'} <span className="chip__count">{num(m === 'all' ? matched.length : matched.filter((r) => r.meal === m).length)}</span>
               </button>
             ))}
           </div>
@@ -82,12 +84,13 @@ function Toggle({ on, onChange, label }: { on: boolean; onChange: (on: boolean) 
 }
 
 function ReviewCard({ review, focus }: { review: Review; focus?: string }) {
+  const { cafeteria } = useOwner();
   const votes = focus ? [...review.votes].sort((a, b) => Number(b.name === focus) - Number(a.name === focus)) : review.votes;
   const etc = votes.filter((v) => v.etc);
   return (
     <li className="review">
       <p className="review__meta">
-        <span>{review.meal ? MEAL_LABEL[review.meal] : '의견'}</span>
+        <span>{review.meal ? mealName(review.meal, cafeteria.meal_types) : '의견'}</span>
         <span>{when(review.at)}</span>
       </p>
       {votes.length > 0 && (

@@ -2,7 +2,7 @@ import { Fragment, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import { dateLabel, kstDate, kstISO } from '../api/time';
-import { MEAL_LABEL, type MenuItem } from '../api/types';
+import { mealName, type MenuItem } from '../api/types';
 import { Dialog, Segmented, useSnackbar } from '../components/ui';
 import { eulReul, shortName } from '../lib/josa';
 import { byCorner, mealStatusText } from '../api/status';
@@ -96,7 +96,7 @@ export default function SoldOutPage() {
       snack.show(failMessage((failed as PromiseRejectedResult).reason));
       reload();
     }
-    else snack.show(`${MEAL_LABEL[meal]} 메뉴를 모두 품절로 바꿨어요`);
+    else snack.show(`${mealName(meal, cafeteria.meal_types)} 메뉴를 모두 품절로 바꿨어요`);
   }
 
   return (
@@ -108,7 +108,7 @@ export default function SoldOutPage() {
             label="끼니"
             value={meal}
             onChange={setMeal}
-            options={cafeteria.meal_types.map((m) => ({ value: m, label: MEAL_LABEL[m] }))}
+            options={cafeteria.meal_types.map((m) => ({ value: m, label: mealName(m, cafeteria.meal_types) }))}
           />
         )}
         <div className="meta-row" style={{ paddingTop: cafeteria.meal_types.length > 1 ? 16 : 0 }}>
@@ -118,7 +118,7 @@ export default function SoldOutPage() {
 
         {today && items.length === 0 ? (
           <div className="empty">
-            <p className="empty__title">오늘 {MEAL_LABEL[meal]} 메뉴가 없어요</p>
+            <p className="empty__title">오늘 {mealName(meal, cafeteria.meal_types)} 메뉴가 없어요</p>
             {!cafeteria.menu_fixed && <p>오늘 메뉴 탭에서 먼저 올려주세요.</p>}
           </div>
         ) : (
@@ -150,7 +150,7 @@ export default function SoldOutPage() {
               disabled={items.every((i) => i.sold_out)}
               onClick={() => setConfirmAll(true)}
             >
-              {MEAL_LABEL[meal]} 전체 품절
+              {mealName(meal, cafeteria.meal_types)} 전체 품절
             </button>
             <button type="button" className="btn btn--outline" onClick={() => navigate(`/owner/notice?meal=${meal}&from=soldout`)}>
               긴급 공지
@@ -163,7 +163,7 @@ export default function SoldOutPage() {
 
       {confirmAll && (
         <Dialog onClose={() => setConfirmAll(false)}>
-          <h2 className="dialog__title">{MEAL_LABEL[meal]} 메뉴를 모두 품절로 바꿀까요?</h2>
+          <h2 className="dialog__title">{mealName(meal, cafeteria.meal_types)} 메뉴를 모두 품절로 바꿀까요?</h2>
           <div className="actions">
             <button type="button" className="btn btn--outline" onClick={() => setConfirmAll(false)}>
               취소

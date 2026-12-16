@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client';
 import { dateLabel, hhmmOf, kstDate, kstISO } from '../api/time';
-import { MEAL_LABEL, type CafeteriaMenus, type MealType, type Photo } from '../api/types';
+import { mealName, type CafeteriaMenus, type MealType, type Photo } from '../api/types';
 import { Icon } from '../components/icons';
 import { Dialog, Segmented, Sheet, useSnackbar } from '../components/ui';
 import { useMealParam, useOwner } from './context';
@@ -146,7 +146,7 @@ function MenuEditor({ initial }: { initial: CafeteriaMenus }) {
             label="끼니"
             value={meal}
             onChange={setMeal}
-            options={cafeteria.meal_types.map((m) => ({ value: m, label: MEAL_LABEL[m] }))}
+            options={cafeteria.meal_types.map((m) => ({ value: m, label: mealName(m, cafeteria.meal_types) }))}
           />
         )}
 
@@ -242,7 +242,7 @@ function MenuEditor({ initial }: { initial: CafeteriaMenus }) {
       {viewing && (
         <Sheet onClose={() => setViewing(null)}>
           <div className="photo photo-viewer">
-            <img src={viewing.url} alt={`${MEAL_LABEL[meal]} 배식 사진`} />
+            <img src={viewing.url} alt={`${mealName(meal, cafeteria.meal_types)} 배식 사진`} />
             {viewing.at && <span className="photo__badge">{hhmmOf(viewing.at)} 올림</span>}
           </div>
           {viewing.id > 0 && (

@@ -95,8 +95,11 @@ export interface Report {
   reviews: Review[];
 }
 
-const MEAL_BY_LABEL = Object.fromEntries(Object.entries(MEAL_LABEL).map(([k, v]) => [v, k])) as Record<string, MealType>;
-const MEAL_ORDER: (MealType | null)[] = ['simple', 'breakfast', 'lunch', 'dinner', null];
+const MEAL_BY_LABEL = {
+  ...Object.fromEntries(Object.entries(MEAL_LABEL).map(([k, v]) => [v, k])),
+  '중식-정식': 'lunch', // 백두관 (mealName)
+} as Record<string, MealType>;
+const MEAL_ORDER: (MealType | null)[] = ['simple', 'breakfast', 'lunch', 'lunch2', 'dinner', null];
 const HEAD = /^\[(.+) 메뉴 평가\]$/;
 /** 아쉬운 이유 → 문장 속 말 ("짬뽕국은 짜다는 의견이 많았어요") */
 const REASON_PHRASE: Record<string, string> = { 짰어요: '짜다는', '양이 적어요': '양이 적다는', 식었어요: '식었다는' };
