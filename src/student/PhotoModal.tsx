@@ -51,6 +51,9 @@ export function PhotoModal({
 }) {
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(start);
+  // 사진마다 실제 비율 (불러오면 채운다). 칸을 사진 비율에 맞춰서 닫기 버튼·설명이 사진에 붙게 한다
+  const [sizes, setSizes] = useState<Record<number, string>>({});
+  const shape = sizes[index] ?? ratio;
   // Esc 로 닫을 때 쓰는 최신 값
   const last = useRef({ index, onClose });
   useEffect(() => {
@@ -60,6 +63,11 @@ export function PhotoModal({
   useLayoutEffect(() => {
     if (track.current) track.current.scrollLeft = start * track.current.clientWidth;
   }, [start]);
+  // 사진 비율에 맞춰 칸 크기가 바뀌면 보던 사진에 다시 맞춘다
+  useLayoutEffect(() => {
+    if (track.current) track.current.scrollLeft = index * track.current.clientWidth;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 칸 크기가 바뀔 때만
+  }, [shape]);
 
   // 뒤 화면이 같이 밀리지 않게 막고, 닫으면 누른 사진 버튼으로 초점을 돌려준다
   useEffect(() => {
@@ -98,27 +106,45 @@ export function PhotoModal({
   };
   return createPortal(
     <div className="overlay overlay--center overlay--photo" onClick={() => onClose(index)}>
+      {/* 닫기는 화면 왼쪽 위에 X 만 (사진은 옆으로 밀어 넘긴다) */}
+      <button
+        type="button"
+        className="photo-modal__close"
+        aria-label={t('닫기')}
+        autoFocus
+        onClick={(e) => {
+          e.stopPropagation();
+          onClose(index);
+        }}
+      >
+        <Icon name="close" />
+      </button>
       <div
         className="photo-modal"
         // 사진 칸이 화면 높이(위아래 여백 24px씩 뺀 만큼)를 넘지 않게 너비도 같이 줄인다 (넘치면 사진만 작아지고 양옆이 검게 남는다)
-        style={{ maxWidth: `min(${maxWidth}px, calc((100dvh - 48px) * ${ratio}))` }} role="dialog" aria-modal="true" aria-label={t('{title} 크게 보기', { title: p?.title ?? t('사진') })} onClick={(e) => {
+        style={{ maxWidth: `min(${maxWidth}px, calc((100dvh - 48px) * ${shape}))` }} role="dialog" aria-modal="true" aria-label={t('{title} 크게 보기', { title: p?.title ?? t('사진') })} onClick={(e) => {
           e.stopPropagation();
           onModalClick(e);
         }}>
         <div
           ref={track}
           className="photo-modal__track"
-          style={{ aspectRatio: ratio }}
+          style={{ aspectRatio: shape }}
           onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
         >
-          {photos.map((x) => (
-            <img key={x.id} src={x.url} alt={x.alt} decoding="async" />
+          {photos.map((x, i) => (
+            <img
+              key={x.id}
+              src={x.url}
+              alt={x.alt}
+              decoding="async"
+              onLoad={(e) => {
+                const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
+                if (w && h) setSizes((r) => ({ ...r, [i]: `${w} / ${h}` }));
+              }}
+            />
           ))}
         </div>
-        {many && <PhotoArrows index={index} count={photos.length} onMove={(dir) => slide(track.current, index, dir)} />}
-        <button type="button" className="photo-modal__close" aria-label={t('닫기')} autoFocus onClick={() => onClose(index)}>
-          <Icon name="close" />
-        </button>
         <p className="photo-modal__caption">
           <b>{p?.title}</b>
           <span>{[p?.sub, many && `${index + 1}/${photos.length}`].filter(Boolean).join(' · ')}</span>
