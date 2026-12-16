@@ -1,6 +1,6 @@
 import { useParams } from 'react-router-dom';
 import { mealName, type MealType } from '../api/types';
-import PullToRefresh from '../components/PullToRefresh';
+import { usePullRefresh } from '../lib/refresh';
 import { TopBar, useSnackbar } from '../components/ui';
 import { Icon } from '../components/icons';
 import { num } from './feedbackReport';
@@ -21,6 +21,7 @@ export default function MenuReviewPage() {
   const { report, error, reload } = useFeedbacks();
   const snack = useSnackbar(104);
   const refresh = () => reload().then((fail) => snack.show(fail || '새로 불러왔어요'));
+  usePullRefresh(refresh);
   const m = report?.meals.find((x) => x.meal === meal);
   const item = m && [...m.issues, ...m.liked].find((i) => i.name === name);
   const total = item ? item.good + item.bad : 0;
@@ -31,7 +32,6 @@ export default function MenuReviewPage() {
     <div className="screen">
       <TopBar title={name} meta={meal ? mealName(meal, cafeteria.meal_types) : undefined} backTo="/owner/feedback" />
       <div className="screen__body">
-        <PullToRefresh onRefresh={refresh} />
         {error && <p className="empty">{error}</p>}
         {report && !item && <p className="empty">오늘 이 메뉴에 남은 평가가 없어요</p>}
         {item && (

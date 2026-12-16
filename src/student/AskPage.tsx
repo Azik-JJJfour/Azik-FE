@@ -226,7 +226,7 @@ export default function AskPage() {
       <div ref={bodyRef} className="screen__body" style={{ display: 'flex', flexDirection: 'column' }}>
         {msgs.length === 0 ? (
           <div className="ask-empty">
-            <Jebap ai className="jebap--color ask-empty__jebap" />
+            <Jebap ai className="jebap--color jebap--alive ask-empty__jebap" />
             <p className="ask-empty__title">{t('학식, 무엇이든 물어보세요')}</p>
             <p className="ask-empty__sub">{t('오늘은 {n}번까지 물어볼 수 있어요', { n: CHAT_PER_DAY })}</p>
             <div className="suggestions">

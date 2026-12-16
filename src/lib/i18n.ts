@@ -199,8 +199,8 @@ export const DICT: Record<string, [string, string, string]> = {
   '{week} 날짜': ['{week} dates', '{week}日期', '{week}の日付'],
 
   // 당겨서 새로고침
-  '불러오는 중': ['Loading', '加载中', '読み込み中'],
-  '놓으면 새로 불러와요': ['Release to refresh', '松开即可刷新', '離すと更新'],
+  '새로고침 중': ['Refreshing', '正在刷新', '更新中'],
+  '놓으면 새로고침': ['Release to refresh', '松开即可刷新', '離すと更新'],
   '당겨서 새로고침': ['Pull to refresh', '下拉刷新', '引っ張って更新'],
 
   // 채팅 · 건의 · 평가 · AI 앱 연결

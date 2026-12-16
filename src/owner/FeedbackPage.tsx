@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { dateLabel, kstDate } from '../api/time';
 import { mealName } from '../api/types';
 import { Icon } from '../components/icons';
-import PullToRefresh from '../components/PullToRefresh';
+import { usePullRefresh } from '../lib/refresh';
 import { useSnackbar } from '../components/ui';
 import { useOwner } from './context';
 import { num, type ItemScore, type MealReport } from './feedbackReport';
@@ -41,12 +41,12 @@ export default function FeedbackPage() {
   const { list, report, error, reload, updatedAt } = useFeedbacks();
   const snack = useSnackbar(104);
   const refresh = () => reload().then((fail) => snack.show(fail || '새로 불러왔어요'));
+  usePullRefresh(refresh);
 
   return (
     <div className="screen">
       <OwnerTopBar title="학생 의견" meta={cafeteria.name} />
       <div className="screen__body">
-        <PullToRefresh onRefresh={refresh} />
         {error && <p className="empty">{error}</p>}
         {list?.length === 0 && (
           <div className="empty">

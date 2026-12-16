@@ -1,60 +1,88 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { t } from '../lib/i18n';
+import { pullAll } from '../lib/refresh';
+import { Jebap } from './Jebap';
 
 /** 이만큼(px) 끌어내리면 놓았을 때 새로 불러온다 */
 const READY = 80;
 /** 손가락이 움직인 거리의 절반만 내려와서 묵직하게 느껴지게 */
 const DRAG = 0.5;
 const MAX = 112;
-/** 불러오는 동안 그릇과 글자가 들어갈 높이 */
-const BUSY = 92;
-/** 응답이 빨라도 이만큼(ms)은 그릇을 보여 줘서 깜빡이고 사라지지 않게 */
+/** 응답이 빨라도 이만큼(ms)은 보여 줘서 깜빡이고 사라지지 않게 */
 const MIN_BUSY = 1200;
+/** 불러오는 동안 화면이 내려가 있는 높이 (제밥이와 글자가 들어갈 자리) */
+const BUSY = 72;
+/** 새로고침 중에는 제밥이 → 요리사 제밥이 → ai 제밥이가 차례로 통 튀어나온다 */
+const CAST = [{}, { chef: true }, { ai: true }] as const;
+const SWAP_MS = 600;
+
+/** 손가락이 닿은 곳이 아직 위로 더 올릴 수 있는 칸 안이면(채팅 기록 등) 그 칸을 올리게 둔다 */
+function insideScrolled(el: Element | null) {
+  for (; el && el !== document.body; el = el.parentElement) {
+    const s = getComputedStyle(el);
+    if (/(auto|scroll)/.test(s.overflowY) && el.scrollHeight > el.clientHeight + 1 && el.scrollTop > 0) return true;
+  }
+  return false;
+}
 
 /**
- * 당겨서 새로고침: 화면 맨 위에서 아래로 끌어내렸다 놓으면 onRefresh 를 부른다 (터치 화면에서만).
+ * 당겨서 새로고침: 어느 화면이든 맨 위에서 끌어내렸다 놓으면 걸려 있는 다시 불러오기를 모두 부른다 (터치 화면에서만, App 에 하나).
+ * 위쪽 바(헤더)는 그대로 두고 당기는 만큼 본문만 아래로 내려가며, 그 사이에 제밥이(몸통이 돈다)와 글자가 나온다. 불러오는 동안 제밥이가 차례로 바뀐다.
  * '홈 화면에 추가'로 앱처럼 띄우면 브라우저 기본 당겨서 새로고침이 없어서 직접 만든다.
- * 이 화면에 있는 동안은 브라우저 기본 동작(페이지 전체 새로고침)이 겹치지 않게 막는다
+ * 창·시트가 열려 있거나, 옆으로 미는 중(사진·날짜 줄)이면 끼어들지 않는다
  */
-export default function PullToRefresh({ onRefresh }: { onRefresh: () => Promise<unknown> }) {
+export default function PullToRefresh() {
   const [pull, setPull] = useState(0);
   const [busy, setBusy] = useState(false);
-  const latest = useRef({ onRefresh, busy });
-  useEffect(() => {
-    latest.current = { onRefresh, busy };
-  });
+  const [cast, setCast] = useState(0);
+  const busyRef = useRef(false);
 
   useEffect(() => {
     const html = document.documentElement;
     const before = html.style.overscrollBehaviorY;
     // 브라우저 기본 당겨서 새로고침·튕김을 끄고 직접 그린다 (contain 이면 아이폰에서 끝에서 튕겨 뒤 바탕이 보인다)
     html.style.overscrollBehaviorY = 'none';
-    let startY: number | null = null;
+    let start: { x: number; y: number } | null = null;
+    let decided = false;
     let moved = 0;
 
     const onStart = (e: TouchEvent) => {
-      startY = window.scrollY <= 0 && !latest.current.busy ? e.touches[0].clientY : null;
+      const ok = window.scrollY <= 0 && !busyRef.current && document.body.style.overflow !== 'hidden' && !insideScrolled(e.target as Element);
+      start = ok ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+      decided = false;
       moved = 0;
     };
     const onMove = (e: TouchEvent) => {
-      if (startY == null) return;
-      moved = Math.max(0, e.touches[0].clientY - startY);
-      if (window.scrollY > 0) moved = 0;
+      if (!start) return;
+      const dx = e.touches[0].clientX - start.x;
+      const dy = e.touches[0].clientY - start.y;
+      // 처음 움직임이 옆이면 옆으로 미는 것(사진·날짜 줄)이라 놓아 준다
+      if (!decided && Math.max(Math.abs(dx), Math.abs(dy)) > 8) {
+        decided = true;
+        if (Math.abs(dx) > Math.abs(dy)) {
+          start = null;
+          setPull(0);
+          return;
+        }
+      }
+      moved = window.scrollY > 0 ? 0 : Math.max(0, dy);
       setPull(Math.min(moved * DRAG, MAX));
       // 아래로 끄는 동안은 화면이 같이 튀지 않게
       if (moved > 8 && e.cancelable) e.preventDefault();
     };
     const onEnd = async () => {
-      if (startY == null) return;
+      if (!start) return;
       const go = moved * DRAG >= READY;
-      startY = null;
+      start = null;
       moved = 0;
       setPull(0);
       if (!go) return;
+      busyRef.current = true;
       setBusy(true);
       try {
-        await Promise.all([latest.current.onRefresh(), new Promise((r) => setTimeout(r, MIN_BUSY))]);
+        await Promise.all([pullAll(), new Promise((r) => setTimeout(r, MIN_BUSY))]);
       } finally {
+        busyRef.current = false;
         setBusy(false);
       }
     };
@@ -72,57 +100,43 @@ export default function PullToRefresh({ onRefresh }: { onRefresh: () => Promise<
     };
   }, []);
 
-  const ready = pull >= READY;
-  const height = busy ? BUSY : pull;
-  // 당기는 만큼 그릇이 커지며 나타나고, 놓을 만큼 당기면 제 크기
-  const grow = busy ? 1 : Math.min(pull / READY, 1);
-  return (
-    <div className={`ptr${pull ? ' ptr--dragging' : ''}`} style={{ height }} aria-live="polite">
-      {(busy || pull > 0) && (
-        <div className="ptr__inner">
-          <span className={`ptr__bowl${ready || busy ? ' is-ready' : ''}`} style={{ opacity: grow, transform: `scale(${0.55 + 0.45 * grow})` }}>
-            <Bowl />
-          </span>
-          <p className="ptr__label">{t(busy ? '불러오는 중' : ready ? '놓으면 새로 불러와요' : '당겨서 새로고침')}</p>
-        </div>
-      )}
-    </div>
-  );
-}
+  // 불러오는 동안 제밥이를 차례로 바꾼다
+  useEffect(() => {
+    if (!busy) return;
+    const timer = setInterval(() => setCast((c) => (c + 1) % CAST.length), SWAP_MS);
+    return () => {
+      clearInterval(timer);
+      setCast(0);
+    };
+  }, [busy]);
 
-/**
- * 밥그릇: 그릇 안에서 밥 → 면 → 국이 차례로 솟아올랐다 들어가고, 그릇은 받을 때마다 살짝 눌린다.
- * 당기는 동안부터 불러오는 동안까지 끊기지 않고 계속 돈다 (styles.css .bowl).
- * 꽉 찬 한 색 아이콘: 48 격자에서 채운 막대 굵기 3, 틈·파낸 자리 굵기 2 로 통일한다
- */
-function Bowl() {
-  // 음식이 그릇 윗선(틈 위) 아래로 내려가면 안 보이게 자른다
-  const clip = useId();
+  const ready = pull >= READY;
+  // 당긴 만큼(불러오는 동안은 BUSY 만큼) 위쪽 바(헤더)는 그대로 두고 본문만 내려가고, 그 사이에 제밥이와 글자가 나온다
+  const y = busy ? BUSY : pull;
+  useEffect(() => {
+    const html = document.documentElement;
+    // 위쪽 바 바로 아래부터 (위쪽 바가 없거나 숨은 화면은 맨 위부터)
+    const bar = [...document.querySelectorAll('.screen > .topbar')].find((el) => el.getBoundingClientRect().height > 0);
+    html.style.setProperty('--ptr-top', `${bar ? bar.getBoundingClientRect().bottom : 0}px`);
+    html.style.setProperty('--ptr-y', `${y}px`);
+    html.classList.toggle('ptr-on', y > 0);
+    html.classList.toggle('ptr-drag', pull > 0);
+  }, [y, pull]);
+
+  if (!y) return null;
+  const grow = busy ? 1 : Math.min(pull / READY, 1);
+  const who = CAST[busy ? cast : 0];
   return (
-    <svg className="bowl" viewBox="0 0 48 48" aria-hidden="true">
-      <clipPath id={clip}>
-        <rect y="-12" width="48" height="36" />
-      </clipPath>
-      <g className="bowl__dish">
-        <g clipPath={`url(#${clip})`}>
-          <g className="bowl__food bowl__food--rice">
-            <path d="M9 24c0-7.2 6.7-12 15-12s15 4.8 15 12z" />
-            <path className="bowl__cut" d="M16.5 19.5l2-1.2M23 16h2M29.5 18.3l2 1.2M20 21.5h2M26 21.5h2" />
-          </g>
-          <g className="bowl__food bowl__food--noodle">
-            <path d="M8 24c0-5.5 7.2-9 16-9s16 3.5 16 9z" />
-            <path className="bowl__cut" d="M16 18c1.5 1 3 1 4.5 0s3-1 4.5 0s3 1 4.5 0s3-1 4.5 0M11.5 22c1.5-1 3-1 4.5 0s3 1 4.5 0s3-1 4.5 0s3 1 4.5 0s3-1 4.5 0s3 1 4.5 0" />
-          </g>
-          <g className="bowl__food bowl__food--soup">
-            <path d="M8 24c2.5-2.2 9-3.2 16-3.2s13.5 1 16 3.2z" />
-            <path className="bowl__bar bowl__steam" d="M19 16.5v-6" />
-            <path className="bowl__bar bowl__steam" d="M24 16.5v-6" />
-            <path className="bowl__bar bowl__steam" d="M29 16.5v-6" />
-          </g>
-        </g>
-        <path d="M6 26h36c0 8.3-8 14-18 14S6 34.3 6 26z" />
-        <path d="M17 42h14v1.5a1.5 1.5 0 0 1-1.5 1.5h-11a1.5 1.5 0 0 1-1.5-1.5z" />
-      </g>
-    </svg>
+    <div className={`ptr${pull ? ' ptr--dragging' : ''}`} style={{ height: y }} role="status" aria-live="polite">
+      <div className="ptr__inner" style={{ opacity: grow, transform: `scale(${0.7 + 0.3 * grow})` }}>
+        <span
+          key={busy ? `busy-${cast}` : ready ? 'ready' : 'pull'}
+          className={`ptr__jebap${'chef' in who ? ' ptr__jebap--chef' : ''}${ready || busy ? ' is-ready' : ''}`}
+        >
+          <Jebap {...who} className="jebap--color jebap--alive" />
+        </span>
+        <span className="ptr__label">{t(busy ? '새로고침 중' : ready ? '놓으면 새로고침' : '당겨서 새로고침')}</span>
+      </div>
+    </div>
   );
 }

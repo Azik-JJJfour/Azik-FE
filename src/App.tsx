@@ -16,6 +16,7 @@ import HomePage from './student/HomePage';
 import MorePage from './student/MorePage';
 import RatePage from './student/RatePage';
 import WeekPage from './student/WeekPage';
+import PullToRefresh from './components/PullToRefresh';
 import { useLang } from './lib/i18n';
 import { trackPage } from './lib/analytics';
 
@@ -46,6 +47,8 @@ export default function App() {
     <BrowserRouter>
       <ScrollToTop />
       <PageViews />
+      {/* 어느 화면이든 맨 위에서 끌어내리면 새로 불러온다 (터치 화면) */}
+      <PullToRefresh />
       <Routes key={lang}>
         {/* 학생 */}
         <Route path="/" element={<HomePage />} />
