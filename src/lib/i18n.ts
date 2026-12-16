@@ -214,6 +214,7 @@ export const DICT: Record<string, [string, string, string]> = {
   ],
   '안내': ['About', '说明', 'ご案内'],
   '개인정보 처리방침': ['Privacy Policy', '隐私政策', 'プライバシーポリシー'],
+  '다크 모드': ['Dark mode', '深色模式', 'ダークモード'],
   '문의·오류 신고': ['Contact & report a problem', '咨询·报告错误', 'お問い合わせ・不具合の報告'],
   '놓으면 새로고침': ['Release to refresh', '松开即可刷新', '離すと更新'],
   '당겨서 새로고침': ['Pull to refresh', '下拉刷新', '引っ張って更新'],
