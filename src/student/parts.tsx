@@ -102,7 +102,8 @@ export function Notices({ meal }: { meal: Meal | undefined }) {
   if (!list.length && !meal?.note) return null;
   return (
     <div className="notices">
-      {meal?.note && <p className="notice">{tr(meal.note, meal.note_tr)}</p>}
+      {/* 식당이 적은 짧은 안내(미운영, 50개 한정)는 공지 상자 없이 글자로만 */}
+      {meal?.note && <p className="meal-note">{tr(meal.note, meal.note_tr)}</p>}
       {list.map((n) => (
         <p key={n.key} className="notice">
           <b>{n.time}</b>
