@@ -396,7 +396,8 @@ export const mockApi = {
       const items = Array.from({ length: 7 }, (_, i) => addDays(monday, i)).flatMap((date) =>
         ['백미밥', '소고기무국', '떡갈비', '배추김치'].map((name) => ({ date, meal_type, name })),
       );
-      return delay({ items, notes: [{ date: monday, meal_type, note: '50개 한정' }] }, 1500);
+      // 진짜 서버처럼 시간이 걸리게 (읽는 중 화면의 문구가 바뀌는 걸 볼 수 있게)
+      return delay({ items, notes: [{ date: monday, meal_type, note: '50개 한정' }] }, 9000);
     }
     const names = src.text.split('\n').map((t) => t.trim()).filter(Boolean);
     return delay({ items: names.map((name) => ({ date: kstDate(), meal_type, name })), notes: [] }, 600);
