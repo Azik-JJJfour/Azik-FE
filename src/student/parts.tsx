@@ -1,9 +1,9 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { Fragment, useRef, useState } from 'react';
 import { noticesOf } from '../api/status';
 import { hhmmOf } from '../api/time';
-import type { Meal, MenuItem, Photo } from '../api/types';
-import { Icon } from '../components/icons';
+import { MEAL_LABEL, type Meal, type MenuItem, type Photo } from '../api/types';
+import { fixedPhotoOf } from './fixedPhotos';
+import { PhotoArrows, PhotoModal } from './PhotoModal';
 
 /** 대표 사진이 맨 앞. 예전 서버처럼 photos 가 없으면 대표 사진 한 장으로 */
 const photosOf = (meal: Meal | undefined): Photo[] =>
@@ -12,23 +12,9 @@ const photosOf = (meal: Meal | undefined): Photo[] =>
 /** 사진 줄을 from 번째에서 옆 장으로 넘긴다 (dir 1 다음, -1 이전) */
 const slide = (t: HTMLDivElement | null, from: number, dir: 1 | -1) => t?.scrollTo({ left: (from + dir) * t.clientWidth, behavior: 'smooth' });
 
-/** 사진 양옆 화살표. 끝 장에서는 없애지 않고 흐리게 둔다 (없애면 연달아 누르다 뒤의 사진이 눌린다) */
-function PhotoArrows({ index, count, onMove }: { index: number; count: number; onMove: (dir: 1 | -1) => void }) {
-  return (
-    <>
-      <button type="button" className="photo-arrow photo-arrow--prev" aria-label="이전 사진" disabled={index <= 0} onClick={() => onMove(-1)}>
-        <Icon name="back" />
-      </button>
-      <button type="button" className="photo-arrow photo-arrow--next" aria-label="다음 사진" disabled={index >= count - 1} onClick={() => onMove(1)}>
-        <Icon name="back" />
-      </button>
-    </>
-  );
-}
-
 /**
  * 배식 사진. 없으면 메뉴가 밀리지 않게 한 줄 높이의 회색 자리에 안내 문구.
- * swipe 면 (식당 상세) 여러 장을 옆으로 밀거나 화살표로 넘겨 보고, 누르면 잘리지 않은 사진을 화면 가득 띄운다.
+ * swipe 면 (식당 상세) 여러 장을 옆으로 밀거나 화살표로 넘겨 보고, 누르면 잘리지 않은 사진을 모달로 크게 띄운다.
  * 아니면 대표 사진 한 장만 보여준다 (홈 카드는 눌러서 들어가야 하므로)
  */
 export function MealPhoto({ meal, className, swipe }: { meal: Meal | undefined; className: string; swipe?: boolean }) {
@@ -81,92 +67,22 @@ export function MealPhoto({ meal, className, swipe }: { meal: Meal | undefined; 
           <PhotoArrows index={index} count={photos.length} onMove={(dir) => slide(track.current, index, dir)} />
         </>
       )}
-      {viewing !== null && <PhotoViewer photos={photos} start={viewing} onClose={close} />}
+      {viewing !== null && (
+        <PhotoModal
+          photos={photos.map((p, i) => ({
+            id: p.id,
+            url: p.url,
+            alt: many ? `배식 사진 ${i + 1}/${photos.length}` : '배식 사진',
+            title: meal ? `오늘의 ${MEAL_LABEL[meal.meal_type]}` : '배식 사진',
+            sub: p.at ? `업데이트 ${hhmmOf(p.at)}` : undefined,
+          }))}
+          start={viewing}
+          ratio="3 / 4"
+          maxWidth={720}
+          onClose={close}
+        />
+      )}
     </div>
-  );
-}
-
-/** 크게 보기에서 누른 곳이 사진 밖인지. img 는 화면을 다 차지하고 사진은 그 가운데에 맞춰 그려져서, 그려진 크기를 구해 견준다 */
-function isOutsidePhoto(e: MouseEvent) {
-  const el = e.target as Element;
-  if (el.closest('button')) return false;
-  if (!(el instanceof HTMLImageElement)) return true;
-  const box = el.getBoundingClientRect();
-  const scale = Math.min(box.width / el.naturalWidth, box.height / el.naturalHeight);
-  const inside =
-    Math.abs(e.clientX - (box.left + box.width / 2)) <= (el.naturalWidth * scale) / 2 &&
-    Math.abs(e.clientY - (box.top + box.height / 2)) <= (el.naturalHeight * scale) / 2;
-  return !inside;
-}
-
-/** 배식 사진 크게 보기: 화면 가득 잘리지 않게 띄우고, 여러 장이면 옆으로 밀거나 화살표로 넘긴다. 닫기 버튼, 사진 밖, Esc 로 닫는다.
- * 넓은 화면의 사진 칸(sticky) 안에 그리면 위아래 메뉴 밑에 깔려서 body 에 바로 붙인다 */
-function PhotoViewer({ photos, start, onClose }: { photos: Photo[]; start: number; onClose: (at: number) => void }) {
-  const track = useRef<HTMLDivElement>(null);
-  const [index, setIndex] = useState(start);
-  // Esc 로 닫을 때 쓰는 최신 값
-  const last = useRef({ index, onClose });
-  useEffect(() => {
-    last.current = { index, onClose };
-  });
-
-  useLayoutEffect(() => {
-    if (track.current) track.current.scrollLeft = start * track.current.clientWidth;
-  }, [start]);
-
-  // 뒤 화면이 같이 밀리지 않게 막고, 닫으면 누른 사진 버튼으로 초점을 돌려준다
-  useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null;
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') last.current.onClose(last.current.index);
-      else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') slide(track.current, last.current.index, e.key === 'ArrowRight' ? 1 : -1);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = overflow;
-      opener?.focus({ preventScroll: true });
-    };
-  }, []);
-
-  const at = photos[index]?.at;
-  return createPortal(
-    <div
-      className="viewer"
-      role="dialog"
-      aria-modal="true"
-      aria-label="배식 사진 크게 보기"
-      onClick={(e) => isOutsidePhoto(e.nativeEvent) && onClose(index)}
-    >
-      <div className="viewer__bar">
-        <p className="viewer__info">
-          {photos.length > 1 && (
-            <b>
-              {index + 1}/{photos.length}
-            </b>
-          )}
-          {at && <span>업데이트 {hhmmOf(at)}</span>}
-        </p>
-        <button type="button" className="viewer__close" aria-label="닫기" autoFocus onClick={() => onClose(index)}>
-          <Icon name="close" />
-        </button>
-      </div>
-      <div
-        ref={track}
-        className="viewer__track"
-        onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
-      >
-        {photos.map((p, i) => (
-          <div key={p.id} className="viewer__slide">
-            <img src={p.url} alt={photos.length > 1 ? `배식 사진 ${i + 1}/${photos.length}` : '배식 사진'} />
-          </div>
-        ))}
-      </div>
-      {photos.length > 1 && <PhotoArrows index={index} count={photos.length} onMove={(dir) => slide(track.current, index, dir)} />}
-    </div>,
-    document.body,
   );
 }
 
@@ -206,12 +122,13 @@ export function InlineMenu({ items }: { items: MenuItem[] }) {
   );
 }
 
-/** 교수회관처럼 메뉴가 많은 식당: 옆으로 넘기는 메뉴 카드 */
+/** 교수회관처럼 메뉴가 많은 식당: 옆으로 넘기는 메뉴 카드. 고정 메뉴 사진이 있으면 카드 바탕에 깐다 */
 export function MenuCards({ items }: { items: MenuItem[] }) {
   return (
     <div className="menu-cards">
       {items.map((i) => (
         <div key={i.id} className={`menu-card${i.sold_out ? ' menu-card--soldout' : ''}`}>
+          {fixedPhotoOf(i) && <img className="menu-card__img" src={fixedPhotoOf(i)} alt="" loading="lazy" decoding="async" />}
           {i.sold_out && <span className="badge-soldout badge-soldout--solid">품절</span>}
           <span>{i.name}</span>
         </div>

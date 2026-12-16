@@ -1,10 +1,13 @@
+import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { byCorner, hoursOf, mealNow, mealStatusText, statusText } from '../api/status';
 import { MEAL_LABEL, type MealType } from '../api/types';
 import { Icon } from '../components/icons';
 import { Segmented, TabBar, TopBar } from '../components/ui';
 import { isRated, menusOf, STUDENT_TABS, TODAY, useMenus } from './data';
+import { fixedPhotoOf } from './fixedPhotos';
 import { EmptyMenu, MealPhoto, Notices, SoldOutBadge } from './parts';
+import { PhotoModal } from './PhotoModal';
 import WeekView from './WeekView';
 
 /** S2 식당 상세: 오늘(끼니별 사진·공지·메뉴)과 주간 메뉴. 메뉴가 늘 같은 식당(교수회관)은 오늘만 */
@@ -23,6 +26,7 @@ export default function CafeteriaPage() {
     (c && meals.find((m) => m.meal_type === mealNow(c))?.meal_type) ??
     meals[0]?.meal_type;
   const meal = meals.find((m) => m.meal_type === mealType);
+  const [viewing, setViewing] = useState<number | null>(null); // 크게 보는 고정 메뉴 사진 순서
   const set = (k: string, v: string) => setParams((p) => ({ ...Object.fromEntries(p), [k]: v }), { replace: true });
 
   if (data && !c) {
@@ -97,6 +101,16 @@ export default function CafeteriaPage() {
                       {g.corner && <p className="section-label corner-label">{g.corner}</p>}
                       {g.items.map((i) => (
                         <div key={i.id} className="row">
+                          {fixedPhotoOf(i) && (
+                            <button
+                              type="button"
+                              className={`row__thumb${i.sold_out ? ' row__thumb--soldout' : ''}`}
+                              aria-label={`${i.name} 사진 크게 보기`}
+                              onClick={() => setViewing(meal.items.filter((x) => fixedPhotoOf(x)).findIndex((x) => x.id === i.id))}
+                            >
+                              <img src={fixedPhotoOf(i)} alt="" loading="lazy" decoding="async" />
+                            </button>
+                          )}
                           <span className="row__name">
                             <span className={i.sold_out ? 'row__name--soldout' : undefined}>{i.name}</span>
                             {i.sold_out && (
@@ -115,6 +129,18 @@ export default function CafeteriaPage() {
         )}
       </div>
 
+      {viewing !== null && meal && (
+        <PhotoModal
+          photos={meal.items.flatMap((i) => {
+            const url = fixedPhotoOf(i);
+            return url ? [{ id: i.id, url, alt: `${i.name} 예시 사진`, title: i.name, sub: '예시 사진' }] : [];
+          })}
+          start={viewing}
+          ratio="4 / 3"
+          maxWidth={550}
+          onClose={() => setViewing(null)}
+        />
+      )}
       {c && tab === 'today' && !!meal?.items.length && mealType && (
         <div className="bottom-cta">
           <Link
