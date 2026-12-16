@@ -4,6 +4,7 @@ import { hoursOf, mealNow, mealState, nextOpenText, openOrder, partOfDay, status
 import { dateLabel, kstDate } from '../api/time';
 import { mealName, type Cafeteria, type CafeteriaMenus, type Meal } from '../api/types';
 import { Icon } from '../components/icons';
+import { Footer } from '../components/Footer';
 import { TabBar, TopBar } from '../components/ui';
 import { LangPicker } from '../components/LangPicker';
 import { t, tr } from '../lib/i18n';
@@ -106,6 +107,7 @@ export default function HomePage() {
             </Link>
           ))}
         </nav>
+        <Footer />
       </div>
       <TabBar tabs={STUDENT_TABS} action={<LangPicker compact />} />
     </div>

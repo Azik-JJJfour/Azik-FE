@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Icon } from '../components/icons';
 import { LangPicker } from '../components/LangPicker';
+import { Footer } from '../components/Footer';
 import { TabBar, TopBar } from '../components/ui';
 import { t } from '../lib/i18n';
 import { STUDENT_TABS } from './data';
@@ -27,6 +28,7 @@ export default function MorePage() {
             <Icon name="chevron" />
           </Link>
         </nav>
+        <Footer always />
       </div>
       <TabBar tabs={STUDENT_TABS} action={<LangPicker compact />} />
     </div>

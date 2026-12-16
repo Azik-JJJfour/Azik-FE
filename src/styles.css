@@ -847,6 +847,25 @@ html:not(.ptr-drag) .screen__body { transition: transform 0.2s ease; }
   .ptr__jebap.is-ready { animation: none; }
 }
 
+/* 푸터 (components/Footer.tsx): 폰은 아래 탭 때문에 더보기 화면에만, 넓은 화면은 메뉴가 있는 화면마다 맨 아래 */
+.footer { display: none; margin-top: 40px; padding: 24px 0 8px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.6; color: var(--muted); word-break: keep-all; }
+.footer--always { display: block; }
+.footer > p + p { margin-top: 2px; }
+.footer__brand { margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--sub); }
+.footer__links { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 12px; }
+.footer__links a { color: var(--sub); text-decoration: underline; }
+.footer__links .footer__privacy { font-weight: 700; color: var(--ink); } /* 처리방침은 다른 링크와 구분되게 굵게 */
+.footer__copy { margin-top: 12px; color: var(--faint); }
+
+/* 개인정보 처리방침 (student/PrivacyPage.tsx) */
+.privacy { font-size: 14px; line-height: 1.7; color: var(--ink); word-break: keep-all; }
+.privacy__lead { color: var(--sub); }
+.privacy h2 { margin: 28px 0 8px; font-size: 16px; font-weight: 700; }
+.privacy ul { padding-left: 18px; }
+.privacy table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.privacy th, .privacy td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.privacy th { background: var(--surface); font-weight: 700; color: var(--sub); }
+
 /* ---------- 넓은 화면: 태블릿(아이패드)·노트북(웹) ----------
    폰(767px까지)은 그대로 둔다. 색·글자·카드 모양은 같고 배치만 바꾼다.
    - 768~1199px (아이패드): 하단 탭이 왼쪽 사이드바가 되고 화면을 꽉 채운다
@@ -861,6 +880,7 @@ html:not(.ptr-drag) .screen__body { transition: transform 0.2s ease; }
 .home-hero, .home-links { display: none; }
 
 @media screen and (min-width: 768px), screen and (hover: hover) and (pointer: fine) {
+  .footer { display: block; }
   :root { --pad: 32px; --side: 220px; }
   /* 본문 좌우 여백: 화면이 넓으면 본문 폭(--container)만 남기고 나머지를 여백으로 */
   .screen { --container: 760px; --gutter: max(var(--pad), calc((100% - var(--container)) / 2)); }
