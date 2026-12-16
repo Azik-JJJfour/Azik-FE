@@ -1,5 +1,6 @@
 import { useSearchParams } from 'react-router-dom';
 import { TabBar, TopBar } from '../components/ui';
+import { t, tr } from '../lib/i18n';
 import { STUDENT_TABS, TODAY, useMenus } from './data';
 import WeekView from './WeekView';
 
@@ -12,7 +13,7 @@ export default function WeekPage() {
 
   return (
     <div className="screen">
-      <TopBar title="주간 메뉴" />
+      <TopBar title={t('주간 메뉴')} />
       <div className="screen__body screen__body--tight">
         <div className="chips">
           {list.map((c) => (
@@ -23,7 +24,7 @@ export default function WeekPage() {
               aria-pressed={c.id === picked?.id}
               onClick={() => setParams({ c: String(c.id) }, { replace: true })}
             >
-              {c.name}
+              {tr(c.name, c.name_tr)}
             </button>
           ))}
         </div>

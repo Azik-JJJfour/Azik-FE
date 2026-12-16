@@ -1,8 +1,10 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
+import { lang, t, WEEKDAY_NAMES } from '../lib/i18n';
 import { Icon } from './icons';
 
-const DOW = ['월', '화', '수', '목', '금', '토', '일'];
-const WEEK_NAME = ['이번 주', '다음 주'];
+// 월요일부터
+const dowOf = (i: number) => WEEKDAY_NAMES[lang()][(i + 1) % 7];
+const weekName = (w: number) => (w === 0 ? t('이번 주') : w === 1 ? t('다음 주') : '');
 
 export interface DayOptions {
   className?: string;
@@ -76,7 +78,7 @@ export function DayStrip(props: {
     <>
       <div className="days__head">
         <p className="days__label" aria-live="polite">
-          {WEEK_NAME[shown]}
+          {weekName(shown)}
           {weekNote?.(dates)}
           <span>
             {md(dates[0])} – {md(dates[dates.length - 1])}
@@ -84,19 +86,19 @@ export function DayStrip(props: {
         </p>
         {picked !== today && days.includes(today) && !day?.(today).disabled && (
           <button type="button" className="days__today" onClick={() => onPick(today)}>
-            오늘
+            {t('오늘')}
           </button>
         )}
-        <button type="button" className="days__nav days__nav--prev" aria-label="이전 주" disabled={shown === 0} onClick={() => onWeek(shown - 1)}>
+        <button type="button" className="days__nav days__nav--prev" aria-label={t('이전 주')} disabled={shown === 0} onClick={() => onWeek(shown - 1)}>
           <Icon name="chevron" />
         </button>
-        <button type="button" className="days__nav" aria-label="다음 주" disabled={shown === weeks.length - 1} onClick={() => onWeek(shown + 1)}>
+        <button type="button" className="days__nav" aria-label={t('다음 주')} disabled={shown === weeks.length - 1} onClick={() => onWeek(shown + 1)}>
           <Icon name="chevron" />
         </button>
       </div>
       <div ref={ref} className="days">
         {weeks.map((list, w) => (
-          <div key={list[0]} className="days__week" role="group" aria-label={`${WEEK_NAME[w] ?? ''} 날짜`}>
+          <div key={list[0]} className="days__week" role="group" aria-label={t('{week} 날짜', { week: weekName(w) })}>
             {list.map((d, i) => {
               const o = day?.(d) ?? {};
               return (
@@ -110,7 +112,7 @@ export function DayStrip(props: {
                   disabled={o.disabled}
                   onClick={() => onPick(d)}
                 >
-                  {DOW[i]}
+                  {dowOf(i)}
                   <span className="week__date">{Number(d.slice(8))}</span>
                   {dot && <span className="dot" />}
                 </button>

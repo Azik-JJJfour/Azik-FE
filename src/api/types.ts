@@ -1,4 +1,7 @@
 // Azik-BE docs/api-spec.md 의 요청·응답 모양을 그대로 따른다. 백엔드·웹·MCP가 같이 쓰는 값.
+// *_tr 칸은 lang 을 주고 부를 때만 오는 AI 번역 (없으면 null 이라 원문을 보여준다)
+
+import { t, type ForeignLang } from '../lib/i18n';
 
 export type CafeteriaId = number;
 export type MealType = 'simple' | 'breakfast' | 'lunch' | 'lunch2' | 'dinner';
@@ -14,7 +17,7 @@ export const MEAL_LABEL: Record<MealType, string> = {
 
 /** 끼니 이름. 점심이 정식·일품 둘인 식당(백두관, lunch2가 있음)은 lunch를 '중식-정식'으로 부른다 */
 export const mealName = (meal: MealType, mealTypes?: readonly MealType[]): string =>
-  meal === 'lunch' && mealTypes?.includes('lunch2') ? '중식-정식' : MEAL_LABEL[meal];
+  t(meal === 'lunch' && mealTypes?.includes('lunch2') ? '중식-정식' : MEAL_LABEL[meal]);
 
 /** 끼니별 운영 시간·가격. 요일마다 시간이 다르면 같은 끼니가 여러 줄 (6호관 중식: 평일 ~13:30, 주말 ~13:00) */
 export interface MealHour {
@@ -24,6 +27,8 @@ export interface MealHour {
   close: string; // "13:30"
   price_label: string | null; // "6,000원"
   note?: string | null; // 시간 옆 안내 "식권 14:00 마감". 예전 서버는 이 칸이 없다
+  price_label_tr?: string | null;
+  note_tr?: string | null;
 }
 
 /** GET /api/cafeterias 의 한 줄 */
@@ -38,6 +43,10 @@ export interface Cafeteria {
   info?: string[]; // 이용 안내 줄들 (결제 방법, 외부인 이용, 문의처). 예전 서버는 이 칸이 없다
   directions?: string | null; // 찾아오는 길 "GS25 편의점 안쪽에 있어요". 예전 서버는 이 칸이 없다
   meal_hours: MealHour[];
+  name_tr?: string | null;
+  location_tr?: string | null;
+  directions_tr?: string | null;
+  info_tr?: string[] | null;
 }
 
 /** 로그인 응답에 들어 있는 내 식당 (open_weekdays 없음) */
@@ -46,6 +55,7 @@ export type OwnerCafeteria = Omit<Cafeteria, 'open_weekdays'>;
 export interface SoldOut {
   at: string; // ISO 8601 (+09:00)
   substitute: string | null;
+  substitute_tr?: string | null;
 }
 
 export interface MenuItem {
@@ -54,6 +64,10 @@ export interface MenuItem {
   corner: string | null; // 교수회관 코너 "돌담 밥상" / "돌담 국수". 다른 식당은 null
   fixed: boolean; // 날짜와 상관없이 매일 나오는 고정 메뉴
   sold_out: SoldOut | null;
+  name_tr?: string | null;
+  name_roman?: string | null; // 한국어 소리대로 로마자 (김말이 → Gimmari)
+  description?: string | null; // 어떤 음식인지 한 문장 (번역할 때만)
+  corner_tr?: string | null;
 }
 
 /** 식당이 그 끼니 전체에 직접 쓴 긴급공지 ("30분 일찍 마감합니다"). 그날 올린 것만 온다 */
@@ -61,6 +75,7 @@ export interface Notice {
   id: number;
   at: string; // ISO 8601 (+09:00)
   content: string; // 1~100자
+  content_tr?: string | null;
 }
 
 /** 배식 사진 한 장. 목록은 대표 사진이 맨 앞이다 */
@@ -78,11 +93,13 @@ export interface Meal {
   photo_uploaded_at: string | null;
   photos?: Photo[]; // 대표 사진이 맨 앞. 예전 서버는 이 칸이 없다
   items: MenuItem[];
+  note_tr?: string | null;
 }
 
 export interface CafeteriaMenus {
   id: CafeteriaId;
   name: string;
+  name_tr?: string | null;
   meals: Meal[];
 }
 
@@ -98,6 +115,7 @@ export interface MenusQuery {
   to?: string;
   cafeteria_id?: CafeteriaId;
   meal_type?: MealType;
+  lang?: ForeignLang;
 }
 
 export type FeedbackKind = 'cafeteria' | 'service';

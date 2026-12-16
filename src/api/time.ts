@@ -1,5 +1,7 @@
 // 모든 시각은 KST(+09:00) 기준 (api-spec 공통 규칙)
 
+import { lang, WEEKDAY_NAMES } from '../lib/i18n';
+
 const KST_OFFSET_MIN = 9 * 60;
 
 /** 지금 KST 시각을 담은 Date (UTC 필드에 KST 값이 들어가도록 이동시킨 값) */
@@ -58,7 +60,7 @@ export function hhmmOf(iso: string | null | undefined): string {
 /** "12/8 (화)" */
 export function dateLabel(date: string): string {
   const [y, mo, da] = date.split('-').map(Number);
-  const dow = ['일', '월', '화', '수', '목', '금', '토'][new Date(Date.UTC(y, mo - 1, da)).getUTCDay()];
+  const dow = WEEKDAY_NAMES[lang()][new Date(Date.UTC(y, mo - 1, da)).getUTCDay()];
   return `${mo}/${da} (${dow})`;
 }
 

@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { t } from '../lib/i18n';
 import { createPortal } from 'react-dom';
 import { Icon } from '../components/icons';
 
@@ -18,10 +19,10 @@ const slide = (t: HTMLDivElement | null, from: number, dir: 1 | -1) => t?.scroll
 export function PhotoArrows({ index, count, onMove }: { index: number; count: number; onMove: (dir: 1 | -1) => void }) {
   return (
     <>
-      <button type="button" className="photo-arrow photo-arrow--prev" aria-label="이전 사진" disabled={index <= 0} onClick={() => onMove(-1)}>
+      <button type="button" className="photo-arrow photo-arrow--prev" aria-label={t('이전 사진')} disabled={index <= 0} onClick={() => onMove(-1)}>
         <Icon name="back" />
       </button>
-      <button type="button" className="photo-arrow photo-arrow--next" aria-label="다음 사진" disabled={index >= count - 1} onClick={() => onMove(1)}>
+      <button type="button" className="photo-arrow photo-arrow--next" aria-label={t('다음 사진')} disabled={index >= count - 1} onClick={() => onMove(1)}>
         <Icon name="back" />
       </button>
     </>
@@ -84,7 +85,7 @@ export function PhotoModal({
       <div
         className="photo-modal"
         // 사진 칸이 화면 높이(위아래 여백 24px씩 뺀 만큼)를 넘지 않게 너비도 같이 줄인다 (넘치면 사진만 작아지고 양옆이 검게 남는다)
-        style={{ maxWidth: `min(${maxWidth}px, calc((100dvh - 48px) * ${ratio}))` }} role="dialog" aria-modal="true" aria-label={`${p?.title ?? '사진'} 크게 보기`} onClick={(e) => e.stopPropagation()}>
+        style={{ maxWidth: `min(${maxWidth}px, calc((100dvh - 48px) * ${ratio}))` }} role="dialog" aria-modal="true" aria-label={t('{title} 크게 보기', { title: p?.title ?? t('사진') })} onClick={(e) => e.stopPropagation()}>
         <div
           ref={track}
           className="photo-modal__track"
@@ -96,7 +97,7 @@ export function PhotoModal({
           ))}
         </div>
         {many && <PhotoArrows index={index} count={photos.length} onMove={(dir) => slide(track.current, index, dir)} />}
-        <button type="button" className="photo-modal__close" aria-label="닫기" autoFocus onClick={() => onClose(index)}>
+        <button type="button" className="photo-modal__close" aria-label={t('닫기')} autoFocus onClick={() => onClose(index)}>
           <Icon name="close" />
         </button>
         <p className="photo-modal__caption">

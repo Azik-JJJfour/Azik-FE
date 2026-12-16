@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { Icon } from '../components/icons';
 import { TabBar, TopBar, useSnackbar } from '../components/ui';
+import { lang, t } from '../lib/i18n';
 import { STUDENT_TABS } from './data';
 
 type Kind = 'idea' | 'bug';
@@ -37,7 +38,7 @@ export default function FeedbackPage() {
       await api.postFeedback({ kind: 'service', content });
       setSent(true);
     } catch (e) {
-      snack.show(e instanceof Error ? e.message : '보내지 못했어요. 잠시 뒤 다시 해 주세요.');
+      snack.show(e instanceof Error && lang() === 'ko' ? e.message : t('보내지 못했어요. 잠시 뒤 다시 해 주세요.'));
     } finally {
       setSending(false);
     }
@@ -46,15 +47,15 @@ export default function FeedbackPage() {
   if (sent) {
     return (
       <div className="screen">
-        <TopBar title="건의, 오류 신고" backTo={backTo} />
+        <TopBar title={t('건의, 오류 신고')} backTo={backTo} />
         <div className="done">
           <Icon name="checkCircle" />
-          <p className="done__title">{kind === 'bug' ? '오류 신고를 보냈어요' : '건의를 보냈어요'}</p>
-          <p className="done__sub">확인하고 반영할게요</p>
+          <p className="done__title">{t(kind === 'bug' ? '오류 신고를 보냈어요' : '건의를 보냈어요')}</p>
+          <p className="done__sub">{t('확인하고 반영할게요')}</p>
         </div>
         <div className="bottom-cta">
           <Link to="/" className="btn btn--primary">
-            홈으로
+            {t('홈으로')}
           </Link>
         </div>
         <TabBar tabs={STUDENT_TABS} wideOnly />
@@ -65,30 +66,30 @@ export default function FeedbackPage() {
   const current = KINDS.find((k) => k.value === kind)!;
   return (
     <div className="screen">
-      <TopBar title="건의, 오류 신고" backTo={backTo} />
+      <TopBar title={t('건의, 오류 신고')} backTo={backTo} />
       <div className="screen__body">
         {/* 개발팀 인사: 공지와 같은 모양 */}
         <div className="notice fb-intro">
-          <b>안녕하세요, JBOB 개발팀입니다.</b>
-          <p>보내주신 건의와 오류 신고는 JBOB을 더 좋은 서비스로 만드는 데 도움이 됩니다.</p>
-          <p>메뉴가 실제와 다르거나, 화면이 어색하거나, 오류가 발생하는 것처럼 자잘한 것도 편하게 알려주시면 감사하겠습니다!</p>
+          <b>{t('안녕하세요, JBOB 개발팀입니다.')}</b>
+          <p>{t('보내주신 건의와 오류 신고는 JBOB을 더 좋은 서비스로 만드는 데 도움이 됩니다.')}</p>
+          <p>{t('메뉴가 실제와 다르거나, 화면이 어색하거나, 오류가 발생하는 것처럼 자잘한 것도 편하게 알려주시면 감사하겠습니다!')}</p>
         </div>
-        <p className="section-label">종류</p>
+        <p className="section-label">{t('종류')}</p>
         <div className="chips" style={{ paddingTop: 8 }}>
           {KINDS.map((k) => (
             <button key={k.value} type="button" className="chip" aria-pressed={k.value === kind} onClick={() => setKind(k.value)}>
-              {k.label}
+              {t(k.label)}
             </button>
           ))}
         </div>
         <label style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 24 }}>
-          <span className="section-label">내용</span>
+          <span className="section-label">{t('내용')}</span>
           {about && <span className="about-chip">{about}</span>}
           <textarea
             className="textarea"
             style={{ height: 150 }}
             maxLength={1000}
-            placeholder={about ? '실제로는 어떤 메뉴였는지 알려주세요' : current.placeholder}
+            placeholder={t(about ? '실제로는 어떤 메뉴였는지 알려주세요' : current.placeholder)}
             value={text}
             onChange={(e) => setText(e.target.value)}
           />
@@ -96,7 +97,7 @@ export default function FeedbackPage() {
       </div>
       <div className="bottom-cta">
         <button type="button" className="btn btn--primary" disabled={!text.trim() || sending} onClick={send}>
-          {sending ? '보내는 중' : '보내기'}
+          {t(sending ? '보내는 중' : '보내기')}
         </button>
       </div>
       {snack.node}

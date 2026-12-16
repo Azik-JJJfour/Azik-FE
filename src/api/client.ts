@@ -21,6 +21,7 @@ import type {
 } from './types';
 import { loadSession } from '../owner/session';
 import { shrinkImage } from '../lib/image';
+import { lang, type ForeignLang } from '../lib/i18n';
 
 const BASE = import.meta.env.VITE_API_BASE as string | undefined;
 export const USING_MOCK = !BASE;
@@ -66,13 +67,20 @@ function clientId(): string {
 
 const httpApi = {
   // ---- 학생 (로그인 없음) ----
-  getCafeterias: () => http<Cafeteria[]>('/cafeterias'),
+  /** lang 을 주면 식당 이름·위치·안내에 번역(*_tr)이 붙는다 */
+  getCafeterias: (lang?: ForeignLang) => http<Cafeteria[]>(`/cafeterias${q({ lang })}`),
   /** 식당용 오늘 운영 화면도 이걸 쓴다: getMenus({ cafeteria_id: 내 식당 }) */
   getMenus: (p: MenusQuery = {}) => http<MenusResponse>(`/menus${q(p)}`),
   postFeedback: (body: FeedbackBody) => http<FeedbackResult>('/feedbacks', json('POST', { ...body, source: 'web' })),
   /** turnstile_token: 서버가 403 으로 봇 확인을 요구했을 때만 넣는다 (lib/turnstile.ts) */
-  chat: (message: string, turnstile_token?: string) =>
-    http<ChatResult>('/chat', { ...json('POST', { message, turnstile_token }), headers: { 'X-Client-Id': clientId() } }),
+  // 다른 언어 화면이면 그 언어로 답해 달라고 lang 을 같이 보낸다
+  chat: (message: string, turnstile_token?: string) => {
+    const l = lang();
+    return http<ChatResult>('/chat', {
+      ...json('POST', { message, turnstile_token, ...(l !== 'ko' && { lang: l }) }),
+      headers: { 'X-Client-Id': clientId() },
+    });
+  },
 
   // ---- 식당 (로그인 필요) ----
   /** 로그인 화면에 보여줄 식당 이름 (로그인 없이) */

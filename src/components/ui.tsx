@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { t } from '../lib/i18n';
 import { Icon, type IconName } from './icons';
 
 export function TopBar(props: {
@@ -9,12 +10,14 @@ export function TopBar(props: {
   backTo?: string;
   closeTo?: string;
   onMore?: () => void;
+  /** 오른쪽 끝에 붙일 버튼 (홈의 언어 선택) */
+  action?: ReactNode;
 }) {
   const lead = props.backTo ?? props.closeTo;
   return (
     <header className={`topbar${props.onMore ? ' topbar--menu' : ''}`}>
       {lead && (
-        <Link to={lead} className="icon-btn icon-btn--lead" aria-label={props.backTo ? '뒤로' : '닫기'}>
+        <Link to={lead} className="icon-btn icon-btn--lead" aria-label={t(props.backTo ? '뒤로' : '닫기')}>
           <Icon name={props.backTo ? 'back' : 'close'} />
         </Link>
       )}
@@ -25,10 +28,11 @@ export function TopBar(props: {
       )}
       {props.meta && <span className="topbar__meta">{props.meta}</span>}
       {props.onMore && (
-        <button className="icon-btn" aria-label="더보기" onClick={props.onMore} style={props.meta ? undefined : { marginLeft: 'auto' }}>
+        <button className="icon-btn" aria-label={t('더보기')} onClick={props.onMore} style={props.meta ? undefined : { marginLeft: 'auto' }}>
           <Icon name="more" />
         </button>
       )}
+      {props.action}
     </header>
   );
 }
@@ -47,18 +51,18 @@ export interface TabDef {
  */
 export function TabBar({ tabs, wideOnly }: { tabs: TabDef[]; wideOnly?: boolean }) {
   const { pathname } = useLocation();
-  const on = (t: TabDef) =>
-    (t.to === '/' ? pathname === '/' : pathname.startsWith(t.to)) || (t.also ?? []).some((p) => pathname.startsWith(p));
+  const on = (tab: TabDef) =>
+    (tab.to === '/' ? pathname === '/' : pathname.startsWith(tab.to)) || (tab.also ?? []).some((p) => pathname.startsWith(p));
   return (
-    <nav className={`tabbar${wideOnly ? ' tabbar--wide' : ''}`} aria-label="메뉴">
+    <nav className={`tabbar${wideOnly ? ' tabbar--wide' : ''}`} aria-label={t('메뉴')}>
       {/* 태블릿·노트북 메뉴 맨 앞의 JBOB. 누르면 첫 탭(홈)으로 간다. 폰에서는 숨김 */}
       <Link to={tabs[0].to} className="tabbar__brand">
         JBOB
       </Link>
-      {tabs.map((t) => (
-        <Link key={t.to} to={t.to} className="tabbar__item" aria-current={on(t) ? 'page' : undefined}>
-          <Icon name={t.icon} />
-          {t.label}
+      {tabs.map((tab) => (
+        <Link key={tab.to} to={tab.to} className="tabbar__item" aria-current={on(tab) ? 'page' : undefined}>
+          <Icon name={tab.icon} />
+          {t(tab.label)}
         </Link>
       ))}
     </nav>

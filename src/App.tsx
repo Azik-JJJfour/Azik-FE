@@ -15,11 +15,14 @@ import HomePage from './student/HomePage';
 import MorePage from './student/MorePage';
 import RatePage from './student/RatePage';
 import WeekPage from './student/WeekPage';
+import { useLang } from './lib/i18n';
 
 export default function App() {
+  // 언어를 바꾸면 화면을 새로 그린다 (문구·날짜·메뉴 번역이 모두 바뀐다)
+  const lang = useLang();
   return (
     <BrowserRouter>
-      <Routes>
+      <Routes key={lang}>
         {/* 학생 */}
         <Route path="/" element={<HomePage />} />
         <Route path="/cafeterias/:id" element={<CafeteriaPage />} />

@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import { ApiError } from '../api/types';
 import { Icon } from '../components/icons';
+import { lang, t } from '../lib/i18n';
 import { Sheet, TabBar, TopBar } from '../components/ui';
 import { handOffKeyboard } from '../lib/keyboard';
 import { botCheck } from '../lib/turnstile';
@@ -157,14 +158,14 @@ export default function AskPage() {
     if (!message || waiting) return;
     if (remaining <= 0) return setLimit(true);
     setText('');
-    setChat((m) => [...m, { from: 'me', text: message }, { from: 'wait', text: '답을 찾고 있어요' }]);
+    setChat((m) => [...m, { from: 'me', text: message }, { from: 'wait', text: t('답을 찾고 있어요') }]);
     const answer = (t: string) => setChat((m) => [...m.slice(0, -1), { from: 'bot', text: t }]);
     try {
       const res = await api.chat(message).catch(async (e) => {
         // 질문이 비정상적으로 몰린 날에는 서버가 봇 확인을 요구한다. 통과증을 받아 같은 질문을 다시 보낸다
         const key = e instanceof ApiError && e.status === 403 && (e.data as { turnstile_site_key?: string } | null)?.turnstile_site_key;
         if (!key) throw e;
-        setChat((m) => [...m.slice(0, -1), { from: 'wait', text: '사람인지 확인하고 있어요' }]);
+        setChat((m) => [...m.slice(0, -1), { from: 'wait', text: t('사람인지 확인하고 있어요') }]);
         return api.chat(message, await botCheck(key));
       });
       answer(res.reply);
@@ -175,34 +176,35 @@ export default function AskPage() {
         setChat((m) => m.slice(0, -1));
         setLimit(true);
       } else if (e instanceof ApiError && e.status === 503) {
-        answer('지금은 답을 받지 못했어요. 횟수는 그대로예요. 잠시 뒤 다시 물어봐 주세요.');
+        answer(t('지금은 답을 받지 못했어요. 횟수는 그대로예요. 잠시 뒤 다시 물어봐 주세요.'));
       } else {
-        answer(e instanceof Error ? e.message : '연결이 안 돼요. 잠시 뒤 다시 물어봐 주세요.');
+        // 서버 문구는 한국어라 다른 언어 화면에서는 우리 문구로 보여준다
+        answer(e instanceof Error && lang() === 'ko' ? e.message : t('연결이 안 돼요. 잠시 뒤 다시 물어봐 주세요.'));
       }
     }
   }
 
   return (
     <div className="screen">
-      <TopBar title="JBOB 채팅" meta={`오늘 ${remaining}번 남음`} />
+      <TopBar title={t('JBOB 채팅')} meta={t('오늘 {n}번 남음', { n: remaining })} />
       <div ref={bodyRef} className="screen__body" style={{ display: 'flex', flexDirection: 'column' }}>
         {msgs.length === 0 ? (
           <div className="ask-empty">
             <span className="ask-empty__icon">
               <Icon name="messageLg" />
             </span>
-            <p className="ask-empty__title">학식, 무엇이든 물어보세요</p>
-            <p className="ask-empty__sub">오늘은 {CHAT_PER_DAY}번까지 물어볼 수 있어요</p>
+            <p className="ask-empty__title">{t('학식, 무엇이든 물어보세요')}</p>
+            <p className="ask-empty__sub">{t('오늘은 {n}번까지 물어볼 수 있어요', { n: CHAT_PER_DAY })}</p>
             <div className="suggestions">
-              <p className="section-label">이렇게 물어보세요</p>
-              {SUGGESTIONS.map((s) => (
+              <p className="section-label">{t('이렇게 물어보세요')}</p>
+              {SUGGESTIONS.map((s) => t(s)).map((s) => (
                 <button key={s} type="button" className="suggestion" onClick={() => ask(s)}>
                   {s}
                 </button>
               ))}
             </div>
             <Link to="/claude-guide" className="link-btn" style={{ justifyContent: 'flex-start' }}>
-              AI 앱에 연결하면 횟수 제한이 없어요
+              {t('AI 앱에 연결하면 횟수 제한이 없어요')}
             </Link>
           </div>
         ) : (
@@ -232,8 +234,8 @@ export default function AskPage() {
               rows={1}
               value={text}
               maxLength={500}
-              placeholder="메시지 보내기"
-              aria-label="질문"
+              placeholder={t('메시지 보내기')}
+              aria-label={t('질문')}
               // 폰: Enter는 줄바꿈, 보내기는 오른쪽 버튼 (#54)
               enterKeyHint="enter"
               onChange={(e) => setText(e.target.value)}
@@ -245,7 +247,7 @@ export default function AskPage() {
                 }
               }}
             />
-            <button type="submit" aria-label="보내기" disabled={!text.trim() || waiting}>
+            <button type="submit" aria-label={t('보내기')} disabled={!text.trim() || waiting}>
               <Icon name="send" />
             </button>
           </div>
@@ -256,17 +258,17 @@ export default function AskPage() {
       {limit && (
         <Sheet onClose={() => setLimit(false)}>
           <div>
-            <h2 className="sheet__title">오늘 질문 {CHAT_PER_DAY}번을 다 썼어요</h2>
-            <p className="sheet__desc sheet__desc--lg">내일 다시 {CHAT_PER_DAY}번 생겨요</p>
+            <h2 className="sheet__title">{t('오늘 질문 {n}번을 다 썼어요', { n: CHAT_PER_DAY })}</h2>
+            <p className="sheet__desc sheet__desc--lg">{t('내일 다시 {n}번 생겨요', { n: CHAT_PER_DAY })}</p>
           </div>
           <div style={{ marginTop: -8 }}>
             <div className="option">
               <Icon name="radioOn" />
               <span className="option__text">
                 <span className="option__title">
-                  내 AI 앱에 연결하기 <span className="tag">추천</span>
+                  {t('내 AI 앱에 연결하기')} <span className="tag">{t('추천')}</span>
                 </span>
-                <span className="option__desc">무료로, 횟수 제한 없이 물어볼 수 있어요</span>
+                <span className="option__desc">{t('무료로, 횟수 제한 없이 물어볼 수 있어요')}</span>
               </span>
             </div>
             {/* ponytail: 결제 API가 없어서 '질문 10번 더 받기'(W3)는 준비 중으로만 보여준다 */}
@@ -274,18 +276,18 @@ export default function AskPage() {
               <span className="option__radio" />
               <span className="option__text">
                 <span className="option__title">
-                  질문 10번 더 받기 <span>1,000원</span>
+                  {t('질문 10번 더 받기')} <span>{t('1,000원')}</span>
                 </span>
-                <span className="option__desc">결제는 준비 중이에요</span>
+                <span className="option__desc">{t('결제는 준비 중이에요')}</span>
               </span>
             </button>
           </div>
           <div>
             <button type="button" className="btn btn--primary" onClick={() => navigate('/claude-guide')}>
-              연결 방법 보기
+              {t('연결 방법 보기')}
             </button>
             <button type="button" className="link-btn" style={{ width: '100%', textDecoration: 'none' }} onClick={() => setLimit(false)}>
-              닫기
+              {t('닫기')}
             </button>
           </div>
         </Sheet>
