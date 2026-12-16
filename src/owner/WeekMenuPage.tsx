@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react
 import { Navigate, useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import { addDays, dateLabel, isoWeekday, kstDate } from '../api/time';
-import { MEAL_LABEL, type Meal, type MealType } from '../api/types';
+import { mealName, type Meal, type MealType } from '../api/types';
 import { DayStrip } from '../components/DayStrip';
 import { Icon } from '../components/icons';
 import { Dialog, TopBar, useSnackbar } from '../components/ui';
@@ -248,7 +248,7 @@ function WeekEditor() {
 
             {cafeteria.meal_types.map((meal) => (
               <div key={meal} className="week-meal">
-                <div className="week-meal__head">{MEAL_LABEL[meal]}</div>
+                <div className="week-meal__head">{mealName(meal, cafeteria.meal_types)}</div>
                 {menus[meal]?.note && (
                   <button type="button" className="notice notice--edit" disabled={past} onClick={() => setNoting(meal)}>
                     {menus[meal].note}
@@ -267,13 +267,13 @@ function WeekEditor() {
                     </button>
                   ))}
                   {!past && (
-                    <button type="button" className="edit-chip edit-chip--add" aria-label={`${MEAL_LABEL[meal]} 메뉴 추가`} onClick={() => setAdding(meal)}>
+                    <button type="button" className="edit-chip edit-chip--add" aria-label={`${mealName(meal, cafeteria.meal_types)} 메뉴 추가`} onClick={() => setAdding(meal)}>
                       <Icon name="plus" />
                       추가
                     </button>
                   )}
                   {!past && !menus[meal]?.note && (
-                    <button type="button" className="edit-chip edit-chip--add" aria-label={`${MEAL_LABEL[meal]} 안내 추가`} onClick={() => setNoting(meal)}>
+                    <button type="button" className="edit-chip edit-chip--add" aria-label={`${mealName(meal, cafeteria.meal_types)} 안내 추가`} onClick={() => setNoting(meal)}>
                       <Icon name="plus" />
                       안내
                     </button>

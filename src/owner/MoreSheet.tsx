@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { api } from '../api/client';
-import { ApiError, MEAL_LABEL, type MealHour } from '../api/types';
+import { ApiError, mealName, type MealHour, type MealType } from '../api/types';
 import { Icon } from '../components/icons';
 import { Sheet, TopBar, useSnackbar } from '../components/ui';
 import { useOwner } from './context';
@@ -17,8 +17,8 @@ function daysText(days: number[]): string {
   return run && d.length > 2 ? `${DOW[d[0]]}~${DOW[d.at(-1)!]}` : d.map((x) => DOW[x]).join('·');
 }
 
-const hourLine = (h: MealHour) =>
-  `${MEAL_LABEL[h.meal_type]} ${daysText(h.weekdays)} ${h.open}~${h.close}${h.price_label ? ` · ${h.price_label}` : ''}`;
+const hourLine = (h: MealHour, mealTypes: MealType[]) =>
+  `${mealName(h.meal_type, mealTypes)} ${daysText(h.weekdays)} ${h.open}~${h.close}${h.note ? ` (${h.note})` : ''}${h.price_label ? ` · ${h.price_label}` : ''}`;
 
 /**
  * 식당 탭 화면(품절, 오늘 메뉴, 공지, 학생 의견)의 상단 바. 어느 탭에서든 오른쪽 위 ••• 로 같은 식당 메뉴를 연다.
@@ -70,7 +70,7 @@ export default function MoreSheet({ onClose, onDone }: { onClose: () => void; on
             {cafeteria.meal_hours?.length
               ? cafeteria.meal_hours.map((h) => (
                   <span key={`${h.meal_type}-${h.weekdays.join()}`} style={{ display: 'block' }}>
-                    {hourLine(h)}
+                    {hourLine(h, cafeteria.meal_types)}
                   </span>
                 ))
               : `${cafeteria.close_time}에 운영을 마쳐요`}

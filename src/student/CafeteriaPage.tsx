@@ -1,6 +1,6 @@
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { byCorner, hoursOf, mealNow, mealStatusText, statusText } from '../api/status';
-import { MEAL_LABEL, type MealType } from '../api/types';
+import { mealName, type MealType } from '../api/types';
 import { Icon } from '../components/icons';
 import { Segmented, TabBar, TopBar } from '../components/ui';
 import { isRated, menusOf, STUDENT_TABS, TODAY, useMenus } from './data';
@@ -69,7 +69,7 @@ export default function CafeteriaPage() {
                     aria-pressed={m.meal_type === mealType}
                     onClick={() => set('meal', m.meal_type)}
                   >
-                    {MEAL_LABEL[m.meal_type]}
+                    {mealName(m.meal_type, c?.meal_types)}
                     {m.items.some((i) => i.sold_out) && <SoldOutBadge />}
                   </button>
                 ))}
@@ -109,6 +109,25 @@ export default function CafeteriaPage() {
                       ))}
                     </div>
                   ))}
+                {(c.directions || !!c.info?.length) && (
+                  <div className="cafe-info">
+                    {c.directions && (
+                      <p>
+                        <b>찾아오는 길</b> {c.directions}
+                      </p>
+                    )}
+                    {!!c.info?.length && (
+                      <>
+                        <b>이용 안내</b>
+                        <ul>
+                          {c.info.map((line) => (
+                            <li key={line}>{line}</li>
+                          ))}
+                        </ul>
+                      </>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           </>
@@ -127,7 +146,7 @@ export default function CafeteriaPage() {
                 평가 남김, 수정하기
               </>
             ) : (
-              `오늘 ${MEAL_LABEL[mealType]} 평가하기`
+              `오늘 ${mealName(mealType, c?.meal_types)} 평가하기`
             )}
           </Link>
         </div>

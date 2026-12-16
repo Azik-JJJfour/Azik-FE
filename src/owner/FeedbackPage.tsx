@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { dateLabel, kstDate } from '../api/time';
-import { MEAL_LABEL } from '../api/types';
+import { mealName } from '../api/types';
 import { Icon } from '../components/icons';
 import PullToRefresh from '../components/PullToRefresh';
 import { useSnackbar } from '../components/ui';
@@ -72,7 +72,7 @@ export default function FeedbackPage() {
                   .filter((m) => m.best || m.worst)
                   .map((m) => (
                     <div key={m.meal ?? '-'} className="glance__meal">
-                      <p className="glance__head">{m.meal ? MEAL_LABEL[m.meal] : '메뉴'}</p>
+                      <p className="glance__head">{m.meal ? mealName(m.meal, cafeteria.meal_types) : '메뉴'}</p>
                       {m.best && <Glance label="인기 메뉴" item={m.best} kind="good" to={menuPath(m.meal, m.best.name)} />}
                       {m.worst && <Glance label="아쉬운 메뉴" item={m.worst} kind="bad" to={menuPath(m.meal, m.worst.name)} />}
                     </div>
@@ -89,7 +89,7 @@ export default function FeedbackPage() {
             {report.meals.map((m) => (
               <section key={m.meal ?? '-'} className="report-sec">
                 <h2 className="report-sec__title">
-                  {m.meal ? MEAL_LABEL[m.meal] : '메뉴 평가'}
+                  {m.meal ? mealName(m.meal, cafeteria.meal_types) : '메뉴 평가'}
                   <span className="report-sec__count">{num(m.raters)}명 평가</span>
                 </h2>
                 <Items meal={m.meal} items={[...m.issues, ...m.liked]} />
@@ -130,7 +130,7 @@ export default function FeedbackPage() {
           </div>
         )}
       </div>
-      {report && report.total > 0 && <ReportDoc cafeteria={cafeteria.name} report={report} />}
+      {report && report.total > 0 && <ReportDoc cafeteria={cafeteria.name} mealTypes={cafeteria.meal_types} report={report} />}
       {snack.node}
       <OwnerFoot />
     </div>

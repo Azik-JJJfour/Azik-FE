@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { hhmmOf, kstHHMM } from '../api/time';
-import { MEAL_LABEL } from '../api/types';
+import { mealName } from '../api/types';
 import { Segmented, useSnackbar } from '../components/ui';
 import { useMealParam, useOwner } from './context';
 import { OwnerTopBar } from './MoreSheet';
@@ -51,7 +51,7 @@ export default function NoticePage() {
     <div className="screen">
       <OwnerTopBar
         title="긴급 공지"
-        meta={`${cafeteria.name} ${MEAL_LABEL[meal]}`}
+        meta={`${cafeteria.name} ${mealName(meal, cafeteria.meal_types)}`}
         backTo={fromSoldOut ? `/owner/soldout?meal=${meal}` : undefined}
       />
       <div className="screen__body">
@@ -60,13 +60,13 @@ export default function NoticePage() {
             label="끼니"
             value={meal}
             onChange={setMeal}
-            options={cafeteria.meal_types.map((m) => ({ value: m, label: MEAL_LABEL[m] }))}
+            options={cafeteria.meal_types.map((m) => ({ value: m, label: mealName(m, cafeteria.meal_types) }))}
           />
         )}
 
         <label>
           <span className="label-row" style={manyMeals ? undefined : { paddingTop: 0 }}>
-            <span className="section-label">{MEAL_LABEL[meal]} 전체에 알릴 내용</span>
+            <span className="section-label">{mealName(meal, cafeteria.meal_types)} 전체에 알릴 내용</span>
             <span className="counter">
               {text.length}/{MAX_LEN}
             </span>

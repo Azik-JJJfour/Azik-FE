@@ -1,5 +1,5 @@
 import type { Cafeteria, CafeteriaMenus, CafeteriaStatus, Meal, MealHour, MealType, MenuItem } from './types';
-import { MEAL_LABEL } from './types';
+import { mealName } from './types';
 import { hhmmOf, isoWeekday, kstDate, kstHHMM, now, toMin } from './time';
 import { euroRo } from '../lib/josa';
 
@@ -15,7 +15,7 @@ export type MealState = 'open' | 'upcoming' | 'closed' | 'off';
 export const dailyOnly = (c: CafeteriaMenus, menuFixed: boolean): CafeteriaMenus =>
   menuFixed ? c : { ...c, meals: c.meals.map((m) => ({ ...m, items: m.items.filter((i) => !i.fixed) })) };
 
-const ORDER: MealType[] = ['simple', 'breakfast', 'lunch', 'dinner'];
+const ORDER: MealType[] = ['simple', 'breakfast', 'lunch', 'lunch2', 'dinner'];
 
 /** 그날 그 끼니의 운영 시간 (요일이 맞는 줄). 그 요일에 안 하면 undefined */
 export function hoursOf(c: Hours, meal: MealType, date: string = kstDate()): MealHour | undefined {
@@ -23,8 +23,9 @@ export function hoursOf(c: Hours, meal: MealType, date: string = kstDate()): Mea
   return c.meal_hours?.find((h) => h.meal_type === meal && h.weekdays.includes(wd));
 }
 
-/** "11:40~13:30" */
-export const hoursText = (h: MealHour | undefined) => (h ? `${h.open}~${h.close}` : '');
+/** "11:40~13:30", 안내가 있으면 "11:00~14:30 · 식권 14:00 마감" */
+export const hoursText = (h: MealHour | undefined, withNote = true) =>
+  h ? `${h.open}~${h.close}${withNote && h.note ? ` · ${h.note}` : ''}` : '';
 
 /** 지금 그 끼니가 운영 중 · 운영 전 · 끝남 · 오늘 안 함 */
 export function mealState(c: Hours, meal: MealType, d: Date = now()): MealState {
@@ -58,9 +59,9 @@ export function statusText(c: Hours, d: Date = now()): string {
   const today = todaysMeals(c, d);
   if (!today.length) return '오늘 휴무';
   const open = today.find((m) => mealState(c, m, d) === 'open');
-  if (open) return `${MEAL_LABEL[open]} ${hoursOf(c, open, kstDate(d))!.close}까지`;
+  if (open) return `${mealName(open, c.meal_types)} ${hoursOf(c, open, kstDate(d))!.close}까지`;
   const next = today.find((m) => mealState(c, m, d) === 'upcoming');
-  if (next) return `${MEAL_LABEL[next]} ${hoursOf(c, next, kstDate(d))!.open}부터`;
+  if (next) return `${mealName(next, c.meal_types)} ${hoursOf(c, next, kstDate(d))!.open}부터`;
   return '운영 종료';
 }
 
@@ -69,7 +70,7 @@ export function nextOpenText(c: Hours, d: Date = now()): string {
   const today = todaysMeals(c, d);
   if (!today.length) return '오늘은 쉬어요';
   const next = today.find((m) => mealState(c, m, d) === 'upcoming');
-  return next ? `${MEAL_LABEL[next]} ${hoursOf(c, next, kstDate(d))!.open} 오픈` : '오늘 운영 종료';
+  return next ? `${mealName(next, c.meal_types)} ${hoursOf(c, next, kstDate(d))!.open} 오픈` : '오늘 운영 종료';
 }
 
 /** 홈에서 식당 순서: 운영 중 → 곧 여는 곳(이른 순) → 오늘 끝났거나 쉬는 곳 */
@@ -93,7 +94,7 @@ export function partOfDay(d: Date = now()): string {
   return t < toMin('10:00') ? '아침' : t < toMin('15:00') ? '점심' : '저녁';
 }
 
-export const mealLabel = (m: MealType) => MEAL_LABEL[m];
+export const mealLabel = (m: MealType, mealTypes?: readonly MealType[]) => mealName(m, mealTypes);
 
 /** 품절 공지 문구. api-spec: 품절 공지는 화면이 sold_out 으로 만든다. 대체 메뉴가 없으면 "떡갈비 품절"만 */
 export function noticeText(name: string, substitute: string | null): string {

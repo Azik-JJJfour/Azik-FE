@@ -115,10 +115,15 @@ a { color: inherit; text-decoration: none; }
 .badge-soldout--solid { background: var(--soldout); color: #fff; padding: 2px 8px; height: auto; }
 
 /* 정보 줄 (운영 중 … / 마지막 변경 …) */
-.meta-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; line-height: 1.5; }
-.meta-row__open { color: var(--brand); font-weight: 700; }
-.meta-row__closed { color: var(--sub); font-weight: 700; }
+/* 가격 문구가 길면(백두관) 운영 시간 아래 줄로 내린다 */
+.meta-row { display: flex; flex-wrap: wrap; gap: 2px 12px; justify-content: space-between; align-items: center; font-size: 12px; line-height: 1.5; }
+.meta-row__open { color: var(--brand); font-weight: 700; white-space: nowrap; }
+.meta-row__closed { color: var(--sub); font-weight: 700; white-space: nowrap; }
 .meta-row__right { color: var(--muted); }
+/* 식당 화면 맨 아래 찾아오는 길·이용 안내 */
+.cafe-info { display: grid; gap: 8px; margin-top: 20px; padding: 12px 14px; border-radius: var(--radius); background: var(--surface); font-size: 12px; line-height: 1.6; color: var(--sub); }
+.cafe-info b { margin-right: 4px; color: var(--ink); }
+.cafe-info ul { margin: 2px 0 0; padding-left: 16px; }
 
 .section-label { font-size: 14px; font-weight: 700; color: var(--sub); line-height: 1.5; }
 
@@ -680,6 +685,7 @@ a { color: inherit; text-decoration: none; }
 }
 .cafe-card__price { font-size: 12px; color: var(--muted); line-height: 1.5; }
 .week-meal__hours { flex: 1; text-align: right; font-size: 14px; font-weight: 400; color: var(--sub); }
+.week-meal__note { margin: -2px 0 6px; font-size: 12px; color: var(--muted); } /* 백두관 "식권 14:00 마감" */
 .corner-label { padding-top: 16px; }
 
 /* R2-4 주간 식단표 */

@@ -1,15 +1,20 @@
 // Azik-BE docs/api-spec.md 의 요청·응답 모양을 그대로 따른다. 백엔드·웹·MCP가 같이 쓰는 값.
 
 export type CafeteriaId = number;
-export type MealType = 'simple' | 'breakfast' | 'lunch' | 'dinner';
+export type MealType = 'simple' | 'breakfast' | 'lunch' | 'lunch2' | 'dinner';
 export type CafeteriaStatus = 'open' | 'closed';
 
 export const MEAL_LABEL: Record<MealType, string> = {
   simple: '간편식',
   breakfast: '조식',
   lunch: '중식',
+  lunch2: '중식-일품', // 점심이 정식·일품 둘인 백두관만
   dinner: '석식',
 };
+
+/** 끼니 이름. 점심이 정식·일품 둘인 식당(백두관, lunch2가 있음)은 lunch를 '중식-정식'으로 부른다 */
+export const mealName = (meal: MealType, mealTypes?: readonly MealType[]): string =>
+  meal === 'lunch' && mealTypes?.includes('lunch2') ? '중식-정식' : MEAL_LABEL[meal];
 
 /** 끼니별 운영 시간·가격. 요일마다 시간이 다르면 같은 끼니가 여러 줄 (6호관 중식: 평일 ~13:30, 주말 ~13:00) */
 export interface MealHour {
@@ -18,6 +23,7 @@ export interface MealHour {
   open: string; // "11:40"
   close: string; // "13:30"
   price_label: string | null; // "6,000원"
+  note?: string | null; // 시간 옆 안내 "식권 14:00 마감". 예전 서버는 이 칸이 없다
 }
 
 /** GET /api/cafeterias 의 한 줄 */
@@ -28,7 +34,9 @@ export interface Cafeteria {
   meal_types: MealType[];
   close_time: string; // "15:00"
   open_weekdays: number[]; // 1=월 … 7=일
-  location: string | null; // "기숙사 6호관 지하 1층"
+  location: string | null; // "학생생활관 6호관 F동 지하 1층"
+  info?: string[]; // 이용 안내 줄들 (결제 방법, 외부인 이용, 문의처). 예전 서버는 이 칸이 없다
+  directions?: string | null; // 찾아오는 길 "GS25 편의점 안쪽에 있어요". 예전 서버는 이 칸이 없다
   meal_hours: MealHour[];
 }
 

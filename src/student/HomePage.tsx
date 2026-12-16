@@ -2,7 +2,7 @@ import { flushSync } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
 import { hoursOf, mealNow, mealState, nextOpenText, openOrder, partOfDay, statusAt, statusText } from '../api/status';
 import { dateLabel, kstDate } from '../api/time';
-import { MEAL_LABEL, type Cafeteria, type CafeteriaMenus, type Meal } from '../api/types';
+import { mealName, type Cafeteria, type CafeteriaMenus, type Meal } from '../api/types';
 import { Icon } from '../components/icons';
 import { TabBar, TopBar } from '../components/ui';
 import { primeKeyboard } from '../lib/keyboard';
@@ -106,7 +106,7 @@ function nextOpening(list: Cafeteria[]): string | null {
   const next = list
     .flatMap((c) => c.meal_types.filter((m) => mealState(c, m) === 'upcoming').map((m) => ({ c, m, open: hoursOf(c, m)!.open })))
     .sort((a, b) => a.open.localeCompare(b.open))[0];
-  return next ? `${next.c.name} ${MEAL_LABEL[next.m]}이 ${next.open}에 가장 먼저 열려요` : null;
+  return next ? `${next.c.name} ${mealName(next.m, next.c.meal_types)}이 ${next.open}에 가장 먼저 열려요` : null;
 }
 
 function CafeCardSkeleton() {

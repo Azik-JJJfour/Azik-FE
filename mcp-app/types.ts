@@ -1,11 +1,15 @@
 // Azik-MCP 도구 응답 모양 (app/server.py, app/menu.py). 카드는 structuredContent 로 받는다.
 
-export type Code = 'faculty_hall' | 'bldg6' | 'bldg1';
-export type MealType = 'simple' | 'breakfast' | 'lunch' | 'dinner';
+export type Code = 'faculty_hall' | 'bldg6' | 'bldg1' | 'baekdu';
+export type MealType = 'simple' | 'breakfast' | 'lunch' | 'lunch2' | 'dinner';
 export type MealStatus = 'upcoming' | 'open' | 'closed';
 
-export const MEAL_LABEL: Record<MealType, string> = { simple: '간편식', breakfast: '조식', lunch: '중식', dinner: '석식' };
-export const CAFETERIA_NAME: Record<Code, string> = { faculty_hall: '교수회관', bldg6: '6호관', bldg1: '1호관' };
+export const MEAL_LABEL: Record<MealType, string> = { simple: '간편식', breakfast: '조식', lunch: '중식', lunch2: '중식-일품', dinner: '석식' };
+export const CAFETERIA_NAME: Record<Code, string> = { faculty_hall: '교수회관', bldg6: '6호관', bldg1: '1호관', baekdu: '백두관' };
+
+/** 끼니 이름. 백두관은 점심이 정식(lunch)·일품(lunch2) 둘이라 lunch를 '중식-정식'으로 부른다 */
+export const mealName = (meal: MealType, code?: Code): string =>
+  meal === 'lunch' && code === 'baekdu' ? '중식-정식' : (MEAL_LABEL[meal] ?? meal);
 
 /** get_cafeterias */
 export interface Current {
