@@ -20,6 +20,7 @@ import WeekPage from './student/WeekPage';
 import PullToRefresh from './components/PullToRefresh';
 import { useLang } from './lib/i18n';
 import { trackPage } from './lib/analytics';
+import { reloadOnReturn } from './lib/version';
 
 /** 화면을 옮길 때마다 방문 통계에 남긴다 (VITE_GA_ID가 있을 때만) */
 function PageViews() {
@@ -44,6 +45,8 @@ function ScrollToTop() {
 export default function App() {
   // 언어를 바꾸면 화면을 새로 그린다 (문구·날짜·메뉴 번역이 모두 바뀐다)
   const lang = useLang();
+  // 앱으로 돌아왔는데 새 버전이 배포돼 있으면 다시 불러온다 (홈 화면에 추가한 앱도 새 화면을 받게)
+  useEffect(() => reloadOnReturn(), []);
   return (
     <BrowserRouter>
       <ScrollToTop />

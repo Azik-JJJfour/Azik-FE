@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { t } from '../lib/i18n';
 import { pullAll } from '../lib/refresh';
+import { reloadIfNewVersion } from '../lib/version';
 import { Jebap } from './Jebap';
 
 /** 이만큼(px) 끌어내리면 놓았을 때 새로 불러온다 */
@@ -85,6 +86,8 @@ export default function PullToRefresh() {
       busyRef.current = true;
       setBusy(true);
       try {
+        // 새 버전이 배포됐으면 화면 전체를 다시 불러온다 ('새로고침 중'이 뜬 채로 넘어간다). 아니면 데이터만
+        if (await reloadIfNewVersion()) return;
         await Promise.all([pullAll(), new Promise((r) => setTimeout(r, MIN_BUSY))]);
       } finally {
         busyRef.current = false;
