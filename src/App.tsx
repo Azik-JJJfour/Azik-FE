@@ -1,4 +1,5 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { useLayoutEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import FeedbackPage from './owner/FeedbackPage';
 import MenuReviewPage from './owner/MenuReviewPage';
 import NoticePage from './owner/NoticePage';
@@ -17,11 +18,25 @@ import RatePage from './student/RatePage';
 import WeekPage from './student/WeekPage';
 import { useLang } from './lib/i18n';
 
+/**
+ * 다른 화면으로 넘어가면 맨 위부터 보여준다 (주간 메뉴를 내려서 끼니를 누르면 식당 화면이 아래에서 열리던 문제).
+ * 뒤로 가기는 브라우저가 원래 위치로 돌려 두고, 같은 화면에서 끼니·탭만 바꿀 때(주소 ? 뒤만 바뀜)는 그대로 둔다
+ */
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  const type = useNavigationType();
+  useLayoutEffect(() => {
+    if (type !== 'POP') window.scrollTo(0, 0);
+  }, [pathname, type]);
+  return null;
+}
+
 export default function App() {
   // 언어를 바꾸면 화면을 새로 그린다 (문구·날짜·메뉴 번역이 모두 바뀐다)
   const lang = useLang();
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <Routes key={lang}>
         {/* 학생 */}
         <Route path="/" element={<HomePage />} />
