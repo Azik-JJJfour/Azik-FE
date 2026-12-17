@@ -60,9 +60,16 @@ export default function RatePage() {
   const snack = useSnackbar(104);
   const back = `/cafeterias/${id}?meal=${meal}`;
 
+  // 교수회관처럼 고정 메뉴 중 하나를 골라 먹는 식당은 한 메뉴만 평가한다
+  const single = !!c?.menu_fixed;
   const patch = (itemId: number, p: Partial<Rating>) =>
     setRatings((r) => ({ ...r, [itemId]: { ...empty, ...r[itemId], ...p } }));
-  const vote = (itemId: number, v: Vote) => patch(itemId, { vote: ratings[itemId]?.vote === v ? undefined : v });
+  const vote = (itemId: number, v: Vote) => {
+    const next = ratings[itemId]?.vote === v ? undefined : v;
+    // 한 메뉴만: 다른 메뉴를 누르면 앞에 누른 메뉴의 평가(이유까지)는 지운다
+    if (single) setRatings((r) => ({ [itemId]: { ...empty, ...r[itemId], vote: next } }));
+    else patch(itemId, { vote: next });
+  };
   const toggleReason = (itemId: number, reason: string) => {
     const cur = ratings[itemId]?.reasons ?? [];
     patch(itemId, { reasons: cur.includes(reason) ? cur.filter((x) => x !== reason) : [...cur, reason] });
@@ -120,6 +127,7 @@ export default function RatePage() {
         <div className="rate-intro">
           <p>{t('{cafe}, {date} {meal}', { cafe: c ? tr(c.name, c.name_tr) : '', date: dateLabel(kstDate()), meal: mealWord(meal, c?.meal_types) })}</p>
           <h2>{t('오늘 {meal} 어땠나요?', { meal: mealWord(meal, c?.meal_types) })}</h2>
+          {single && <p className="rate-intro__hint">{t('드신 메뉴 하나만 평가해 주세요')}</p>}
         </div>
 
         {items.map((i) => {
