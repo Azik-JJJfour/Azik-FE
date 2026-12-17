@@ -48,9 +48,10 @@ export default function PullToRefresh() {
     let moved = 0;
 
     const onStart = (e: TouchEvent) => {
-      // 채팅은 다시 불러올 것이 없고 대화를 올려 보는 화면이라 뺀다
+      // 채팅은 다시 불러올 것이 없고 대화를 올려 보는 화면이라, 식당 PIN 화면은 다시 불러올 것이 없고 숫자판을 누르다 끌리기 쉬워서 뺀다
       const ok =
         !location.pathname.startsWith('/ask') &&
+        !location.pathname.startsWith('/owner/login') &&
         window.scrollY <= 0 &&
         !busyRef.current &&
         document.body.style.overflow !== 'hidden' &&
