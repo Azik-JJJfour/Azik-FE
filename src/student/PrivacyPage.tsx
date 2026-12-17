@@ -1,18 +1,25 @@
 import { TopBar } from '../components/ui';
+import { lang, t } from '../lib/i18n';
 
 /**
- * 개인정보 처리방침 (푸터에서 들어온다). 법적 문서라 한국어 원문만 둔다.
+ * 개인정보 처리방침 (푸터에서 들어온다). 법적 문서라 본문은 한국어 원문만 두고 (AI 번역이 틀리면 안 되므로),
+ * 다른 언어로 볼 때는 제목과 맨 위 안내 한 줄만 그 언어로 쓴다.
  * 「개인정보 보호법」 제30조, 시행령 제31조와 개인정보보호위원회 작성지침의 항목 순서를 따르고,
  * 실제로 처리하는 정보(Azik-BE schema.sql, main.py, deploy, lib/analytics.ts, api/client.ts)에 맞춰 적었다.
- * [확인 필요]는 팀이 정해 채운다
+ * 서버는 AWS 호주 시드니 리전(ap-southeast-2), 채팅 기록 7일 삭제는 Azik-BE forget_old_chats
  */
 export default function PrivacyPage() {
   return (
     <div className="screen">
-      <TopBar title="개인정보 처리방침" backTo="/more" />
+      <TopBar title={t('개인정보 처리방침')} backTo="/more" />
       <div className="screen__body privacy">
+        {lang() !== 'ko' && (
+          <p className="privacy__lang" lang={lang()}>
+            {t('이 처리방침은 한국어로만 제공합니다. 궁금한 점은 {email}로 문의해 주세요.', { email: 'jbobjbob303@gmail.com' })}
+          </p>
+        )}
         <p className="privacy__lead">
-          Team Azik(이하 '운영팀')은 제주대 학생식당 메뉴 서비스 JBOB(이하 '서비스')을 운영하면서 「개인정보 보호법」 제30조에 따라 이용자의 개인정보를 어떻게
+          J4(이하 '운영팀')은 제주대 학생식당 메뉴 서비스 JBOB(이하 '서비스')을 운영하면서 「개인정보 보호법」 제30조에 따라 이용자의 개인정보를 어떻게
           처리하는지 알리고, 이와 관련한 고충을 빠르고 원활하게 처리하기 위해 이 처리방침을 둡니다.
         </p>
 
@@ -81,7 +88,7 @@ export default function PrivacyPage() {
             </tr>
             <tr>
               <td>임의 번호, 날짜별 질문 횟수, 질문 시각</td>
-              <td>[확인 필요: 예) 7일] 뒤 삭제</td>
+              <td>7일 뒤 자동 삭제</td>
             </tr>
             <tr>
               <td>건의, 오류 신고, 메뉴 평가 글</td>
@@ -89,7 +96,7 @@ export default function PrivacyPage() {
             </tr>
             <tr>
               <td>방문 통계 (Google Analytics)</td>
-              <td>Google Analytics 데이터 보관 설정에 따름 ([확인 필요: 예) 2개월])</td>
+              <td>2개월 뒤 자동 삭제 (Google Analytics 데이터 보관 설정)</td>
             </tr>
             <tr>
               <td>서버 접속 기록</td>
@@ -120,7 +127,7 @@ export default function PrivacyPage() {
           <tbody>
             <tr>
               <td>Amazon Web Services</td>
-              <td>서버, 데이터베이스, 사진 저장 운영 ([확인 필요: 서울 리전])</td>
+              <td>서버, 데이터베이스, 사진 저장 운영 (호주 시드니 리전)</td>
             </tr>
             <tr>
               <td>Vercel Inc.</td>
@@ -158,6 +165,12 @@ export default function PrivacyPage() {
           </thead>
           <tbody>
             <tr>
+              <td>Amazon Web Services, Inc. (호주)</td>
+              <td>임의 번호, 날짜별 질문 횟수, 질문 시각, 건의와 평가 글, 서버 접속 기록</td>
+              <td>서버와 데이터베이스 운영</td>
+              <td>3번의 보유 기간에 따름</td>
+            </tr>
+            <tr>
               <td>Anthropic, PBC (미국)</td>
               <td>채팅 질문 내용, 건의와 평가 글</td>
               <td>답변 생성, 욕설 거르기</td>
@@ -190,7 +203,7 @@ export default function PrivacyPage() {
           </tbody>
         </table>
         <p>
-          국외 이전을 원하지 않으면 JBOB 채팅과 건의와 평가를 쓰지 않거나 브라우저에서 쿠키를 막으면 됩니다. 이 경우에도 메뉴 보기 등 나머지 기능은 그대로 쓸 수 있습니다.
+          서버가 호주에 있어 Amazon Web Services로의 이전은 서비스를 제공하는 데 꼭 필요합니다. 그 밖의 국외 이전을 원하지 않으면 JBOB 채팅과 건의와 평가를 쓰지 않거나 브라우저에서 쿠키를 막으면 됩니다. 이 경우에도 메뉴 보기 등 나머지 기능은 그대로 쓸 수 있습니다.
         </p>
 
         <h2>8. 자동으로 수집하는 장치의 설치, 운영 및 거부</h2>
@@ -220,7 +233,7 @@ export default function PrivacyPage() {
         <h2>12. 개인정보 보호책임자 및 문의</h2>
         <p>개인정보 처리에 관한 문의, 불만 처리, 피해 구제는 아래로 연락해 주세요. 지체 없이 답변하고 처리합니다.</p>
         <ul>
-          <li>개인정보 보호책임자: Team Azik [확인 필요: 이름]</li>
+          <li>개인정보 보호책임자: J4 (JBOB 운영팀)</li>
           <li>
             이메일: <a href="mailto:jbobjbob303@gmail.com">jbobjbob303@gmail.com</a>
           </li>
@@ -237,7 +250,7 @@ export default function PrivacyPage() {
         </ul>
 
         <h2>14. 개인정보 처리방침의 변경</h2>
-        <p>이 처리방침은 2026년 12월 [확인 필요: 일]부터 적용합니다. 내용이 바뀌면 시행 7일 전부터 이 화면에서 바뀌는 내용을 알립니다.</p>
+        <p>이 처리방침은 2026년 12월 17일부터 적용합니다. 내용이 바뀌면 시행 7일 전부터 이 화면에서 바뀌는 내용을 알립니다.</p>
       </div>
     </div>
   );
