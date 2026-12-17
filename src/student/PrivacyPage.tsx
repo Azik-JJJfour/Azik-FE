@@ -5,7 +5,7 @@ import { lang, t } from '../lib/i18n';
  * 개인정보 처리방침 (푸터에서 들어온다). 법적 문서라 본문은 한국어 원문만 두고 (AI 번역이 틀리면 안 되므로),
  * 다른 언어로 볼 때는 제목과 맨 위 안내 한 줄만 그 언어로 쓴다.
  * 「개인정보 보호법」 제30조, 시행령 제31조와 개인정보보호위원회 작성지침의 항목 순서를 따르고,
- * 실제로 처리하는 정보(Azik-BE schema.sql, main.py, deploy, lib/analytics.ts, api/client.ts)에 맞춰 적었다.
+ * 실제로 처리하는 정보(Azik-BE schema.sql, main.py, deploy, lib/analytics.ts, lib/hotjar.ts, api/client.ts)에 맞춰 적었다.
  * 서버는 AWS 호주 시드니 리전(ap-southeast-2), 채팅 기록 7일 삭제는 Azik-BE forget_old_chats
  */
 export default function PrivacyPage() {
@@ -29,7 +29,7 @@ export default function PrivacyPage() {
             <li>로그인이 없고, 이름, 학번, 연락처를 받지 않습니다.</li>
             <li>채팅 질문은 답을 만들려고 AI 회사로 보내지만, 운영팀 서버에는 질문 내용을 저장하지 않습니다.</li>
             <li>건의와 평가 글은 이름 없이 받아 식당과 운영팀이 봅니다.</li>
-            <li>방문 통계(Google Analytics)는 쿠키를 쓰며, 브라우저에서 쿠키를 막으면 빠집니다.</li>
+            <li>방문 통계(Google Analytics)와 화면 이용 분석(Hotjar)은 쿠키를 쓰며, 브라우저에서 쿠키를 막으면 빠집니다.</li>
           </ul>
         </section>
 
@@ -61,7 +61,7 @@ export default function PrivacyPage() {
             </tr>
             <tr>
               <td>자동으로 생성, 수집되는 정보</td>
-              <td>접속 IP 주소, 브라우저, 기기 정보, 방문한 화면과 버튼, 링크 클릭 기록, 쿠키</td>
+              <td>접속 IP 주소, 브라우저, 기기 정보, 방문한 화면과 버튼, 링크 클릭 기록, 화면을 누른 위치와 스크롤, 화면 이용 녹화(입력한 글자는 가림), 쿠키</td>
             </tr>
           </tbody>
         </table>
@@ -97,6 +97,10 @@ export default function PrivacyPage() {
             <tr>
               <td>방문 통계 (Google Analytics)</td>
               <td>2개월 뒤 자동 삭제 (Google Analytics 데이터 보관 설정)</td>
+            </tr>
+            <tr>
+              <td>화면 이용 분석 (Hotjar 히트맵, 화면 녹화)</td>
+              <td>최대 1년 뒤 자동 삭제 (Hotjar 데이터 보관 기간)</td>
             </tr>
             <tr>
               <td>서버 접속 기록</td>
@@ -142,6 +146,10 @@ export default function PrivacyPage() {
               <td>채팅 답변 생성, 건의와 평가 글의 욕설 거르기 (Gemini), 방문 통계 (Google Analytics), 의견 기록 (Google 스프레드시트)</td>
             </tr>
             <tr>
+              <td>Hotjar Ltd.</td>
+              <td>화면 이용 분석 (히트맵, 화면 녹화)</td>
+            </tr>
+            <tr>
               <td>Cloudflare, Inc.</td>
               <td>자동 요청(봇) 확인 (Turnstile, 질문이 몰린 날에만)</td>
             </tr>
@@ -183,6 +191,12 @@ export default function PrivacyPage() {
               <td>3번의 보유 기간 또는 해당 회사 방침에 따름</td>
             </tr>
             <tr>
+              <td>Hotjar Ltd. (몰타, 데이터는 유럽연합 서버에 저장)</td>
+              <td>접속 기기 정보, 방문한 화면, 화면을 누른 위치와 스크롤, 화면 이용 녹화(입력한 글자는 가림), 쿠키</td>
+              <td>화면 이용 분석</td>
+              <td>3번의 보유 기간에 따름</td>
+            </tr>
+            <tr>
               <td>Vercel Inc. (미국)</td>
               <td>접속 IP 주소, 브라우저 정보</td>
               <td>웹 화면 제공</td>
@@ -208,9 +222,9 @@ export default function PrivacyPage() {
 
         <h2>8. 자동으로 수집하는 장치의 설치, 운영 및 거부</h2>
         <ul>
-          <li>서비스는 방문 통계를 위해 Google Analytics 쿠키를 씁니다. 맞춤형 광고에는 쓰지 않습니다.</li>
+          <li>서비스는 방문 통계를 위해 Google Analytics 쿠키를, 화면 이용 분석을 위해 Hotjar 쿠키를 씁니다. 맞춤형 광고에는 쓰지 않습니다.</li>
           <li>브라우저 저장소에 임의 번호, 고른 언어, 받아 둔 메뉴를 저장해 다음 방문 때 빠르게 보여 줍니다.</li>
-          <li>거부 방법: 브라우저 설정에서 쿠키, 사이트 데이터를 막거나 지울 수 있습니다. 쿠키를 막으면 방문 통계에서 빠지고, 저장소를 지우면 고른 언어 등이 처음 상태로 돌아갑니다.</li>
+          <li>거부 방법: 브라우저 설정에서 쿠키, 사이트 데이터를 막거나 지울 수 있습니다. 쿠키를 막으면 방문 통계와 화면 이용 분석에서 빠지고, 저장소를 지우면 고른 언어 등이 처음 상태로 돌아갑니다.</li>
         </ul>
 
         <h2>9. 만 14세 미만 아동의 개인정보</h2>
