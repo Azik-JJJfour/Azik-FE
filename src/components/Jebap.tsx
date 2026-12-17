@@ -4,13 +4,14 @@
  * chef: 요리사 모자를 쓴 제밥이
  * sad: 눈을 질끈 감고 숟가락이 깨진 요리사 제밥이 (피그마 'Group 18', 메뉴가 아직 없을 때)
  * ai: 눈동자에 별이 반짝이는 제밥이 (피그마 'ai제밥이', 채팅). 회색 대신 원래 색(.jebap--color)으로 쓴다
+ * sleep: 눈 감고 zZ 하며 자는 제밥이 (피그마 'Group 22', 오늘 운영이 모두 끝났을 때 홈)
  */
-export function Jebap({ chef, sad, ai, className }: { chef?: boolean; sad?: boolean; ai?: boolean; className?: string }) {
+export function Jebap({ chef, sad, ai, sleep, className }: { chef?: boolean; sad?: boolean; ai?: boolean; sleep?: boolean; className?: string }) {
   if (sad) chef = true;
-  // 요리사 모자가 들어갈 자리만큼 몸을 아래로 내린다.
-  // 요리사제밥·ai제밥이는 왼쪽이 찌그러져 보이지 않게 왼쪽 볼을 넓히고, 숟가락·손을 오른쪽으로 옮겼다 (그만큼 폭 186)
-  const y = chef ? 23 : 0;
-  const wide = chef || ai;
+  // 요리사 모자·zZ 가 들어갈 자리만큼 몸을 아래로 내린다.
+  // 요리사제밥·ai제밥이·잠든 제밥이는 왼쪽이 찌그러져 보이지 않게 왼쪽 볼을 넓히고, 숟가락·손을 오른쪽으로 옮겼다 (그만큼 폭 186)
+  const y = chef ? 23 : sleep ? 7 : 0;
+  const wide = chef || ai || sleep;
   const spoonX = wide ? 10.1 : 0;
   return (
     <svg
@@ -45,6 +46,12 @@ export function Jebap({ chef, sad, ai, className }: { chef?: boolean; sad?: bool
               <path d="M71.3478 89.1677C73.9443 94.3931 69.4811 93.6788 65.4169 95.6983C61.3527 97.7179 59.2264 101.707 56.6299 96.4811C54.0333 91.2556 59.1277 93.2402 63.1919 91.2207C67.2562 89.2011 68.7512 83.9422 71.3478 89.1677Z" />
               <path d="M79.6903 89.1677C77.0937 94.3931 81.5569 93.6788 85.6211 95.6983C89.6854 97.7179 91.8116 101.707 94.4082 96.4811C97.0047 91.2556 91.9103 93.2402 87.8461 91.2207C83.7819 89.2011 82.2868 83.9422 79.6903 89.1677Z" />
             </g>
+          ) : sleep ? (
+            // 감은 눈: 흰자 아래쪽에 눈꺼풀이 내려온 모양
+            <>
+              <path className="jebap__pupil" d="M72.3492 69.791C72.3492 75.626 68.6702 80.3562 64.1319 80.3562C59.5935 80.3562 55.9145 75.626 55.9145 69.791C55.9145 63.956 59.5935 74.5002 64.1319 74.5002C68.6702 74.5002 72.3492 63.956 72.3492 69.791Z" />
+              <path className="jebap__pupil" d="M95.4348 69.791C95.4348 75.626 91.7557 80.3562 87.2174 80.3562C82.6791 80.3562 79 75.626 79 69.791C79 63.956 82.6791 74.5002 87.2174 74.5002C91.7557 74.5002 95.4348 63.956 95.4348 69.791Z" />
+            </>
           ) : ai ? (
             // 눈동자 + 별. 깜빡일 때 흰자는 그대로 두고 눈동자만 가는 선으로 눌린다 (피그마 '눈감은제밥이')
             <g className="jebap__pupils">
@@ -76,6 +83,13 @@ export function Jebap({ chef, sad, ai, className }: { chef?: boolean; sad?: bool
         />
         )}
         <circle cx={wide ? 131.8 : 118.9} cy={wide ? 107.8 : 107.4} r="18.8" />
+        {/* 머리 위 zZ (큰 Z, 작은 z) */}
+        {sleep && (
+          <g className="jebap__z" fill="none" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M113 -4H131.1L113 15H132" />
+            <path d="M95 17H104.55L95 27.56H105.56" />
+          </g>
+        )}
       </g>
       {chef && (
         <>
