@@ -116,9 +116,9 @@ export function Jebap({
         />
         )}
         <circle cx={wide ? 131.8 : 118.9} cy={wide ? 107.8 : 107.4} r="18.8" />
-        {/* 교수회관 제밥이 콧수염 */}
+        {/* 교수회관 제밥이 콧수염 (피그마보다 4 올려 눈 밑에 붙인다) */}
         {sign === 'faculty' && (
-          <g className="jebap__mustache" transform={`translate(0 ${-y})`}>
+          <g className="jebap__mustache" transform={`translate(0 ${-y - 4})`}>
             {MUSTACHE.map((d) => (
               <path key={d} d={d} />
             ))}
