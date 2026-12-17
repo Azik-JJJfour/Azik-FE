@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { api } from '../api/client';
-import { ApiError, mealName, type MealHour, type MealType } from '../api/types';
+import { ApiError, mealName, type MealHour, type MealType, type OwnerRequestKind } from '../api/types';
 import { Icon } from '../components/icons';
 import { Sheet, TopBar, useSnackbar } from '../components/ui';
 import { useOwner } from './context';
@@ -50,6 +50,9 @@ export default function MoreSheet({ onClose, onDone }: { onClose: () => void; on
   const [hours, setHours] = useState(false);
   const [pin, setPin] = useState(false);
   const [news, setNews] = useState(false);
+  const [ask, setAsk] = useState(false);
+
+  if (ask) return <RequestSheet onClose={() => setAsk(false)} onDone={() => onDone('JBOB 팀에 보냈어요. 확인하고 연락드릴게요')} />;
 
   if (news) return <NewsSheet cafeteria={cafeteria.name} list={newsFor(cafeteria.name)} onClose={() => setNews(false)} />;
   if (pin) return <PinSheet onClose={() => setPin(false)} onDone={() => onDone('PIN을 바꿨어요')} />;
@@ -84,7 +87,10 @@ export default function MoreSheet({ onClose, onDone }: { onClose: () => void; on
           <span>PIN 바꾸기</span>
           <Icon name="chevron" />
         </button>
-        {/* ponytail: 팀 연락처가 정해지면 'JBOB 팀에 문의하기' 줄을 여기에 */}
+        <button type="button" className="menu-row" onClick={() => setAsk(true)}>
+          <span>JBOB 팀에 요청하기</span>
+          <Icon name="chevron" />
+        </button>
         <button type="button" className="menu-row menu-row--danger" onClick={logout}>
           <span>로그아웃</span>
         </button>
