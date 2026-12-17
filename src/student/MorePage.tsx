@@ -6,13 +6,20 @@ import { TabBar, TopBar } from '../components/ui';
 import { t } from '../lib/i18n';
 import { STUDENT_TABS } from './data';
 
-/** 하단 '더보기' 탭: 자주 쓰지 않는 화면(AI 앱 연결 방법, 건의)으로 가는 목록 */
+/** 하단 '더보기' 탭: 자주 쓰지 않는 화면(식당 룰렛, AI 앱 연결 방법, 건의)으로 가는 목록. 홈 배너를 지나쳐도 여기서 찾아간다 */
 export default function MorePage() {
   return (
     <div className="screen">
       <TopBar title={t('더보기')} action={<LangPicker />} />
       <div className="screen__body screen__body--tight">
         <nav className="more-list" aria-label={t('더보기')}>
+          <Link to="/roulette" className="menu-row">
+            <span>
+              {t('식당 룰렛')}
+              <small>{t('어디 갈지 고민될 때 룰렛으로 정해요')}</small>
+            </span>
+            <Icon name="chevron" />
+          </Link>
           <Link to="/claude-guide" className="menu-row">
             <span>
               {t('AI 앱에서 JBOB 쓰기')}

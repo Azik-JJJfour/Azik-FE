@@ -311,6 +311,7 @@ export const DICT: Record<string, [string, string, string]> = {
   '건의는 식당에 바로 전해져요': ['Your suggestions go straight to the cafeteria', '建议会直接转达给食堂', 'ご意見は食堂にそのまま届きます'],
   '안내 배너': ['Banners', '横幅', 'バナー'],
   '식당 룰렛': ['Cafeteria roulette', '食堂轮盘', '食堂ルーレット'],
+  '어디 갈지 고민될 때 룰렛으로 정해요': ['Can\'t decide? Let the roulette pick a cafeteria', '不知道去哪时，用轮盘来决定', '迷ったらルーレットで決めよう'],
   '오늘 아직 운영이 남은 식당 중에서 골라요': ['Picks from cafeterias still open today', '从今天还在营业的食堂中选择', '今日まだ営業している食堂から選びます'],
   '{cafe} 어때요?': ['How about {cafe}?', '{cafe}怎么样？', '{cafe}はどうですか？'],
   '오늘 메뉴 보기': ['See today\'s menu', '查看今天的菜单', '今日のメニューを見る'],
