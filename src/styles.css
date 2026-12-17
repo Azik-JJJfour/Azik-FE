@@ -578,6 +578,9 @@ a { color: inherit; text-decoration: none; }
 .ask-entry__count { font-size: 12px; font-weight: 700; color: var(--muted); }
 /* 폰: 카드 사이에 선 없이 간격으로만 나눈다 */
 .cafe-card { display: flex; flex-direction: column; gap: 12px; padding: 16px 0; }
+/* 식당 이름 바로 아래 줄(공지·메뉴)은 6px, 메인 메뉴 줄과 기본 반찬 줄 사이는 4px로 붙여 한 묶음으로 */
+.cafe-card .cafe-title + * { margin-top: -6px; }
+.cafe-card .inline-menu + .inline-menu--basic { margin-top: -8px; }
 /* 홈 카드 위쪽(배식 사진, 교수회관 메뉴 카드, 메뉴 준비 중, 사진 없음, 운영 안 함 안내)은 모두 같은 높이: 카드 폭의 4:3 */
 .cafe-card { container-type: inline-size; --media-h: calc(100cqw * 3 / 4); }
 .cafe-card .photo.cafe-card__photo, .cafe-card .menu-card, .cafe-card .empty-menu--small, .cafe-card__closed--solid { height: var(--media-h); }
