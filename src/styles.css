@@ -1340,11 +1340,28 @@ html:is(:lang(zh), :lang(ja)) * { word-break: normal !important; }
   box-shadow: 0 0 0 3px var(--bg), 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 .roulette__hub {
-  position: absolute; z-index: 1; left: 50%; top: 50%; width: 26%; aspect-ratio: 1; transform: translate(-50%, -50%);
+  position: absolute; z-index: 1; left: 50%; top: 50%; width: 32%; aspect-ratio: 1; transform: translate(-50%, -50%);
   border-radius: 50%; background: var(--bg); box-shadow: 0 0 0 4px var(--bg), 0 2px 10px rgba(0, 0, 0, 0.18);
   display: grid; place-items: center; overflow: hidden;
 }
-.roulette__hub .jebap { height: 70%; }
+/* 가운데 제밥이 얼굴 (피그마 '룰렛'): 원래 색 제밥이와 같은 색 토큰 */
+.roulette-face { display: block; width: 100%; height: 100%; }
+.roulette-face__body { fill: var(--brand); }
+.roulette-face__white { fill: var(--eye-white); }
+.roulette-face__pupil { fill: var(--eye-pupil); }
+.roulette-face__spiral { stroke: var(--eye-pupil); }
+/* 뱅글뱅글 눈은 제자리에서 돈다 */
+.roulette-face__spiral path { transform-box: fill-box; transform-origin: center; animation: face-dizzy 0.5s linear infinite; }
+@keyframes face-dizzy { to { transform: rotate(360deg); } }
+/* 뱅글뱅글 눈을 위아래로 찌부시켜 감았다가(blink) 원래 눈으로 뜬다(wake) */
+.roulette-face__dizzy, .roulette-face__eyes { transform-box: fill-box; transform-origin: center; }
+.roulette-face--blink .roulette-face__dizzy { animation: face-blink 0.16s cubic-bezier(0.4, 0, 1, 1) forwards; }
+@keyframes face-blink { to { transform: scaleY(0); } }
+.roulette-face--wake .roulette-face__eyes { animation: face-wake 0.24s cubic-bezier(0.2, 0, 0, 1); }
+@keyframes face-wake { from { transform: scaleY(0); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .roulette-face__spiral path, .roulette-face--blink .roulette-face__dizzy, .roulette-face--wake .roulette-face__eyes { animation: none; }
+}
 /* 결과가 나오면 [다시 돌리기][오늘 메뉴 보기] 나란히 */
 .roulette__cta--two { display: flex; gap: 8px; }
 .roulette__cta--two .btn { flex: 1; }

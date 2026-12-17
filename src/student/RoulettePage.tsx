@@ -1,17 +1,21 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { openOrder } from '../api/status';
 import type { Cafeteria } from '../api/types';
-import { Jebap } from '../components/Jebap';
 import { LangPicker } from '../components/LangPicker';
 import { TabBar, TopBar } from '../components/ui';
 import { t, tr } from '../lib/i18n';
 import { STUDENT_TABS, TODAY, useMenus } from './data';
+import { RouletteFace, type FaceMood } from './RouletteFace';
 
 /** 움직임 줄이기를 켠 기기에서는 짧게 돈다 */
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 /** 칸 색 (진한·중간·연한 초록을 돌려 쓴다). 칸 수가 3으로 나눠 1이 남으면(4, 7칸) 마지막 칸이 첫 칸과 같은 색으로 붙어서 중간 색으로 */
 const toneOf = (i: number, n: number) => (n % 3 === 1 && n > 1 && i === n - 1 ? 2 : (i % 3) + 1);
+/** 판이 도는 시간 (styles.css .roulette__wheel transition 과 같게) */
+const SPIN_MS = 3200;
+/** 멈춘 뒤 표정: 뱅글뱅글 어지러워하다 → 그 눈을 찌부시켜 감았다가 → 원래 눈으로 뜬다 (멈춘 뒤 언제 바꾸는지) */
+const SETTLE: [FaceMood, number][] = [['dizzy', 0], ['blink', 1100], ['wake', 1360]];
 
 /**
  * 식당 룰렛 (홈 배너, 더보기에서 들어온다): 오늘 아직 운영이 남은 식당(운영 중이거나 곧 여는 곳)만 칸에 넣고 돌린다.
@@ -26,6 +30,14 @@ export default function RoulettePage() {
   const [turn, setTurn] = useState(0); // 지금까지 돈 각도 (계속 더해야 매번 같은 방향으로 돈다)
   const [spinning, setSpinning] = useState(false);
   const [picked, setPicked] = useState<Cafeteria | null>(null);
+  const [face, setFace] = useState<FaceMood>('idle');
+  const timers = useRef<number[]>([]);
+  const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms));
+  const clearLater = () => {
+    timers.current.forEach((t) => window.clearTimeout(t));
+    timers.current = [];
+  };
+  useEffect(() => clearLater, []);
   const seg = 360 / Math.max(list.length, 1);
 
   function spin() {
@@ -35,13 +47,18 @@ export default function RoulettePage() {
     const wobble = (Math.random() - 0.5) * seg * 0.6;
     const target = 360 - (i + 0.5) * seg + wobble;
     const next = turn - (turn % 360) + 360 * (reduced() ? 1 : 5) + target;
+    const quick = reduced();
+    clearLater(); // 지난번 멈춘 뒤 표정이 아직 남았으면 지운다
     setPicked(null);
     setSpinning(true);
     setTurn(next);
-    window.setTimeout(() => {
+    setFace(quick ? 'idle' : 'roll'); // 도는 동안 가운데 제밥이 눈동자가 굴러간다
+    later(() => {
       setSpinning(false);
       setPicked(list[i]);
-    }, reduced() ? 400 : 3200);
+      // 멈추면 어지러워하다가 눈을 감았다 뜬다
+      if (!quick) SETTLE.forEach(([f, ms]) => later(() => setFace(f), ms));
+    }, quick ? 400 : SPIN_MS);
   }
 
   // 칸마다 색을 칠하고 칸 사이에 흰 선을 긋는다
@@ -85,7 +102,7 @@ export default function RoulettePage() {
             ))}
           </div>
           <span className="roulette__hub" aria-hidden="true">
-            <Jebap ai className="jebap--color" />
+            <RouletteFace mood={face} rollMs={SPIN_MS} />
           </span>
         </div>
       </div>
