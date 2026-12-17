@@ -647,6 +647,9 @@ a { color: inherit; text-decoration: none; }
 /* 맨 마지막 끼니는 아래 선을 빼서 '메뉴가 실제와 달라요' 위 구분선과 두 줄로 겹치지 않게 (폰) */
 .week-col:last-child > .week-meal:last-child { border-bottom: 0; }
 .week-meal__head { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; line-height: 1.5; }
+/* 식당 주간 식단표: 끼니 이름 줄 오른쪽 '안내 추가' (메뉴 칩과 다른 자리·아이콘) */
+.week-meal__note-add { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; min-height: 32px; font-size: 14px; font-weight: 600; color: var(--sub); }
+.week-meal__note-add .icon { width: 18px !important; height: 18px !important; }
 /* 주간 메뉴: 지금 운영 중인 끼니는 제목(끼니 이름·시간)만 초록 글씨, 오늘 끼니는 눌러서 그 끼니 화면으로.
    마우스 올림 배경은 글자보다 10px 넓게 (칸 사이 세로선과 14px 띄운다) */
 .week-meal--now .week-meal__head, .week-meal--now .week-meal__hours { color: var(--brand); }

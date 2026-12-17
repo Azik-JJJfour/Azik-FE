@@ -269,7 +269,16 @@ function WeekEditor() {
 
             {cafeteria.meal_types.map((meal) => (
               <div key={meal} className="week-meal">
-                <div className="week-meal__head">{mealName(meal, cafeteria.meal_types)}</div>
+                <div className="week-meal__head">
+                  {mealName(meal, cafeteria.meal_types)}
+                  {/* '50개 한정', '미운영'처럼 끼니 전체에 붙는 안내라 메뉴 칩 옆이 아니라 끼니 이름 줄에 (있으면 아래 안내 상자를 눌러 고친다) */}
+                  {!past && !menus[meal]?.note && (
+                    <button type="button" className="week-meal__note-add" aria-label={`${mealName(meal, cafeteria.meal_types)} 안내 추가`} onClick={() => setNoting(meal)}>
+                      <Icon name="tabNotice" />
+                      안내 추가
+                    </button>
+                  )}
+                </div>
                 {menus[meal]?.note && (
                   <button type="button" className="notice notice--edit" disabled={past} onClick={() => setNoting(meal)}>
                     {menus[meal].note}
@@ -290,13 +299,7 @@ function WeekEditor() {
                   {!past && (
                     <button type="button" className="edit-chip edit-chip--add" aria-label={`${mealName(meal, cafeteria.meal_types)} 메뉴 추가`} onClick={() => setAdding(meal)}>
                       <Icon name="plus" />
-                      추가
-                    </button>
-                  )}
-                  {!past && !menus[meal]?.note && (
-                    <button type="button" className="edit-chip edit-chip--add" aria-label={`${mealName(meal, cafeteria.meal_types)} 안내 추가`} onClick={() => setNoting(meal)}>
-                      <Icon name="plus" />
-                      안내
+                      메뉴 추가
                     </button>
                   )}
                 </div>
