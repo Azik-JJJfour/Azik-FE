@@ -153,8 +153,10 @@ function MenuEditor({ initial }: { initial: CafeteriaMenus }) {
         <p className="section-label" style={{ paddingTop: 20 }}>
           배식 사진 (최대 {MAX_PHOTOS}장)
         </p>
+        {/* 문장 중간에서 줄이 바뀌지 않게 문장마다 한 줄로 */}
         <p className="sub" style={{ paddingTop: 4, fontSize: 14 }}>
-          첫 사진이 대표 사진으로 학생 화면 맨 앞에 보여요. 한 상 차림 사진을 추천해요.
+          첫 사진이 대표 사진으로 맨 앞에 보여요
+          <br />한 상 차림 사진을 추천해요
         </p>
         {/* 카메라로 바로 찍거나 앨범에서 여러 장을 고를 수 있게 capture 는 붙이지 않는다 */}
         <input
