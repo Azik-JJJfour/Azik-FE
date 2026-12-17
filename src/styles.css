@@ -235,6 +235,11 @@ a { color: inherit; text-decoration: none; }
 .notice b { font-weight: 700; margin-right: 6px; }
 /* 식당이 적은 짧은 안내 (미운영, 50개 한정): 공지 상자 없이 글자만 */
 .meal-note { font-size: 15px; line-height: 1.5; color: var(--sub); word-break: keep-all; }
+/* 안내 앞 확성기: 식당 주간 식단표 안내와 같은 그림, 긴급 공지(초록)와 달리 글자색 */
+.meal-note::before {
+  content: ''; display: inline-block; width: 15px; height: 15px; margin-right: 6px; vertical-align: -2px; background: currentColor;
+  mask: url('./assets/icons/megaphone.svg') no-repeat center / contain; -webkit-mask: url('./assets/icons/megaphone.svg') no-repeat center / contain;
+}
 
 /* 사진 자리 */
 .photo {
