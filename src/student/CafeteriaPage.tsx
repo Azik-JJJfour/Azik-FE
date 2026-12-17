@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { byCorner, hoursOf, mealNow, mealStatusText, statusText } from '../api/status';
 import { mealWord, type MealType } from '../api/types';
@@ -31,6 +31,11 @@ export default function CafeteriaPage() {
     meals[0]?.meal_type;
   const meal = meals.find((m) => m.meal_type === mealType);
   const [viewing, setViewing] = useState<number | null>(null); // 크게 보는 고정 메뉴 사진 순서
+  // 고른 끼니(지금 시간의 끼니, 홈에서 누른 끼니) 버튼이 옆으로 밀려 안 보이면 보이게 민다
+  const mealChips = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    mealChips.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+  }, [mealType, tab]);
   const set = (k: string, v: string) => setParams((p) => ({ ...Object.fromEntries(p), [k]: v }), { replace: true });
 
   if (data && !c) {
@@ -71,7 +76,8 @@ export default function CafeteriaPage() {
         {c && tab === 'today' && (
           <>
             {meals.length > 1 && (
-              <div className="chips chips--meals" style={{ paddingTop: 16 }}>
+              // 번역하면 끼니 이름이 길어져서 줄을 바꾸지 않고 옆으로 밀어 본다 (주간 메뉴 식당 버튼과 같다)
+              <div ref={mealChips} className="chips chips--meals chips--scroll" style={{ paddingTop: 16 }}>
                 {meals.map((m) => (
                   <button
                     key={m.meal_type}
