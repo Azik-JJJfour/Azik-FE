@@ -179,6 +179,7 @@ export interface OwnerFeedback {
   meal_type: MealType | null;
   content: string;
   created_at: string;
+  shown_at?: string; // 식당이 처음 본 시각. 이 날짜로 '오늘' 치를 가려낸다 (예전 서버는 없음)
 }
 
 /** 서버가 2xx 가 아닌 응답을 주면 던진다. message 는 서버의 detail 문구 */

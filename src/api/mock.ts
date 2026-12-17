@@ -71,7 +71,7 @@ function mockBasic(name: string, fixed: boolean): boolean {
 const mockDesc = (ko: string, lang: ForeignLang) => (lang === "en" ? (MOCK_TR[ko]?.[3] ?? null) : null); // 가짜 설명은 영어만
 
 // v3: 끼니별 운영 시간·메뉴 코너·사진 시각이 생겨 저장 모양이 바뀌었다
-const STORAGE_KEY = 'jbob-mock-v4';
+const STORAGE_KEY = 'jbob-mock-v5'; // v5: 의견이 적은 식당(1호관·백두관) 시연용 의견을 더했다
 
 /** 시연용 식당 링크(slug)와 PIN. 실제 값은 백엔드 seed 가 만든다. */
 export const MOCK_LOGINS: Record<string, { cafeteriaId: CafeteriaId; pin: string }> = {
@@ -214,6 +214,22 @@ function seed(today: string): Store {
     id: s.feedbacks.length + 1, kind: 'cafeteria', cafeteria_id: 2, meal_type: 'lunch', status: 'accepted',
     content: '배식 줄이 너무 길어요. 12시 반쯤엔 20분 기다렸어요', created_at: `${today}T12:58:00+09:00`,
   });
+  // 의견이 적은 식당 시연용: 1호관은 오늘 2개 + 이번 주 4개(최근 7일로 묶으면 숫자 요약), 백두관은 이번 주 2개뿐(글만 보여 준다)
+  const few: [CafeteriaId, number, string, string[]][] = [
+    [3, 0, '12:10', ['소불고기덮밥: 좋아요', '새우튀김우동: 좋아요']],
+    [3, 0, '12:32', ['소불고기덮밥: 좋아요', '얼큰김치우동: 아쉬워요, 짰어요', '한 줄 의견: 우동 국물이 좀 짜요']],
+    [3, -1, '12:20', ['바사삭등심가츠: 좋아요', '연어동: 좋아요']],
+    [3, -2, '12:05', ['소불고기덮밥: 아쉬워요, 양이 적어요', '먹고 싶은 메뉴: 마라탕']],
+    [3, -3, '12:40', ['치킨가라아게: 좋아요', '바사삭등심가츠: 좋아요']],
+    [3, -5, '12:18', ['소불고기덮밥: 좋아요', '한 줄 의견: 덮밥 소스가 맛있어요']],
+    [4, -1, '12:25', ['제육볶음: 좋아요', '한 줄 의견: 제육 양이 넉넉해요']],
+    [4, -4, '12:50', ['된장찌개: 아쉬워요, 식었어요']],
+  ];
+  for (const [cafeteria_id, ago, hhmm, lines] of few)
+    s.feedbacks.push({
+      id: s.feedbacks.length + 1, kind: 'cafeteria', cafeteria_id, meal_type: 'lunch', status: 'accepted',
+      content: [`[${MEAL_LABEL.lunch} 메뉴 평가]`, ...lines].join('\n'), created_at: `${addDays(today, ago)}T${hhmm}:00+09:00`,
+    });
   return s;
 }
 
@@ -512,13 +528,14 @@ export const mockApi = {
   },
 
   /** GET /api/owner/feedbacks — 관리자가 '반영'으로 고른 내 식당 의견 */
-  async getOwnerFeedbacks(): Promise<OwnerFeedback[]> {
+  async getOwnerFeedbacks(days = 1): Promise<OwnerFeedback[]> {
     const id = me().id;
-    // ponytail: 서버의 '오늘 처음 본 것만' 규칙(shown_at)은 생략. 가짜 데이터에선 반영된 것을 늘 보여준다
+    // 서버는 식당이 처음 본 날(shown_at)로 고르는데, 더미 데이터는 쓴 날을 처음 본 날로 친다
+    const since = addDays(kstDate(), -(days - 1));
     return delay(
       load()
-        .feedbacks.filter((f) => f.kind === 'cafeteria' && f.cafeteria_id === id && f.status === 'accepted')
-        .map((f) => ({ id: f.id, meal_type: f.meal_type ?? null, content: f.content, created_at: f.created_at })),
+        .feedbacks.filter((f) => f.kind === 'cafeteria' && f.cafeteria_id === id && f.status === 'accepted' && f.created_at.slice(0, 10) >= since)
+        .map((f) => ({ id: f.id, meal_type: f.meal_type ?? null, content: f.content, created_at: f.created_at, shown_at: f.created_at })),
     );
   },
 
