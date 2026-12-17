@@ -1,5 +1,5 @@
 /** 식당 이름별 홈 화면 아이콘 이름: public/icons/{이름}-180.png, public/owner-{이름}.webmanifest */
-const OWNER_ICONS: Record<string, string> = { 교수회관: 'faculty', '6호관': 'bldg6', '1호관': 'bldg1' };
+const OWNER_ICONS: Record<string, string> = { 교수회관: 'faculty', '6호관': 'bldg6', '1호관': 'bldg1', 백두관: 'baekdu' };
 
 /**
  * 식당 화면에서 '홈 화면에 추가'하면 학생용 대신 그 식당 아이콘·이름이 붙게 index.html 의 값을 바꿔 둔다.
