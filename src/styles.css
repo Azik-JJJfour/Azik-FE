@@ -19,6 +19,11 @@
   --danger-fill: #b42318; /* 흰 글자를 얹는 빨간 칸 */
   --canvas: #eeeeec; /* 넓은 화면에서 본문 바깥 */
   --glass: rgba(255, 255, 255, 0.92); /* 웹 위쪽 메뉴 (뒤가 비친다) */
+  /* 홈 배너·룰렛 칸 배경 (카드마다 달라야 다른 배너인 줄 안다) */
+  --banner-1: #e8f5ec;
+  --banner-2: #fdf3d6;
+  --banner-3: #e6effb;
+  --banner-4: #fbe8e2;
   --eye-white: #ffffff; /* 제밥이 흰자·눈동자는 다크모드에서도 그대로 */
   --eye-pupil: #111111;
   --chef-hat: #e6ebee; /* 원래 색 제밥이의 요리사 모자 (피그마 원본, 다크모드에서도 그대로) */
@@ -68,6 +73,10 @@
     --bg: #141513;
     --canvas: #0b0c0b;
     --glass: rgba(20, 21, 19, 0.92);
+    --banner-1: #173022;
+    --banner-2: #2f2914;
+    --banner-3: #172435;
+    --banner-4: #35201b;
     --jebap-body: #5b6057;
     --jebap-hat: #767b71;
     --jebap-hat-line: #5b6057;
@@ -93,6 +102,10 @@
   --bg: #141513;
   --canvas: #0b0c0b;
   --glass: rgba(20, 21, 19, 0.92);
+  --banner-1: #173022;
+  --banner-2: #2f2914;
+  --banner-3: #172435;
+  --banner-4: #35201b;
   --jebap-body: #5b6057;
   --jebap-hat: #767b71;
   --jebap-hat-line: #5b6057;
@@ -1265,3 +1278,49 @@ html:not(.ptr-drag) .screen__body { transition: transform 0.2s ease; }
 /* 한국어는 낱말 중간에서 줄을 바꾸지 않게 곳곳에 keep-all 을 거는데, 띄어쓰기가 없는 중국어·일본어는
    문장이 통째로 한 낱말이 되어 칸 밖으로 넘친다 (식당 찾아오는 길·이용 안내 등). 두 언어에서는 글자 사이에서 줄을 바꾼다 */
 html:is(:lang(zh), :lang(ja)) * { word-break: normal !important; }
+
+/* 홈 배너: 옆으로 밀어 넘기는 얇은 카드. 왼쪽 글, 오른쪽 제밥이(아래가 카드 밖으로 잘린다) */
+.banners { padding-bottom: 12px; }
+.banners__track { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.banners__track::-webkit-scrollbar { display: none; }
+.banner {
+  position: relative; flex: 0 0 100%; scroll-snap-align: start; display: flex; align-items: center; gap: 12px;
+  height: 84px; padding: 0 16px; border-radius: var(--radius); overflow: hidden; color: var(--ink);
+}
+.banner--1 { background: var(--banner-1); }
+.banner--2 { background: var(--banner-2); }
+.banner--3 { background: var(--banner-3); }
+.banner--4 { background: var(--banner-4); }
+.banner__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.banner__text b { font-size: 16px; font-weight: 700; line-height: 1.4; }
+.banner__text span { font-size: 13px; color: var(--sub); line-height: 1.4; }
+.banner__art { flex-shrink: 0; align-self: flex-end; margin-bottom: -14px; }
+.banner__art .jebap { height: 76px; }
+.banners__dots { display: flex; justify-content: center; gap: 6px; padding-top: 8px; }
+.banners__dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--line-strong); }
+.banners__dots span.is-on { background: var(--brand); }
+
+/* 식당 룰렛: 위쪽 바늘, 가운데 제밥이, 칸은 배너 색 */
+.roulette { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
+.roulette__lead { padding-top: 8px; font-size: 14px; color: var(--sub); text-align: center; }
+.roulette__stage { position: relative; width: min(300px, 100%); aspect-ratio: 1; margin: 8px auto 0; }
+.roulette__wheel {
+  position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line);
+  transition: transform 3.2s cubic-bezier(0.17, 0.67, 0.2, 1);
+}
+.roulette__wheel--quick { transition-duration: 0.4s; }
+.roulette__label {
+  position: absolute; inset: 0; display: flex; justify-content: center; padding-top: 16%;
+  font-size: 15px; font-weight: 700; color: var(--ink); white-space: nowrap; pointer-events: none;
+}
+.roulette__pin {
+  position: absolute; z-index: 1; top: -6px; left: 50%; width: 0; height: 0; margin-left: -11px;
+  border-left: 11px solid transparent; border-right: 11px solid transparent; border-top: 20px solid var(--ink);
+}
+.roulette__hub {
+  position: absolute; z-index: 1; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px;
+  border-radius: 50%; background: var(--bg); box-shadow: 0 0 0 1px var(--line); display: grid; place-items: center; overflow: hidden;
+}
+.roulette__hub .jebap { height: 54px; }
+.roulette__result { min-height: 104px; display: flex; flex-direction: column; gap: 12px; justify-content: flex-end; }
+.roulette__pick { font-size: 20px; font-weight: 700; text-align: center; line-height: 1.4; }

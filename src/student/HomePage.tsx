@@ -5,6 +5,7 @@ import { dateLabel, kstDate } from '../api/time';
 import { mealWord, type Cafeteria, type CafeteriaMenus, type Meal } from '../api/types';
 import { Icon } from '../components/icons';
 import { Footer } from '../components/Footer';
+import { HomeBanners } from './HomeBanners';
 import { Jebap, type JebapSign } from '../components/Jebap';
 import { TabBar, TopBar } from '../components/ui';
 import { LangPicker } from '../components/LangPicker';
@@ -78,6 +79,7 @@ export default function HomePage() {
             <span className="ask-entry__count">{t('오늘 {n}번', { n: chatRemaining() })}</span>
           </button>
         </div>
+        <HomeBanners />
         {data?.error && <p className="empty">{t('메뉴를 불러오지 못했어요. 잠시 뒤 다시 열어주세요.')}</p>}
 
         {noneOpen && (
