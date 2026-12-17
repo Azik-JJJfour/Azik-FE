@@ -1,4 +1,4 @@
-// 백엔드가 열리기 전까지 쓰는 가짜 API. 응답 모양과 규칙은 Azik-BE docs/api-spec.md 를 따른다.
+// 백엔드가 열리기 전까지 쓰는 더미 API. 응답 모양과 규칙은 Azik-BE docs/api-spec.md 를 따른다.
 // 식당에서 바꾼 내용은 같은 브라우저의 localStorage에 저장돼서, 학생 화면에도 바로 보인다.
 
 import { ApiError, MEAL_LABEL } from './types';
@@ -25,7 +25,7 @@ import { addDays, isoWeekday, kstDate, kstISO } from './time';
 import { loadSession } from '../owner/session';
 import type { ForeignLang } from '../lib/i18n';
 
-/** 가짜 번역 (서버 없이 다국어 화면을 볼 때). 진짜 서버는 AI가 모든 메뉴를 번역한다. 없는 글은 null */
+/** 더미 번역 (서버 없이 다국어 화면을 볼 때). 진짜 서버는 AI가 모든 메뉴를 번역한다. 없는 글은 null */
 /** [en, zh, ja, 영어 설명, 로마자] */
 const MOCK_TR: Record<string, [string, string, string, string?, string?]> = {
   교수회관: ['Faculty Hall', '教授会馆', '教授会館'],
@@ -60,7 +60,7 @@ const MOCK_TR: Record<string, [string, string, string, string?, string?]> = {
   '8,000원 (잇츠미 조합원 7,000원)': ['₩8,000 (₩7,000 for Itsme co-op members)', '8,000韩元（Itsme合作社会员7,000韩元）', '8,000ウォン（Itsme組合員7,000ウォン）'],
   '1,000원 (재학생)': ['₩1,000 (enrolled students)', '1,000韩元（在校生）', '1,000ウォン（在学生）'],
   '6,000원': ['₩6,000', '6,000韩元', '6,000ウォン'],
-  // 시연에서 번역이 빠지지 않게 가짜 메뉴 전부 (실제 서버는 AI가 번역한다)
+  // 시연에서 번역이 빠지지 않게 더미 메뉴 전부 (실제 서버는 AI가 번역한다)
   소불고기덮밥: ['Beef Bulgogi Rice Bowl', '烤牛肉盖饭', '牛プルコギ丼', 'Rice topped with beef bulgogi.', 'So Bulgogi Deopbap'],
   바사삭등심가츠: ['Crispy Pork Loin Cutlet', '酥脆猪里脊炸猪排', 'サクサクロースカツ', 'Crispy fried pork loin cutlet.', 'Basasak Deungsim Gacheu'],
   연어동: ['Salmon Rice Bowl', '三文鱼盖饭', 'サーモン丼', 'Rice topped with salmon.', 'Yeoneodong'],
@@ -85,12 +85,12 @@ const MOCK_TR: Record<string, [string, string, string, string?, string?]> = {
 };
 const LANG_AT: Record<ForeignLang, 0 | 1 | 2> = { en: 0, zh: 1, ja: 2 };
 const mockTr = (ko: string, lang: ForeignLang) => MOCK_TR[ko]?.[LANG_AT[lang]] ?? null;
-/** 서버(Azik-BE#87)는 AI가 정하는 기본 반찬 여부를, 가짜 데이터는 이름으로 짐작한다 (밥·김치·곁들이 국·나물). 고정 메뉴(교수회관)는 모두 메인 */
+/** 서버(Azik-BE#87)는 AI가 정하는 기본 반찬 여부를, 더미 데이터는 이름으로 짐작한다 (밥·김치·곁들이 국·나물). 고정 메뉴(교수회관)는 모두 메인 */
 function mockBasic(name: string, fixed: boolean): boolean {
   if (fixed || /볶음밥|비빔밥|덮밥|국밥|찌개|탕$/.test(name)) return false;
   return /밥$|김치|깍두기|단무지|겉절이|피클|국$|나물|무침|샐러드|요구르트|우유|주스/.test(name);
 }
-const mockDesc = (ko: string, lang: ForeignLang) => (lang === "en" ? (MOCK_TR[ko]?.[3] ?? null) : null); // 가짜 설명은 영어만
+const mockDesc = (ko: string, lang: ForeignLang) => (lang === "en" ? (MOCK_TR[ko]?.[3] ?? null) : null); // 더미 설명은 영어만
 
 // v3: 끼니별 운영 시간·메뉴 코너·사진 시각이 생겨 저장 모양이 바뀌었다
 const STORAGE_KEY = 'jbob-mock-v4';
@@ -370,7 +370,7 @@ export const mockApi = {
     if (s.chatCount >= 2) throw new ApiError(429, '오늘 질문 횟수를 다 썼어요.', { guide_url: '/claude-guide' });
     s.chatCount++;
     save();
-    return delay({ reply: `(가짜 답변) "${message}" — 서버를 연결하면 제미나이가 답해요.`, remaining: 2 - s.chatCount }, 400);
+    return delay({ reply: `(더미 답변) "${message}" — 서버를 연결하면 제미나이가 답해요.`, remaining: 2 - s.chatCount }, 400);
   },
 
   // ---------- 식당 (대표 폰) ----------
@@ -382,7 +382,7 @@ export const mockApi = {
     return delay({ name: CAFETERIAS.find((c) => c.id === l.cafeteriaId)!.name }, 100);
   },
 
-  /** PUT /api/owner/pin — 가짜 데이터에서는 이 브라우저를 새로 열 때까지만 바뀐다 */
+  /** PUT /api/owner/pin — 더미 데이터에서는 이 브라우저를 새로 열 때까지만 바뀐다 */
   async changePin(current_pin: string, new_pin: string): Promise<void> {
     const id = me().id;
     const l = Object.values(MOCK_LOGINS).find((x) => x.cafeteriaId === id)!;
@@ -536,7 +536,7 @@ export const mockApi = {
   /** GET /api/owner/feedbacks — 관리자가 '반영'으로 고른 내 식당 의견 */
   async getOwnerFeedbacks(): Promise<OwnerFeedback[]> {
     const id = me().id;
-    // ponytail: 서버의 '오늘 처음 본 것만' 규칙(shown_at)은 생략. 가짜 데이터에선 반영된 것을 늘 보여준다
+    // ponytail: 서버의 '오늘 처음 본 것만' 규칙(shown_at)은 생략. 더미 데이터에선 반영된 것을 늘 보여준다
     return delay(
       load()
         .feedbacks.filter((f) => f.kind === 'cafeteria' && f.cafeteria_id === id && f.status === 'accepted')
@@ -544,7 +544,7 @@ export const mockApi = {
     );
   },
 
-  /** POST /api/owner/requests — 가짜 데이터에서는 받은 것처럼만 한다 (디스코드·시트에는 안 간다) */
+  /** POST /api/owner/requests — 더미 데이터에서는 받은 것처럼만 한다 (디스코드·시트에는 안 간다) */
   async sendOwnerRequest(kind: OwnerRequestKind, content: string): Promise<{ id: number; status: 'open' }> {
     me();
     const text = content.trim();

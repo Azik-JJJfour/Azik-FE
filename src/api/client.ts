@@ -1,5 +1,5 @@
 // 화면은 이 파일의 `api`만 부른다.
-// .env 에 VITE_API_BASE(예: http://localhost:8000)를 넣으면 실제 백엔드로, 없으면 가짜 데이터(mock.ts)로 동작한다.
+// .env 에 VITE_API_BASE(예: http://localhost:8000)를 넣으면 실제 백엔드로, 없으면 더미 데이터(mock.ts)로 동작한다.
 // 주소·모양은 Azik-BE docs/api-spec.md 를 따른다.
 
 import { mockApi } from './mock';

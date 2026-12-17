@@ -17,7 +17,7 @@ npm run dev      # http://localhost:5173
 npm run build    # 배포용 빌드 (dist/)
 ```
 
-`.env.example`을 `.env`로 복사하고 `VITE_API_BASE`에 백엔드 주소를 넣으면 실제 API를, 비워두면 가짜 데이터를 씁니다.
+`.env.example`을 `.env`로 복사하고 `VITE_API_BASE`에 백엔드 주소를 넣으면 실제 API를, 비워두면 더미 데이터를 씁니다.
 `VITE_MCP_URL`에는 배포한 MCP 서버 주소를 넣습니다 ('AI 연결' 화면에서 복사).
 
 주소 뒤에 `?now=12:31`을 붙이면 그 시각(KST)으로 화면을 볼 수 있습니다.
@@ -27,14 +27,14 @@ npm run build    # 배포용 빌드 (dist/)
 - `main`에 병합되면 운영 주소로 자동 배포되고, PR마다 미리보기 링크가 PR 댓글로 달립니다
 - 설정은 `vercel.json` (Vite 빌드, 모든 주소를 `index.html`로 보내 새로고침해도 화면이 열림)
 - 환경변수 `VITE_API_BASE`, `VITE_MCP_URL`은 Vercel 프로젝트 설정 → Environment Variables에서 바꿉니다. 바꾼 뒤에는 다시 배포해야 적용됩니다
-- `VITE_API_BASE`가 비어 있으면 배포된 사이트도 가짜 데이터로 동작합니다 (시연용)
+- `VITE_API_BASE`가 비어 있으면 배포된 사이트도 더미 데이터로 동작합니다 (시연용)
 - PR마다 GitHub Actions(`.github/workflows/ci.yml`)가 린트와 빌드를 확인합니다
 
 ## 구조
 
 ```
 src/
-  api/          타입, 가짜 API(mock.ts), 실제 API 연결(client.ts), 시간·운영 상태·공지 문구(status.ts)
+  api/          타입, 더미 API(mock.ts), 실제 API 연결(client.ts), 시간·운영 상태·공지 문구(status.ts)
   assets/icons/ 피그마에서 내보낸 아이콘 SVG
   components/   공통 UI (아이콘, 상단 바, 탭, 세그먼트, 시트, 스낵바)
   owner/        식당 화면
@@ -61,7 +61,7 @@ src/
 | `/owner/notice` | R4 긴급 공지 |
 | `/owner/feedback` | R7 학생 의견 |
 
-가짜 데이터로 식당 화면을 볼 때는 `/owner`에 나오는 시연용 링크(예: `/owner/login/demo-6`, PIN `123456`)를 씁니다.
+더미 데이터로 식당 화면을 볼 때는 `/owner`에 나오는 시연용 링크(예: `/owner/login/demo-6`, PIN `123456`)를 씁니다.
 
 ### 피그마와 다르게 만든 부분 (API에 없음)
 
