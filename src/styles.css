@@ -223,10 +223,14 @@ a { color: inherit; text-decoration: none; }
 
 .section-label { font-size: 14px; font-weight: 700; color: var(--sub); line-height: 1.5; }
 
-/* 긴급 공지 박스 */
+/* 긴급 공지 박스: 왼쪽 선 대신 첫 줄 앞에 확성기 아이콘 (공지 탭과 같은 그림) */
 .notice {
-  background: var(--surface); border-left: 3px solid var(--brand); border-radius: 0 8px 8px 0;
-  padding: 8px 12px; font-size: 16px; line-height: 1.5; word-break: keep-all;
+  position: relative; background: var(--surface); border-radius: 8px;
+  padding: 8px 12px 8px 38px; font-size: 16px; line-height: 1.5; word-break: keep-all; text-align: left;
+}
+.notice::before {
+  content: ''; position: absolute; left: 11px; top: 9px; width: 22px; height: 22px; background: var(--brand);
+  mask: url('./assets/icons/tab-notice.svg') no-repeat center / contain; -webkit-mask: url('./assets/icons/tab-notice.svg') no-repeat center / contain;
 }
 .notice b { font-weight: 700; margin-right: 6px; }
 /* 식당이 적은 짧은 안내 (미운영, 50개 한정): 공지 상자 없이 글자만 */
