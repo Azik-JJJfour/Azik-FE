@@ -828,10 +828,6 @@ a { color: inherit; text-decoration: none; }
 .photo-swipe__track::-webkit-scrollbar { display: none; }
 .photo-swipe__item { flex: 0 0 100%; padding: 0; scroll-snap-align: start; scroll-snap-stop: always; }
 .photo-swipe__item img { width: 100%; height: 100%; object-fit: cover; }
-.photo-swipe__count {
-  position: absolute; top: 12px; right: 12px; padding: 2px 8px; border-radius: 999px;
-  background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 12px; font-weight: 700; line-height: 1.5;
-}
 .photo-swipe__dots { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 6px; pointer-events: none; }
 .photo-swipe__dots span { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, 0.6); }
 .photo-swipe__dots span.is-on { background: #fff; }

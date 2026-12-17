@@ -66,9 +66,6 @@ export function MealPhoto({ meal, className, swipe }: { meal: Meal | undefined; 
       {at && <span className="photo__time">{t('업데이트 {time}', { time: hhmmOf(at) })}</span>}
       {many && (
         <>
-          <span className="photo-swipe__count">
-            {index + 1}/{photos.length}
-          </span>
           <span className="photo-swipe__dots" aria-hidden="true">
             {photos.map((p, i) => (
               <span key={p.id} className={i === index ? 'is-on' : undefined} />
