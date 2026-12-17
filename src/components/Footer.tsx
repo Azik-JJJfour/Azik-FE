@@ -26,7 +26,7 @@ export function Footer() {
           <Link to="/feedback">{t('문의, 오류 신고')}</Link>
           <a href="mailto:jbobjbob303@gmail.com">jbobjbob303@gmail.com</a>
         </nav>
-        <p className="footer__copy">© 2026 J4</p>
+        <p className="footer__copy">© 2026 JJJFOUR</p>
       </footer>
     </div>
   );
