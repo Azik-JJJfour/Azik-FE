@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import { ApiError, mealName, type MealHour, type MealType, type OwnerRequestKind } from '../api/types';
 import { Icon } from '../components/icons';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { Sheet, TopBar, useSnackbar } from '../components/ui';
 import { useOwner } from './context';
 import { newsFor } from './news';
@@ -97,6 +98,11 @@ export default function MoreSheet({ onClose, onDone }: { onClose: () => void; on
           <span>JBOB 팀에 요청하기</span>
           <Icon name="chevron" />
         </button>
+        {/* 학생 화면 푸터와 같은 라이트·다크 스위치 (식당 화면은 푸터가 없어서 여기에) */}
+        <div className="menu-row">
+          <span>화면 모드</span>
+          <ThemeToggle />
+        </div>
         <button type="button" className="menu-row menu-row--danger" onClick={logout}>
           <span>로그아웃</span>
         </button>
