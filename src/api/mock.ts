@@ -60,6 +60,28 @@ const MOCK_TR: Record<string, [string, string, string, string?, string?]> = {
   '8,000원 (잇츠미 조합원 7,000원)': ['₩8,000 (₩7,000 for Itsme co-op members)', '8,000韩元（Itsme合作社会员7,000韩元）', '8,000ウォン（Itsme組合員7,000ウォン）'],
   '1,000원 (재학생)': ['₩1,000 (enrolled students)', '1,000韩元（在校生）', '1,000ウォン（在学生）'],
   '6,000원': ['₩6,000', '6,000韩元', '6,000ウォン'],
+  // 시연에서 번역이 빠지지 않게 가짜 메뉴 전부 (실제 서버는 AI가 번역한다)
+  소불고기덮밥: ['Beef Bulgogi Rice Bowl', '烤牛肉盖饭', '牛プルコギ丼', 'Rice topped with beef bulgogi.', 'So Bulgogi Deopbap'],
+  바사삭등심가츠: ['Crispy Pork Loin Cutlet', '酥脆猪里脊炸猪排', 'サクサクロースカツ', 'Crispy fried pork loin cutlet.', 'Basasak Deungsim Gacheu'],
+  연어동: ['Salmon Rice Bowl', '三文鱼盖饭', 'サーモン丼', 'Rice topped with salmon.', 'Yeoneodong'],
+  새우튀김우동: ['Shrimp Tempura Udon', '炸虾乌冬面', 'エビ天うどん', 'Udon noodle soup with fried shrimp.', 'Saeu Twigim Udong'],
+  얼큰김치우동: ['Spicy Kimchi Udon', '香辣泡菜乌冬面', 'ピリ辛キムチうどん', 'Spicy udon noodle soup with kimchi.', 'Eolkeun Gimchi Udong'],
+  꼬지어묵우동: ['Fish Cake Skewer Udon', '鱼糕串乌冬面', '串おでんうどん', 'Udon noodle soup with fish cake skewers.', 'Kkoji Eomuk Udong'],
+  새우튀김: ['Fried Shrimp', '炸虾', 'エビフライ', 'Fried shrimp.', 'Saeu Twigim'],
+  치킨가라아게: ['Chicken Karaage', '日式炸鸡块', '鶏の唐揚げ', 'Japanese-style fried chicken.', 'Chikin Garaage'],
+  우리밀빵: ['Korean Wheat Bread', '韩国小麦面包', '国産小麦パン', 'Bread made with Korean wheat.', 'Urimilppang'],
+  후랑크소시지: ['Frankfurter Sausage', '法兰克福香肠', 'フランクフルトソーセージ', 'Frankfurter sausage.', 'Hurangkeu Sosiji'],
+  요플레: ['Yogurt', '酸奶', 'ヨーグルト', 'Yogurt.', 'Yopeulle'],
+  소고기무국: ['Beef and Radish Soup', '牛肉萝卜汤', '牛肉と大根のスープ', 'Soup with beef and radish.', 'Sogogi Muguk'],
+  미트볼카레조림: ['Braised Meatballs in Curry', '咖喱炖肉丸', 'ミートボールのカレー煮', 'Meatballs braised in curry sauce.', 'Miteubol Kare Jorim'],
+  돼지김치찌개: ['Pork Kimchi Stew', '猪肉泡菜汤', '豚キムチチゲ', 'Kimchi stew with pork.', 'Dwaeji Gimchi Jjigae'],
+  계란말이: ['Rolled Omelet', '鸡蛋卷', '卵焼き', 'Korean-style rolled omelet.', 'Gyeranmari'],
+  쌀밥: ['Steamed Rice', '白米饭', 'ご飯', 'Plain steamed rice.', 'Ssalbap'],
+  된장찌개: ['Soybean Paste Stew', '大酱汤', 'テンジャンチゲ', 'Stew made with soybean paste.', 'Doenjang Jjigae'],
+  제육볶음: ['Spicy Stir-fried Pork', '辣炒猪肉', '豚肉の辛味炒め', 'Spicy stir-fried pork.', 'Jeyuk Bokkeum'],
+  돈가스: ['Pork Cutlet', '炸猪排', 'とんかつ', 'Fried pork cutlet.', 'Dongaseu'],
+  김치찌개: ['Kimchi Stew', '泡菜汤', 'キムチチゲ', 'Stew made with kimchi.', 'Gimchi Jjigae'],
+  깍두기: ['Kkakdugi', '萝卜块泡菜', 'カクテキ', 'Diced radish kimchi.', 'Kkakdugi'],
 };
 const LANG_AT: Record<ForeignLang, 0 | 1 | 2> = { en: 0, zh: 1, ja: 2 };
 const mockTr = (ko: string, lang: ForeignLang) => MOCK_TR[ko]?.[LANG_AT[lang]] ?? null;
