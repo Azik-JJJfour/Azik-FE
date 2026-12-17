@@ -12,9 +12,20 @@ declare global {
 
 let started = false;
 
+// Vercel은 새 배포마다 대시보드 미리보기 사진을 찍으러 사이트에 들어온다 (vercel-screenshot).
+// 이런 로봇과 자동으로 움직이는 브라우저(navigator.webdriver)는 녹화하지 않는다
+const BOT_UA = /vercel|bot\b|crawler|spider|headless|lighthouse/i;
+
+// 배포마다 따로 붙는 주소(jbob-xxxx-rubato2.vercel.app)는 학생이 들어오는 곳이 아니라서 뺀다
+const DEPLOY_HOST = /-rubato2\.vercel\.app$/;
+
+function isBot() {
+  return navigator.webdriver || BOT_UA.test(navigator.userAgent) || DEPLOY_HOST.test(location.hostname);
+}
+
 /** 학생 화면을 열 때마다 부른다. 처음 한 번만 Clarity 스크립트를 붙인다 */
 export function startClarity(path: string) {
-  if (started || !ID || path.startsWith('/owner')) return;
+  if (started || !ID || path.startsWith('/owner') || isBot()) return;
   started = true;
   window.clarity =
     window.clarity ||
