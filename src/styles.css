@@ -617,7 +617,8 @@ a { color: inherit; text-decoration: none; }
 .empty-menu__title { font-size: 14px; line-height: 1.5; color: var(--muted); }
 /* 홈 카드: 사진 칸과 같은 4:3 회색 칸 (높이는 .cafe-card 규칙) */
 .empty-menu--small { padding: 16px; border-radius: var(--radius); background: var(--surface); }
-.empty-menu--small .jebap { --jebap-cut: var(--surface); height: 64px; margin-bottom: 6px; }
+/* 모자 쓴 제밥이는 모자 자리만큼 그림이 길어서(181 대 158), '사진이 올라오지 않았어요' 제밥이(72px)와 몸 크기가 같게 82px */
+.empty-menu--small .jebap { --jebap-cut: var(--surface); height: 82px; margin-bottom: 6px; }
 .empty-hero__sub { padding: 2px 98px 0 0; font-size: 14px; color: var(--sub); line-height: 1.5; }
 
 /* S2 식당 상세 */
