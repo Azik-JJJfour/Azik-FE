@@ -17,6 +17,7 @@ import type {
   MenusResponse,
   Notice,
   OwnerFeedback,
+  OwnerRequestKind,
   SoldOutResult,
 } from './types';
 import { loadSession } from '../owner/session';
@@ -117,6 +118,9 @@ const httpApi = {
     http<Notice & { meal_type: MealType }>('/owner/notices', json('POST', { meal_type, content }), true),
   deleteNotice: (id: number) => http<void>(`/owner/notices/${id}`, { method: 'DELETE' }, true),
   getOwnerFeedbacks: () => http<OwnerFeedback[]>('/owner/feedbacks', {}, true),
+    /** JBOB 팀에 오류·기능 요청 보내기. 디스코드와 시트 '식당서비스의견' 탭으로 간다 */
+  sendOwnerRequest: (kind: OwnerRequestKind, content: string) =>
+    http<{ id: number; status: 'open' }>('/owner/requests', json('POST', { kind, content }), true),
 };
 
 export const api: Omit<typeof mockApi, 'reset'> = USING_MOCK ? mockApi : httpApi;
