@@ -302,6 +302,7 @@ export const DICT: Record<string, [string, string, string]> = {
   '평가를 보냈어요': ['Rating sent', '评价已发送', '評価を送りました'],
   '식당에 그대로 전달할게요': ['We\'ll pass it on to the cafeteria', '我们会原样转达给食堂', '食堂にそのまま伝えます'],
   '오늘 {meal} 어땠나요?': ['How was today\'s {meal}?', '今天的{meal}怎么样？', '今日の{meal}はどうでしたか？'],
+  '드신 메뉴 하나만 평가해 주세요': ['Please rate only the dish you had', '请只评价您吃过的那道菜', '召し上がったメニューを1つだけ評価してください'],
   '지금은 품절이에요': ['Sold out now', '目前已售罄', '現在売り切れ'],
   '어떤 점이 아쉬웠나요? (선택)': ['What could be better? (optional)', '哪里不满意？（选填）', '何が残念でしたか？（任意）'],
   '아쉬운 점을 적어주세요': ['Tell us what could be better', '请写下不满意的地方', '残念だった点を書いてください'],
