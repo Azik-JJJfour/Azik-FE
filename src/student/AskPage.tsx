@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import { ApiError } from '../api/types';
@@ -180,6 +180,29 @@ export default function AskPage() {
   // 홈 입력칸을 눌러 들어왔으면 바로 입력칸에 커서를 두어 키보드 위에 붙인다.
   // 뒤로·앞으로 다시 와도 키보드가 뜨지 않게 표시는 지운다
   const [focusOnOpen] = useState(() => !!(location.state as { focus?: boolean } | null)?.focus);
+  // 폰에서 홈 입력칸을 눌러 들어왔으면, 그 칸이 있던 자리에서 이 입력칸 자리로 내려와 붙게 직접 움직인다.
+  // (노트북은 브라우저 전환 효과가 하는데, 폰은 키보드가 뜨며 화면 크기가 바뀌어 그 효과가 건너뛰어진다)
+  const [from] = useState(() => (location.state as { from?: { x: number; y: number } } | null)?.from);
+  const composerRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = composerRef.current;
+    if (!from || !el || !window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // 커서가 입력칸으로 가면 아래 탭이 숨고 키보드 높이만큼 화면이 줄어 입력칸 자리가 바뀐다.
+    // 그게 끝난 다음 프레임에 자리를 재야 해서, 그때까지는 입력칸을 숨겨 둔다 (엉뚱한 자리에 한 번 보이지 않게)
+    el.style.opacity = '0';
+    const frame = requestAnimationFrame(() => {
+      const r = el.getBoundingClientRect();
+      el.style.opacity = '';
+      el.animate([{ transform: `translate(${from.x - r.left}px, ${from.y - r.top}px)` }, { transform: 'none' }], {
+        duration: 320,
+        easing: 'cubic-bezier(0.2, 0, 0, 1)',
+      });
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      el.style.opacity = '';
+    };
+  }, [from]);
   useEffect(() => {
     if (!focusOnOpen) return;
     handOffKeyboard(inputRef.current);
@@ -271,7 +294,7 @@ export default function AskPage() {
             ask(text);
           }}
         >
-          <div className="composer">
+          <div ref={composerRef} className="composer">
             <textarea
               ref={inputRef}
               rows={1}

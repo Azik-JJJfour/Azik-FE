@@ -43,10 +43,13 @@ export default function HomePage() {
   const navigate = useNavigate();
 
   // 누르면 채팅 탭으로 넘어가며 이 칸이 키보드 위 입력칸 자리로 내려가 붙는다 (CSS view-transition-name: ask-input)
-  function openChat() {
+  function openChat(e: React.MouseEvent<HTMLButtonElement>) {
     primeKeyboard();
-    const go = () => navigate('/ask', { state: { focus: true } });
-    if (document.startViewTransition) document.startViewTransition(() => flushSync(go));
+    // 이 칸이 있던 자리. 폰에서는 채팅 화면이 여기서부터 입력칸을 내려 붙인다
+    const { left: x, top: y } = e.currentTarget.getBoundingClientRect();
+    const go = () => navigate('/ask', { state: { focus: true, from: { x, y } } });
+    // 폰(손가락)은 키보드가 뜨면서 화면 크기가 바뀌어 브라우저 전환 효과가 건너뛰어진다 → 채팅 화면이 직접 움직인다 (AskPage)
+    if (document.startViewTransition && !window.matchMedia('(pointer: coarse)').matches) document.startViewTransition(() => flushSync(go));
     else go();
   }
 
