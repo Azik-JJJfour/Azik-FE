@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { LangPicker } from '../components/LangPicker';
 import { Footer } from '../components/Footer';
@@ -12,12 +13,18 @@ export default function WeekPage() {
   const [params, setParams] = useSearchParams();
   const list = [...(data?.cafeterias ?? [])].sort((a, b) => Number(a.menu_fixed) - Number(b.menu_fixed));
   const picked = list.find((c) => c.id === Number(params.get('c'))) ?? list[0];
+  // 다른 화면에서 뒤쪽 식당(교수회관 등)을 골라 들어오면 그 버튼이 보이게 옆으로 민다
+  const chips = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    chips.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+  }, [picked?.id]);
 
   return (
     <div className="screen">
       <TopBar title={t('주간 메뉴')} action={<LangPicker />} />
       <div className="screen__body screen__body--tight">
-        <div className="chips">
+        {/* 번역하면 이름이 길어져서 줄을 바꾸지 않고 옆으로 밀어 본다 */}
+        <div ref={chips} className="chips chips--scroll">
           {list.map((c) => (
             <button
               key={c.id}
