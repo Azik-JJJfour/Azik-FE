@@ -1,7 +1,9 @@
 import { TopBar } from '../components/ui';
+import { lang, t } from '../lib/i18n';
 
 /**
- * 개인정보 처리방침 (푸터에서 들어온다). 법적 문서라 한국어 원문만 둔다.
+ * 개인정보 처리방침 (푸터에서 들어온다). 법적 문서라 본문은 한국어 원문만 두고 (AI 번역이 틀리면 안 되므로),
+ * 다른 언어로 볼 때는 제목과 맨 위 안내 한 줄만 그 언어로 쓴다.
  * 「개인정보 보호법」 제30조, 시행령 제31조와 개인정보보호위원회 작성지침의 항목 순서를 따르고,
  * 실제로 처리하는 정보(Azik-BE schema.sql, main.py, deploy, lib/analytics.ts, api/client.ts)에 맞춰 적었다.
  * 서버는 AWS 호주 시드니 리전(ap-southeast-2), 채팅 기록 7일 삭제는 Azik-BE forget_old_chats
@@ -9,8 +11,13 @@ import { TopBar } from '../components/ui';
 export default function PrivacyPage() {
   return (
     <div className="screen">
-      <TopBar title="개인정보 처리방침" backTo="/more" />
+      <TopBar title={t('개인정보 처리방침')} backTo="/more" />
       <div className="screen__body privacy">
+        {lang() !== 'ko' && (
+          <p className="privacy__lang" lang={lang()}>
+            {t('이 처리방침은 한국어로만 제공합니다. 궁금한 점은 {email}로 문의해 주세요.', { email: 'jbobjbob303@gmail.com' })}
+          </p>
+        )}
         <p className="privacy__lead">
           J4(이하 '운영팀')은 제주대 학생식당 메뉴 서비스 JBOB(이하 '서비스')을 운영하면서 「개인정보 보호법」 제30조에 따라 이용자의 개인정보를 어떻게
           처리하는지 알리고, 이와 관련한 고충을 빠르고 원활하게 처리하기 위해 이 처리방침을 둡니다.

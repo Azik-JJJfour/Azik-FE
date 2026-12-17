@@ -219,6 +219,11 @@ export const DICT: Record<string, [string, string, string]> = {
   ],
   '안내': ['About', '说明', 'ご案内'],
   '개인정보 처리방침': ['Privacy Policy', '隐私政策', 'プライバシーポリシー'],
+  '이 처리방침은 한국어로만 제공합니다. 궁금한 점은 {email}로 문의해 주세요.': [
+    'This privacy policy is available in Korean only. If you have any questions, please contact {email}.',
+    '本隐私政策仅提供韩文版本。如有疑问，请联系 {email}。',
+    '本プライバシーポリシーは韓国語のみでご提供しています。ご不明な点は {email} までお問い合わせください。',
+  ],
   '다크 모드': ['Dark mode', '深色模式', 'ダークモード'],
   // 홈 화면에 추가하기 (student/InstallPage.tsx)
   '홈 화면에 추가하기': ['Add to Home Screen', '添加到主屏幕', 'ホーム画面に追加'],
