@@ -15,7 +15,7 @@ export interface ModalPhoto {
 /** 사진 줄을 from 번째에서 옆 장으로 넘긴다 (dir 1 다음, -1 이전) */
 const slide = (t: HTMLDivElement | null, from: number, dir: 1 | -1) => t?.scrollTo({ left: (from + dir) * t.clientWidth, behavior: 'smooth' });
 
-/** 사진 양옆 화살표. 끝 장에서는 없애지 않고 흐리게 둔다 (없애면 연달아 누르다 뒤의 사진이 눌린다) */
+/** 사진 양옆 화살표. 끝 장에서는 보이지만 않게 하고 자리는 둔다 (자리까지 없애면 연달아 누르다 뒤의 사진이 눌린다) */
 export function PhotoArrows({ index, count, onMove }: { index: number; count: number; onMove: (dir: 1 | -1) => void }) {
   return (
     <>

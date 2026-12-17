@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { byCorner, hoursOf, mealNow, mealStatusText, statusText } from '../api/status';
 import { mealWord, type MealType } from '../api/types';
@@ -31,6 +31,11 @@ export default function CafeteriaPage() {
     meals[0]?.meal_type;
   const meal = meals.find((m) => m.meal_type === mealType);
   const [viewing, setViewing] = useState<number | null>(null); // 크게 보는 고정 메뉴 사진 순서
+  // 고른 끼니(지금 시간의 끼니, 홈에서 누른 끼니) 버튼이 옆으로 밀려 안 보이면 보이게 민다
+  const mealChips = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    mealChips.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+  }, [mealType, tab]);
   const set = (k: string, v: string) => setParams((p) => ({ ...Object.fromEntries(p), [k]: v }), { replace: true });
 
   if (data && !c) {
@@ -45,8 +50,9 @@ export default function CafeteriaPage() {
   const status = c && mealType ? mealStatusText(c, mealType) : null;
   const hours = c && mealType ? hoursOf(c, mealType) : undefined;
   const price = hours?.price_label ? tr(hours.price_label, hours.price_label_tr) : null;
-  // 메뉴가 정해진 식당(교수회관)은 메뉴마다 값이 같아서 줄마다 기본 값만 적는다 ("8,000원 (잇츠미 조합원 7,000원)" → "8,000원")
-  const itemPrice = c?.menu_fixed && price ? price.split(' (')[0] : null;
+  // 메뉴가 정해진 식당(교수회관)은 메뉴마다 값이 같아서 줄마다 기본 값만 적는다 ("8,000원 (잇츠미 조합원 7,000원)" → "8,000원").
+  // 일본어·중국어 번역은 전각 괄호 '（'를 써서 둘 다 자른다
+  const itemPrice = c?.menu_fixed && price ? price.split(/\s*[(（]/)[0] : null;
   const rated = c && mealType && isRated(c.id, mealType);
 
   return (
@@ -71,7 +77,8 @@ export default function CafeteriaPage() {
         {c && tab === 'today' && (
           <>
             {meals.length > 1 && (
-              <div className="chips chips--meals" style={{ paddingTop: 16 }}>
+              // 번역하면 끼니 이름이 길어져서 줄을 바꾸지 않고 옆으로 밀어 본다 (주간 메뉴 식당 버튼과 같다)
+              <div ref={mealChips} className="chips chips--meals chips--scroll" style={{ paddingTop: 16 }}>
                 {meals.map((m) => (
                   <button
                     key={m.meal_type}
@@ -107,7 +114,7 @@ export default function CafeteriaPage() {
                 {meal &&
                   byCorner(meal.items).map((g) => (
                     <div key={g.corner ?? '-'}>
-                      {g.corner && <p className="section-label corner-label">{tr(g.corner, g.items[0].corner_tr)}</p>}
+                      {g.corner && <p className="section-label corner-label corner-label--menu">{tr(g.corner, g.items[0].corner_tr)}</p>}
                       {g.items.map((i) => (
                         <div key={i.id} className="row row--plain">
                           {/* 메뉴 이름 아래에 가격, 사진은 오른쪽 */}

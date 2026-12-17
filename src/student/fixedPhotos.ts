@@ -13,4 +13,7 @@ export const FIXED_PHOTOS: Record<string, string> = {
   들기름비빔국수: '/menu/faculty/perilla-noodle.jpg',
 };
 
+/** 홈 교수회관 카드에서 맨 앞에 보이는 메뉴 사진 */
+export const FIXED_COVER = '제주돔베고기국수';
+
 export const fixedPhotoOf = (item: MenuItem): string | undefined => (item.fixed ? FIXED_PHOTOS[item.name] : undefined);

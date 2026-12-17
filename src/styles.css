@@ -189,8 +189,12 @@ a { color: inherit; text-decoration: none; }
   display: inline-flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1.5; white-space: nowrap;
 }
 .chip[aria-pressed='true'] { border-color: var(--brand); color: var(--brand); font-weight: 700; }
-/* 주간 메뉴 식당 칩: 번역해 길어져도 한 줄로 두고 옆으로 민다. 좌우 여백 안에서만 보이고 여백 선에서 잘린다 */
-.chips--scroll { flex-wrap: nowrap; gap: 6px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+/* 주간 메뉴 식당 칩·식당 상세 끼니 칩: 번역해 길어져도 한 줄로 두고 옆으로 민다.
+   첫 칩은 여백 선에서 시작하고, 밀면 화면 끝까지 지나간다 (좌우 여백 밖으로 넓힌다) */
+.chips--scroll {
+  flex-wrap: nowrap; gap: 6px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+  margin: 0 calc(var(--pad) * -1); padding: 0 var(--pad); scroll-padding: 0 var(--pad);
+}
 .chips--scroll::-webkit-scrollbar { display: none; }
 .chips--scroll .chip { flex-shrink: 0; padding: 0 14px; }
 /* 식당 상세 끼니 칩: 아이콘이 붙어도 폰 한 줄에 네 개가 들어가게 조금 좁게 */
@@ -246,6 +250,9 @@ a { color: inherit; text-decoration: none; }
 .jebap__hat { fill: var(--jebap-hat); }
 .jebap__hat-line { fill: var(--jebap-hat-line); }
 .jebap__z { stroke: var(--jebap-spoon); }
+/* 간판 위 글자는 간판(숟가락 색)과 반대로: 흰자 색으로 파낸다. 콧수염은 다크 모드에서도 어둡게 눈동자 색 */
+.jebap__glyph { fill: var(--jebap-cut); }
+.jebap__mustache { fill: var(--jebap-pupil); stroke: var(--jebap-pupil); stroke-width: 5.33; stroke-linejoin: round; }
 .detail-photo .jebap { height: 104px; }
 /* 주간 메뉴에 그날 메뉴가 없을 때: 눈 감은 요리사 제밥이 (흰 바탕이라 흰자도 흰색) */
 .empty--jebap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
@@ -587,12 +594,11 @@ a { color: inherit; text-decoration: none; }
 }
 .menu-card > * { position: relative; }
 .menu-card__img { position: absolute !important; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-/* 사진 위에서도 이름이 읽히게 아래쪽을 어둡게 (사진은 맨 뒤, 어둠·이름은 그 위) */
-.menu-card:has(.menu-card__img)::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.6) 100%); }
-.menu-card:has(.menu-card__img) > :not(.menu-card__img) { z-index: 1; }
 .empty-hero { position: relative; padding: 16px 0; overflow: hidden; border-bottom: 1px solid var(--line); }
-/* 자는 제밥이: 오른쪽 아래 선에 걸쳐 상반신만 보이게 아랫부분을 선 밑으로 내려 자른다 (눈까지는 보이게) */
-.jebap.empty-hero__jebap { position: absolute; right: 0; bottom: -26px; height: 76px; }
+/* 자는 제밥이: 오른쪽 아래 선에 걸쳐 상반신만 보이게 아랫부분을 선 밑으로 내려 자른다. 머리가 제목 줄과 나란하게 (더 내리면 글과 사선으로 어긋나 보인다) */
+.jebap.empty-hero__jebap { position: absolute; right: 0; bottom: -16px; height: 76px; }
+/* 식당 제밥이는 모자 자리만큼 그림이 길어서, 몸 크기를 자는 제밥이와 맞추게 키우고 조금 더 내린다 */
+.jebap.empty-hero__jebap--sign { height: 84px; bottom: -18px; }
 .empty-hero__title { font-size: 18px; font-weight: 700; line-height: 1.35; }
 /* 메뉴 준비 중·쉬는 날: '사진 없음' 칸과 같은 모양 (회색 제밥이 + 가운데 글자) */
 .empty-menu { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 40px 16px; text-align: center; }
@@ -602,7 +608,7 @@ a { color: inherit; text-decoration: none; }
 /* 홈 카드: 사진 칸과 같은 4:3 회색 칸 (높이는 .cafe-card 규칙) */
 .empty-menu--small { padding: 16px; border-radius: var(--radius); background: var(--surface); }
 .empty-menu--small .jebap { --jebap-cut: var(--surface); height: 64px; margin-bottom: 6px; }
-.empty-hero__sub { padding: 8px 98px 0 0; font-size: 14px; color: var(--sub); line-height: 1.5; }
+.empty-hero__sub { padding: 2px 98px 0 0; font-size: 14px; color: var(--sub); line-height: 1.5; }
 
 /* S2 식당 상세 */
 .chip .badge-soldout { margin-left: 0; }
@@ -660,6 +666,7 @@ a { color: inherit; text-decoration: none; }
 .rate-intro { display: flex; flex-direction: column; gap: 8px; padding-bottom: 12px; }
 .rate-intro p:first-child { font-size: 14px; font-weight: 700; color: var(--sub); line-height: 1.5; }
 .rate-intro h2 { font-size: 24px; font-weight: 700; line-height: 1.35; }
+.rate-intro__hint { font-size: 14px; color: var(--sub); line-height: 1.5; } /* 교수회관 '드신 메뉴 하나만' */
 .rate-item { display: flex; flex-direction: column; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .rate-item__row { display: flex; align-items: center; gap: 8px; }
 .rate-item__name { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
@@ -760,6 +767,8 @@ a { color: inherit; text-decoration: none; }
 .jebap.jebap--color { --jebap-cut: var(--eye-white); --jebap-eye: var(--eye-white); color: var(--brand); }
 .jebap--color .jebap__dark { fill: var(--ink); }
 .jebap--color .jebap__z { stroke: var(--ink); }
+.jebap--color .jebap__glyph { fill: var(--bg); } /* 라이트는 검은 간판에 흰 글자, 다크는 밝은 간판에 어두운 글자 */
+.jebap--color .jebap__mustache { fill: var(--eye-pupil); stroke: var(--eye-pupil); }
 .jebap--color .jebap__pupil { fill: var(--eye-pupil); }
 .jebap--color .jebap__hat { fill: var(--chef-hat); }
 .jebap--color .jebap__hat-line { fill: var(--chef-hat-line); }
@@ -828,19 +837,19 @@ a { color: inherit; text-decoration: none; }
 .photo-swipe__track::-webkit-scrollbar { display: none; }
 .photo-swipe__item { flex: 0 0 100%; padding: 0; scroll-snap-align: start; scroll-snap-stop: always; }
 .photo-swipe__item img { width: 100%; height: 100%; object-fit: cover; }
-.photo-swipe__count {
-  position: absolute; top: 12px; right: 12px; padding: 2px 8px; border-radius: 999px;
-  background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 12px; font-weight: 700; line-height: 1.5;
-}
 .photo-swipe__dots { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 6px; pointer-events: none; }
 .photo-swipe__dots span { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, 0.6); }
 .photo-swipe__dots span.is-on { background: #fff; }
 /* 배식 사진 크게 보기: 잘리지 않게 화면 가득, 여러 장이면 옆으로 밀어 넘긴다 */
+/* 사진 좌우 화살표: 사진을 가리지 않게 작고 연하게 */
 .photo-arrow {
-  position: absolute; top: 50%; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%;
-  display: grid; place-items: center; background: rgba(0, 0, 0, 0.55); color: #fff;
+  position: absolute; top: 50%; width: 32px; height: 32px; margin-top: -16px; border-radius: 50%;
+  display: grid; place-items: center; background: rgba(0, 0, 0, 0.3); color: rgba(255, 255, 255, 0.9);
+  transition: opacity 0.15s;
 }
-.photo-arrow:disabled { opacity: 0.3; cursor: default; }
+.photo-arrow .icon { width: 18px !important; height: 18px !important; } /* 아이콘 크기는 인라인이라 !important */
+/* 끝 사진에서는 안 보이게. 자리는 남겨서(눌러도 아무 일 없음) 연달아 누르다 뒤의 사진이 눌려 크게 보기가 열리지 않게 한다 */
+.photo-arrow:disabled { opacity: 0; cursor: default; }
 .photo-arrow--prev { left: 8px; }
 .photo-arrow--next { right: 8px; }
 .photo-arrow--next .icon { transform: rotate(180deg); }
@@ -848,12 +857,20 @@ a { color: inherit; text-decoration: none; }
   position: absolute; top: 12px; left: 12px; padding: 2px 8px; border-radius: 6px;
   background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 12px; font-weight: 700; line-height: 1.5;
 }
-/* 식당 상세 사진 아래 '업데이트 16:53' (사진을 가리지 않게 사진 밖에) */
-.photo__time { margin-top: 6px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+/* 식당 상세 사진 오른쪽 위 '📷 16:53' (몇 번째 사진인지는 아래 점이 보여 준다): 상자 없이 흰 아이콘·글씨만.
+   밝은 사진(흰 식판·숙주)에서도 읽히게 은은한 그림자를 깐다 (아이콘은 mask 라 text-shadow 대신 drop-shadow) */
+.photo__time {
+  position: absolute; top: 12px; right: 12px; display: inline-flex; align-items: center; gap: 4px;
+  color: #fff; font-size: 12px; font-weight: 600; line-height: 1.5; pointer-events: none;
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.6)) drop-shadow(0 1px 4px rgba(0, 0, 0, 0.45));
+}
+.photo__time .icon { width: 15px !important; height: 15px !important; }
 .cafe-card__price { font-size: 12px; color: var(--muted); line-height: 1.5; }
 .week-meal__hours { flex: 1; text-align: right; font-size: 14px; font-weight: 400; color: var(--sub); }
 .week-meal__note { margin: -2px 0 6px; font-size: 12px; color: var(--muted); } /* 백두관 "식권 14:00 마감" */
 .corner-label { padding-top: 16px; }
+/* 학생 식당 상세의 교수회관 코너 이름(돌담 밥상, 돌담 국수): 메뉴 묶음 제목이라 다른 회색 소제목보다 크고 짙게 */
+.corner-label--menu { font-size: 16px; color: var(--ink); }
 
 /* R2-4 주간 식단표 */
 .week-entry {
@@ -981,8 +998,6 @@ html:not(.ptr-drag) .screen__body { transition: transform 0.2s ease; }
 .privacy__lead { color: var(--sub); }
 /* 다른 언어로 볼 때 맨 위에 붙는 '한국어로만 제공' 안내. 중국어·일본어도 칸 안에서 줄을 바꾸게 keep-all 을 푼다 */
 .privacy__lang { margin-bottom: 16px; padding: 12px 16px; border-radius: var(--radius); background: var(--surface); font-size: 13px; color: var(--sub); word-break: normal; overflow-wrap: anywhere; }
-.privacy__summary { margin-top: 20px; padding: 16px 18px; border-radius: var(--radius); background: var(--surface); }
-.privacy .privacy__summary h2 { margin-top: 0; }
 .privacy__note { margin-top: 8px; font-size: 13px; color: var(--sub); }
 .privacy a { color: var(--brand); text-decoration: underline; }
 .privacy p + p, .privacy table + p, .privacy p + table, .privacy p + ul { margin-top: 8px; }
