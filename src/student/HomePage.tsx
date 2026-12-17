@@ -58,6 +58,8 @@ export default function HomePage() {
     .map((r) => ({ ...r, key: `${openOrder(r.c)}|${photoOrder(r.c, cardMeal(r.c, r.menus))}` }))
     .sort((a, b) => a.key.localeCompare(b.key));
   const noneOpen = !!data && !data.error && rows.length > 0 && !rows.some((r) => statusAt(r.c) === 'open');
+  // 다른 식당 중 하나라도 배식 사진이 보이는지 (교수회관 예시 사진을 운영 중이 아닐 때도 보여 줄지 정한다)
+  const othersHavePhotos = rows.some((r) => !r.c.menu_fixed && photoOrder(r.c, cardMeal(r.c, r.menus)).startsWith('0'));
   const next = noneOpen ? nextOpening(rows.map((r) => r.c)) : null;
 
   return (
@@ -101,7 +103,7 @@ export default function HomePage() {
         )}
         <div className="cafe-list">
           {rows.map(({ c, menus }) => (
-            <CafeCard key={c.id} c={c} meal={cardMeal(c, menus)} />
+            <CafeCard key={c.id} c={c} meal={cardMeal(c, menus)} plainFixed={!othersHavePhotos} />
           ))}
           {/* 처음 열어 받아 둔 메뉴가 없을 때: 카드 자리를 미리 잡아 두어 메뉴가 와도 화면이 접혔다 펴지지 않게 한다 */}
           {!data && [0, 1, 2].map((i) => <CafeCardSkeleton key={i} />)}
@@ -167,20 +169,24 @@ function CafeTitle({ c, open }: { c: Cafeteria; open: boolean }) {
   );
 }
 
-function CafeCard({ c, meal }: { c: Cafeteria; meal: Meal | undefined }) {
+/**
+ * plainFixed: 다른 식당에 배식 사진이 하나도 없을 때(오픈 전 아침 등). 교수회관 사진은 실제 배식 사진이 아니라 늘 같은 예시 사진이라,
+ * 그때 운영 중이 아니면 교수회관만 사진이 보여 튀지 않게 사진 없이 안내 상자만 둔다. 다른 식당에 사진이 있으면 똑같이 어둡게 깔아 보여 준다
+ */
+function CafeCard({ c, meal, plainFixed }: { c: Cafeteria; meal: Meal | undefined; plainFixed: boolean }) {
   const to = `/cafeterias/${c.id}${meal ? `?meal=${meal.meal_type}` : ''}`;
   const open = statusAt(c) === 'open';
   const empty = !meal?.items.length && !meal?.note;
+  const noPhoto = c.menu_fixed && plainFixed;
   const closed = (
-    <p className={`cafe-card__closed${empty || c.menu_fixed ? ' cafe-card__closed--solid' : ''}`}>
+    <p className={`cafe-card__closed${empty || noPhoto ? ' cafe-card__closed--solid' : ''}`}>
       <Icon name="bowlRice" />
       <span>{t('지금 운영 중이 아니에요')}</span>
       <b>{nextOpenText(c)}</b>
     </p>
   );
-  // 운영 중이 아닌데 메뉴도 없으면 '메뉴 준비 중' 칸 대신 안내 상자만 (위에 덮으면 글자가 겹친다).
-  // 교수회관 사진은 실제 배식 사진이 아니라 늘 같은 예시 사진이라, 운영 중이 아닐 때는 다른 식당(오픈 전엔 사진 없음)처럼 안내 상자만
-  if (!open && (empty || c.menu_fixed)) {
+  // 운영 중이 아닌데 메뉴도 없으면 '메뉴 준비 중' 칸 대신 안내 상자만 (위에 덮으면 글자가 겹친다). 교수회관은 위 plainFixed 참고
+  if (!open && (empty || noPhoto)) {
     return (
       <Link to={to} className="cafe-card">
         {closed}
