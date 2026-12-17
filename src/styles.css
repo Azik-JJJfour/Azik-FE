@@ -246,6 +246,9 @@ a { color: inherit; text-decoration: none; }
 .jebap__hat { fill: var(--jebap-hat); }
 .jebap__hat-line { fill: var(--jebap-hat-line); }
 .jebap__z { stroke: var(--jebap-spoon); }
+/* 간판 위 글자는 간판(숟가락 색)과 반대로: 흰자 색으로 파낸다. 콧수염은 숟가락 색 */
+.jebap__glyph { fill: var(--jebap-cut); }
+.jebap__mustache { fill: var(--jebap-spoon); stroke: var(--jebap-spoon); stroke-width: 5.33; stroke-linejoin: round; }
 .detail-photo .jebap { height: 104px; }
 /* 주간 메뉴에 그날 메뉴가 없을 때: 눈 감은 요리사 제밥이 (흰 바탕이라 흰자도 흰색) */
 .empty--jebap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
@@ -593,6 +596,8 @@ a { color: inherit; text-decoration: none; }
 .empty-hero { position: relative; padding: 16px 0; overflow: hidden; border-bottom: 1px solid var(--line); }
 /* 자는 제밥이: 오른쪽 아래 선에 걸쳐 상반신만 보이게 아랫부분을 선 밑으로 내려 자른다 (눈까지는 보이게) */
 .jebap.empty-hero__jebap { position: absolute; right: 0; bottom: -26px; height: 76px; }
+/* 식당 제밥이는 모자 자리만큼 그림이 길어서, 몸 크기를 자는 제밥이와 맞추게 키우고 조금 더 내린다 */
+.jebap.empty-hero__jebap--sign { height: 84px; bottom: -28px; }
 .empty-hero__title { font-size: 18px; font-weight: 700; line-height: 1.35; }
 /* 메뉴 준비 중·쉬는 날: '사진 없음' 칸과 같은 모양 (회색 제밥이 + 가운데 글자) */
 .empty-menu { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 40px 16px; text-align: center; }
@@ -760,6 +765,8 @@ a { color: inherit; text-decoration: none; }
 .jebap.jebap--color { --jebap-cut: var(--eye-white); --jebap-eye: var(--eye-white); color: var(--brand); }
 .jebap--color .jebap__dark { fill: var(--ink); }
 .jebap--color .jebap__z { stroke: var(--ink); }
+.jebap--color .jebap__glyph { fill: var(--bg); } /* 라이트는 검은 간판에 흰 글자, 다크는 밝은 간판에 어두운 글자 */
+.jebap--color .jebap__mustache { fill: var(--ink); stroke: var(--ink); }
 .jebap--color .jebap__pupil { fill: var(--eye-pupil); }
 .jebap--color .jebap__hat { fill: var(--chef-hat); }
 .jebap--color .jebap__hat-line { fill: var(--chef-hat-line); }
