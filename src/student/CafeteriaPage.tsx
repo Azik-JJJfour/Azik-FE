@@ -131,7 +131,7 @@ export default function CafeteriaPage() {
                           {fixedPhotoOf(i) && (
                             <button
                               type="button"
-                              className={`row__thumb${i.sold_out ? ' row__thumb--soldout' : ''}`}
+                              className="row__thumb"
                               aria-label={t('{name} 사진 크게 보기', { name: tr(i.name, i.name_tr) })}
                               onClick={() => setViewing(meal.items.filter((x) => fixedPhotoOf(x)).findIndex((x) => x.id === i.id))}
                             >
