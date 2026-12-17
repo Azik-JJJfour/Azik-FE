@@ -6,7 +6,7 @@ import { Icon } from '../components/icons';
 import { usePullRefresh } from '../lib/refresh';
 import { Segmented, useSnackbar } from '../components/ui';
 import { useOwner } from './context';
-import { MIN_FOR_RATIO, num, type ItemScore, type MealReport } from './feedbackReport';
+import { MIN_FOR_RATIO, num, type ItemScore, type MealReport, type Report } from './feedbackReport';
 import { OwnerTopBar } from './MoreSheet';
 import { OwnerFoot } from './OwnerLayout';
 import ReportDoc from './ReportDoc';
@@ -44,6 +44,7 @@ export default function FeedbackPage() {
   const { cafeteria } = useOwner();
   const { list, report, error, reload, updatedAt, range, setRange } = useFeedbacks();
   const few = !!report && report.total > 0 && report.total < MIN_FOR_RATIO;
+  const week = range === 'week';
   const snack = useSnackbar(104);
   const refresh = () => reload().then((fail) => snack.show(fail || '새로 불러왔어요'));
   usePullRefresh(refresh);
@@ -81,6 +82,11 @@ export default function FeedbackPage() {
                 <span>{periodText(range)}</span>
                 {report.raters > 0 && <span>평가 {num(report.raters)}명</span>}
                 <span>의견 {num(report.total)}개</span>
+                {week && report.good + report.bad > 0 && (
+                  <span>
+                    좋아요 {num(report.good)} · 아쉬워요 {num(report.bad)}
+                  </span>
+                )}
               </p>
             </div>
 
@@ -90,7 +96,9 @@ export default function FeedbackPage() {
                 의견이 {num(MIN_FOR_RATIO)}개 이상 모이면 인기 메뉴와 아쉬운 메뉴를 숫자로 요약해 드려요. 지금은 학생이 남긴 글을 그대로 보여 드려요.
               </p>
             )}
-            {!few && report.meals.some((m) => m.best || m.worst) && (
+            {/* 최근 7일: 다음 주 식단·조리를 정하는 데 쓰게 반복된 아쉬움 → 다시 내면 좋을 메뉴 / 손볼 메뉴 (끼니 구분 없이) */}
+            {week && !few && <WeekGlance report={report} />}
+            {!few && !week && report.meals.some((m) => m.best || m.worst) && (
               <section className="glance">
                 {report.meals
                   .filter((m) => m.best || m.worst)
@@ -159,6 +167,70 @@ export default function FeedbackPage() {
       {snack.node}
       <OwnerFoot />
     </div>
+  );
+}
+
+/** 최근 7일 '다시 내면 좋을 메뉴 / 손볼 메뉴'에 올리는 최소 표 수와 개수 (한 명만 평가한 메뉴는 순위에 올리지 않는다) */
+const WEEK_MIN_VOTES = 2;
+const WEEK_TOP = 3;
+
+/**
+ * 최근 7일 한눈에: 자주 나온 아쉬움(이유별, 메뉴와 상관없이) → 다시 내면 좋을 메뉴 / 손볼 메뉴 (끼니 구분 없이 3개씩, 2표 이상).
+ * 메뉴는 날마다 바뀌어도 간·양·온도 문제는 주방에서 이어져서 이유별로 모은 게 일주일 단위에서 가장 쓸모 있다
+ */
+function WeekGlance({ report }: { report: Report }) {
+  const { cafeteria } = useOwner();
+  const items = report.meals.flatMap((m) => [...m.issues, ...m.liked].map((i) => ({ ...i, meal: m.meal })));
+  const liked = items
+    .filter((i) => i.good >= WEEK_MIN_VOTES)
+    .sort((a, b) => b.good - a.good || a.bad - b.bad)
+    .slice(0, WEEK_TOP);
+  const fix = items
+    .filter((i) => i.bad >= WEEK_MIN_VOTES)
+    .sort((a, b) => b.bad - a.bad || a.good - b.good)
+    .slice(0, WEEK_TOP);
+  // '기타'는 이유가 아니라 맨 뒤에
+  const reasons = [...report.reasons].sort((a, b) => Number(a[0] === '기타') - Number(b[0] === '기타'));
+  const row = (i: (typeof items)[number], kind: 'good' | 'bad') => (
+    <Link key={`${i.meal}|${i.name}`} to={menuPath(i.meal, i.name, 'week')} className="score">
+      <p className="score__row">
+        <span className="score__name">
+          {i.name}
+          {i.meal && <span className="score__meal">{mealName(i.meal, cafeteria.meal_types)}</span>}
+        </span>
+        <Count kind={kind} n={kind === 'good' ? i.good : i.bad} />
+        <Icon name="chevron" />
+      </p>
+    </Link>
+  );
+  return (
+    <>
+      {reasons.length > 0 && (
+        <section className="week-glance">
+          <p className="glance__head">자주 나온 아쉬움</p>
+          <ul className="wishes week-reasons">
+            {reasons.map(([r, n]) => (
+              <li key={r} className="wish">
+                {r}
+                <span className="wish__count">{num(n)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {liked.length > 0 && (
+        <section className="week-glance">
+          <p className="glance__head glance__label--good">다시 내면 좋을 메뉴</p>
+          {liked.map((i) => row(i, 'good'))}
+        </section>
+      )}
+      {fix.length > 0 && (
+        <section className="week-glance">
+          <p className="glance__head">손볼 메뉴</p>
+          {fix.map((i) => row(i, 'bad'))}
+        </section>
+      )}
+    </>
   );
 }
 

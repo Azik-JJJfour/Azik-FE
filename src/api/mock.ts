@@ -71,7 +71,7 @@ function mockBasic(name: string, fixed: boolean): boolean {
 const mockDesc = (ko: string, lang: ForeignLang) => (lang === "en" ? (MOCK_TR[ko]?.[3] ?? null) : null); // 가짜 설명은 영어만
 
 // v3: 끼니별 운영 시간·메뉴 코너·사진 시각이 생겨 저장 모양이 바뀌었다
-const STORAGE_KEY = 'jbob-mock-v6'; // v6: 의견이 적은 식당(1호관·백두관) 시연용 의견을 더했다
+const STORAGE_KEY = 'jbob-mock-v7'; // v6: 의견이 적은 식당(1호관·백두관) 시연용 의견을 더했다
 
 /** 시연용 식당 링크(slug)와 PIN. 실제 값은 백엔드 seed 가 만든다. */
 export const MOCK_LOGINS: Record<string, { cafeteriaId: CafeteriaId; pin: string }> = {
@@ -222,6 +222,7 @@ function seed(today: string): Store {
     [3, 0, '12:32', ['소불고기덮밥: 좋아요', '얼큰김치우동: 아쉬워요, 짰어요', '한 줄 의견: 우동 국물이 좀 짜요']],
     [3, -1, '12:20', ['바사삭등심가츠: 좋아요', '연어동: 좋아요']],
     [3, -2, '12:05', ['소불고기덮밥: 아쉬워요, 양이 적어요', '먹고 싶은 메뉴: 마라탕']],
+    [3, -2, '12:45', ['얼큰김치우동: 아쉬워요, 짰어요', '새우튀김우동: 좋아요']],
     [3, -3, '12:40', ['치킨가라아게: 좋아요', '바사삭등심가츠: 좋아요']],
     [3, -5, '12:18', ['소불고기덮밥: 좋아요', '한 줄 의견: 덮밥 소스가 맛있어요']],
     [4, -1, '12:25', ['제육볶음: 좋아요', '한 줄 의견: 제육 양이 넉넉해요']],

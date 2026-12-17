@@ -524,6 +524,11 @@ a { color: inherit; text-decoration: none; }
 .report-items { display: flex; flex-direction: column; gap: 14px; padding-top: 16px; }
 /* '오늘 한눈에': 끼니마다 인기 메뉴·아쉬운 메뉴 한 줄씩 (아래 메뉴 줄과 같은 모양) */
 .glance { padding-top: 4px; }
+/* 학생 의견 최근 7일: 자주 나온 아쉬움(이유 칩), 다시 내면 좋을 메뉴 / 손볼 메뉴 */
+.week-glance { display: flex; flex-direction: column; gap: 12px; padding-top: 18px; }
+.wishes.week-reasons { padding-top: 0; }
+.week-reasons .wish { background: var(--surface); color: var(--ink); }
+.score__meal { margin-left: 6px; font-size: 13px; font-weight: 400; color: var(--sub); }
 .glance__meal { display: flex; flex-direction: column; gap: 12px; padding-top: 18px; }
 .glance__head { font-size: 14px; font-weight: 700; color: var(--sub); line-height: 1.5; }
 .glance__label { flex-shrink: 0; width: 76px; font-size: 13px; font-weight: 700; color: var(--sub); }
