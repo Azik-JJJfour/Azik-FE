@@ -42,7 +42,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 /* 휴대폰: 화면 끝에서 끌어도 튕기지 않게 해서 아래 탭이 제자리에 있고, 뒤 회색 바탕이 드러나지 않게 (바탕도 흰색) */
-@media screen and (max-width: 767px) and (pointer: coarse) {
+@media screen and (max-width: 767px) and (pointer: coarse), screen and (max-width: 499px) {
   :root { background: var(--bg); overscroll-behavior-y: none; }
   body { overscroll-behavior-y: none; }
 }
@@ -1012,15 +1012,17 @@ html:not(.ptr-drag) .screen__body { transition: transform 0.2s ease; }
    - 768~1199px (아이패드): 하단 탭이 왼쪽 사이드바가 되고 화면을 꽉 채운다
    - 1200px부터 (노트북·웹): 위쪽 헤더 메뉴 + 가운데 정렬 본문 (웹사이트처럼)
    본문 폭: 메뉴가 있는 화면(홈·주간 메뉴·채팅·더보기)과 식당 상세는 1120px, 그 밖의 화면은 760px
-   마우스로 쓰는 노트북·PC는 창을 좁혀도 폰 모양으로 바뀌지 않고 태블릿 모양(875px)이 최소다. 더 좁히면 가로로 밀어서 본다 */
-@media screen and (hover: hover) and (pointer: fine) {
+   마우스로 쓰는 노트북·PC는 창을 좁혀도 폰 모양으로 바뀌지 않고 태블릿 모양(875px)이 최소다. 더 좁히면 가로로 밀어서 본다.
+   단 폭이 500px보다 좁으면 마우스가 있어도 폰 모양이다: Microsoft Clarity는 녹화한 폰 화면(360~430px)을
+   보는 사람의 PC 브라우저에서 다시 그리는데, 마우스 조건만 보면 폰 녹화·모바일 히트맵이 PC 모양으로 그려진다 */
+@media screen and (hover: hover) and (pointer: fine) and (min-width: 500px) {
   html { min-width: 875px; }
 }
 .cafe-list { padding-top: 4px; }
 .tabbar--wide { display: none; }
 .home-hero, .home-links { display: none; }
 
-@media screen and (min-width: 768px), screen and (hover: hover) and (pointer: fine) {
+@media screen and (min-width: 768px), screen and (hover: hover) and (pointer: fine) and (min-width: 500px) {
   :root { --pad: 32px; --side: 220px; }
   /* 본문 좌우 여백: 화면이 넓으면 본문 폭(--container)만 남기고 나머지를 여백으로 */
   .screen { --container: 760px; --gutter: max(var(--pad), calc((100% - var(--container)) / 2)); }
@@ -1071,7 +1073,7 @@ html:not(.ptr-drag) .screen__body { transition: transform 0.2s ease; }
 }
 
 /* 아이패드: 왼쪽 사이드바 */
-@media screen and (min-width: 768px) and (max-width: 1199px), screen and (hover: hover) and (pointer: fine) and (max-width: 1199px) {
+@media screen and (min-width: 768px) and (max-width: 1199px), screen and (hover: hover) and (pointer: fine) and (min-width: 500px) and (max-width: 1199px) {
   .screen:has(.tabbar) { padding-left: var(--side); }
   .tabbar {
     top: 0; bottom: 0; left: 0; width: var(--side);
@@ -1112,7 +1114,7 @@ html:not(.ptr-drag) .screen__body { transition: transform 0.2s ease; }
 }
 
 /* 태블릿·웹 홈: 인사 문구 → 물어보기 → 식당 카드 → 바로가기 */
-@media screen and (min-width: 768px), screen and (hover: hover) and (pointer: fine) {
+@media screen and (min-width: 768px), screen and (hover: hover) and (pointer: fine) and (min-width: 500px) {
   .screen:has(.home-hero) > .topbar { display: none; }
   .home-hero { display: block; padding: 24px 0 20px; }
   .home-hero__date { font-size: 14px; font-weight: 700; color: var(--brand); line-height: 1.5; }
@@ -1214,7 +1216,7 @@ html:not(.ptr-drag) .screen__body { transition: transform 0.2s ease; }
 .lang-select--compact .lang-select__trigger[aria-expanded='true'] { background: var(--brand-soft); }
 .lang-select--compact .lang-select__trigger[aria-expanded='true'] > svg { color: var(--brand); }
 /* 휴대폰: 위쪽 바(홈·더보기)의 언어 선택도 지구본만 (누르면 목록이 아래로 펼쳐진다) */
-@media screen and (max-width: 767px) and (pointer: coarse) {
+@media screen and (max-width: 767px) and (pointer: coarse), screen and (max-width: 499px) {
   .topbar .lang-select { margin-right: -10px; }
   .topbar .lang-select__trigger { width: 44px; height: 44px; padding: 0; justify-content: center; border: 0; border-radius: 10px; background: none; }
   .topbar .lang-select__trigger > span { display: none; }
