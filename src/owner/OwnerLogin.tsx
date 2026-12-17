@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { ApiError } from '../api/types';
 import { Sheet } from '../components/ui';
 import { setOwnerHomeIcon } from '../lib/homeIcon';
+import A2hsSheet from './A2hsSheet';
+import { a2hsSteps, markA2hsDone, markA2hsLater, shouldAskA2hsOnLogin } from './a2hs';
 import { ownerHome } from './context';
 import { loadSession, saveSession } from './session';
 
@@ -60,6 +62,10 @@ export default function OwnerLogin() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [help, setHelp] = useState(false);
+  // 아이폰은 이 화면에서 홈 화면에 추가해야 바로가기가 이 로그인 링크로 열린다 (a2hs.ts).
+  // ?add=1: 식당 화면의 '홈 화면에 추가하기'에서 왔다. 로그인돼 있어도 넘어가지 않고 안내한다
+  const addMode = useSearchParams()[0].has('add');
+  const [a2hs, setA2hs] = useState(() => addMode || shouldAskA2hsOnLogin());
   const [name, setName] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [lockedUntil, setLockedUntil] = useState(() => readLock(slug));
@@ -92,11 +98,12 @@ export default function OwnerLogin() {
       .then((r) => {
         // 이 링크로 만든 홈 화면 바로가기로 열었을 때, 이미 이 식당으로 로그인돼 있으면 PIN 없이 바로 들어간다
         const session = loadSession();
-        if (session?.cafeteria.name === r.name) navigate(ownerHome(session.cafeteria), { replace: true });
+        if (session?.cafeteria.name === r.name && !session.slug) saveSession({ ...session, slug }); // 예전에 로그인한 폰도 링크를 기억해 둔다
+        if (session?.cafeteria.name === r.name && !addMode) navigate(ownerHome(session.cafeteria), { replace: true });
         else setName(r.name);
       })
       .catch((e) => setError(errorText(e)));
-  }, [slug, navigate]);
+  }, [slug, navigate, addMode]);
 
   // 이 화면에서 홈 화면에 추가하면 그 식당 아이콘이 붙고, 바로가기는 이 로그인 링크로 열린다
   useEffect(() => {
@@ -113,7 +120,7 @@ export default function OwnerLogin() {
     setBusy(true);
     try {
       const session = await api.login(slug, next);
-      saveSession(session);
+      saveSession({ ...session, slug });
       navigate(ownerHome(session.cafeteria), { replace: true, state: { firstLogin: true } });
     } catch (e) {
       setError(errorText(e));
@@ -202,6 +209,28 @@ export default function OwnerLogin() {
         </button>
       </div>
 
+      {/* 식당 이름을 받은 뒤에 띄운다: 그때 홈 화면 아이콘·이름이 그 식당 것으로 바뀐다 */}
+      {a2hs && name && (
+        <A2hsSheet
+          title="PIN을 넣기 전에 홈 화면에 추가해주세요"
+          desc="홈 화면에 생긴 아이콘으로 열어서 PIN을 넣으면, 다음부터는 PIN 없이 바로 열려요"
+          steps={[...a2hsSteps(), '홈 화면 아이콘으로 열고 PIN 넣기']}
+          later={{
+            label: '다음에',
+            onClick: () => {
+              markA2hsLater();
+              setA2hs(false);
+            },
+          }}
+          primary={{
+            label: '알겠어요',
+            onClick: () => {
+              markA2hsDone();
+              setA2hs(false);
+            },
+          }}
+        />
+      )}
       {help && (
         <Sheet onClose={() => setHelp(false)}>
           <h2 className="sheet__title">PIN을 잊으셨나요?</h2>

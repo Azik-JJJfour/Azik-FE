@@ -6,6 +6,8 @@ const KEY = 'jbob-owner-session';
 export interface OwnerSession {
   token: string;
   cafeteria: OwnerCafeteria;
+  /** 로그인한 링크(/owner/login/:slug). 아이폰 홈 화면 추가 안내에서 PIN 화면을 다시 열 때 쓴다. 예전에 로그인한 폰에는 없다 */
+  slug?: string;
 }
 
 /** 대표 폰 한 대에 한 식당이 로그인한 상태를 유지한다 (홈 화면에 추가해서 쓰는 전제) */

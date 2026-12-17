@@ -8,7 +8,7 @@ import { ApiError, type CafeteriaMenus } from '../api/types';
 import { TabBar, TopBar } from '../components/ui';
 import { setOwnerHomeIcon } from '../lib/homeIcon';
 import { keepFresh } from '../lib/refresh';
-import { shouldAskA2hs } from './a2hs';
+import { isIos, markA2hsDone, markA2hsLater, shouldAskA2hs } from './a2hs';
 import A2hsSheet from './A2hsSheet';
 import { ownerHome, ownerTabs, useOwner, type OwnerCtx } from './context';
 import { UnseenNews } from './NewsSheet';
@@ -24,8 +24,8 @@ export default function OwnerLayout() {
   useEffect(() => {
     if (firstLogin) navigate(location.pathname + location.search, { replace: true });
   }, [firstLogin, navigate, location.pathname, location.search]);
-  // 첫 로그인이면 '홈 화면에 추가' 안내를 먼저, 닫은 뒤에 안 본 JBOB 소식을
-  const [a2hs, setA2hs] = useState(() => shouldAskA2hs(firstLogin));
+  // 아직 홈 화면에 추가하지 않았으면 '홈 화면에 추가' 안내를 먼저, 닫은 뒤에 안 본 JBOB 소식을
+  const [a2hs, setA2hs] = useState(shouldAskA2hs);
   const [today, setToday] = useState<CafeteriaMenus | null>(null);
   const [date, setDate] = useState('');
   const loadedDate = useRef('');
@@ -82,7 +82,31 @@ export default function OwnerLayout() {
   return (
     <>
       <Outlet context={ctx} />
-      {a2hs && <A2hsSheet onClose={() => setA2hs(false)} />}
+      {a2hs && (
+        <A2hsSheet
+          title="홈 화면에 추가해두세요"
+          desc={
+            isIos()
+              ? '아이폰은 PIN 화면에서 추가해야 아이콘으로 바로 열려요. 예전에 추가한 아이콘이 있으면 지우고 다시 추가해 주세요'
+              : '다음부터 앱처럼 아이콘을 눌러 바로 열려요'
+          }
+          later={{
+            label: '다음에',
+            onClick: () => {
+              markA2hsLater();
+              setA2hs(false);
+            },
+          }}
+          primary={{
+            label: '방법 보기',
+            onClick: () => {
+              markA2hsDone();
+              setA2hs(false);
+              navigate('/owner/install');
+            },
+          }}
+        />
+      )}
       <UnseenNews key={session.cafeteria.name} cafeteria={session.cafeteria.name} waiting={a2hs} />
     </>
   );

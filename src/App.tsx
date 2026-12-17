@@ -4,6 +4,7 @@ import FeedbackPage from './owner/FeedbackPage';
 import MenuReviewPage from './owner/MenuReviewPage';
 import NoticePage from './owner/NoticePage';
 import OwnerLayout, { OwnerIndex } from './owner/OwnerLayout';
+import OwnerInstallPage from './owner/OwnerInstallPage';
 import OwnerLogin from './owner/OwnerLogin';
 import SoldOutPage from './owner/SoldOutPage';
 import TodayMenuPage from './owner/TodayMenuPage';
@@ -77,6 +78,7 @@ export default function App() {
           <Route path="notice" element={<NoticePage />} />
           <Route path="feedback" element={<FeedbackPage />} />
           <Route path="feedback/:meal/:name" element={<MenuReviewPage />} />
+          <Route path="install" element={<OwnerInstallPage />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

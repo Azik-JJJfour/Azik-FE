@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import { ApiError, mealName, type MealHour, type MealType, type OwnerRequestKind } from '../api/types';
 import { Icon } from '../components/icons';
@@ -47,6 +48,7 @@ export function OwnerTopBar({ title, meta, snackBottom, backTo }: { title: React
 /** R6 상단 '더보기'를 누르면 나오는 식당 메뉴 */
 export default function MoreSheet({ onClose, onDone }: { onClose: () => void; onDone: (text: string) => void }) {
   const { cafeteria, logout } = useOwner();
+  const navigate = useNavigate();
   const [hours, setHours] = useState(false);
   const [pin, setPin] = useState(false);
   const [news, setNews] = useState(false);
@@ -79,6 +81,10 @@ export default function MoreSheet({ onClose, onDone }: { onClose: () => void; on
               : `${cafeteria.close_time}에 운영을 마쳐요`}
           </p>
         )}
+        <button type="button" className="menu-row" onClick={() => navigate('/owner/install')}>
+          <span>홈 화면에 추가하는 방법</span>
+          <Icon name="chevron" />
+        </button>
         <button type="button" className="menu-row" onClick={() => setNews(true)}>
           <span>JBOB 소식</span>
           <Icon name="chevron" />
