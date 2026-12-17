@@ -257,10 +257,12 @@ function WeekEditor() {
                 label: `${dateLabel(d)}${dirty.includes(d) ? ' 아직 안 올림' : registered(d) ? ' 등록됨' : ''}`,
               })}
             />
-            <p className="week-legend">
-              <span className="week-legend__item week__day--filled"><span className="dot" /> 등록됨</span>
-              {hasDirty && <span className="week-legend__item week__day--dirty"><span className="dot" /> 아직 안 올림</span>}
-            </p>
+            {/* 등록된 날은 점만으로 알 수 있어 범례 없이, 읽고 아직 안 올린 날(다른 색 점)만 알려 준다 */}
+            {hasDirty && (
+              <p className="week-legend">
+                <span className="week-legend__item week__day--dirty"><span className="dot" /> 아직 안 올림</span>
+              </p>
+            )}
             <p className="sub" style={{ fontSize: 14, lineHeight: 1.5 }}>
               {past ? '지난 메뉴는 고칠 수 없어요' : '메뉴를 누르면 고치거나 뺄 수 있어요'}
             </p>
