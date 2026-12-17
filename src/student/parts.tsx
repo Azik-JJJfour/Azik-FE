@@ -144,16 +144,21 @@ export function InlineMenu({ items }: { items: MenuItem[] }) {
   );
 }
 
-/** 교수회관처럼 메뉴가 많은 식당: 옆으로 넘기는 메뉴 카드. 고정 메뉴 사진이 있으면 카드 바탕에 깐다 */
+/**
+ * 교수회관처럼 메뉴가 많은 식당: 옆으로 넘기는 메뉴 카드. 고정 메뉴 사진이 있으면 사진만 보여 준다
+ * (메뉴 이름은 카드 아래 한 줄에 이미 있다). 사진이 없는 메뉴만 이름을 쓴다
+ */
 export function MenuCards({ items }: { items: MenuItem[] }) {
   return (
     <div className="menu-cards">
-      {items.map((i) => (
-        <div key={i.id} className="menu-card">
-          {fixedPhotoOf(i) && <img className="menu-card__img" src={fixedPhotoOf(i)} alt="" loading="lazy" decoding="async" />}
-          <span>{tr(i.name, i.name_tr)}</span>
-        </div>
-      ))}
+      {items.map((i) => {
+        const photo = fixedPhotoOf(i);
+        return (
+          <div key={i.id} className="menu-card">
+            {photo ? <img className="menu-card__img" src={photo} alt={tr(i.name, i.name_tr)} loading="lazy" decoding="async" /> : <span>{tr(i.name, i.name_tr)}</span>}
+          </div>
+        );
+      })}
     </div>
   );
 }
