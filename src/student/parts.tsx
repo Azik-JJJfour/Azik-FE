@@ -5,7 +5,7 @@ import { mealWord, type Meal, type MenuItem, type Photo } from '../api/types';
 import { Icon } from '../components/icons';
 import { Jebap } from '../components/Jebap';
 import { lang, t, tr } from '../lib/i18n';
-import { fixedPhotoOf } from './fixedPhotos';
+import { FIXED_COVER, fixedPhotoOf } from './fixedPhotos';
 import { PhotoArrows, PhotoModal } from './PhotoModal';
 
 /** 대표 사진이 맨 앞. 예전 서버처럼 photos 가 없으면 대표 사진 한 장으로 */
@@ -145,13 +145,15 @@ export function InlineMenu({ items }: { items: MenuItem[] }) {
 }
 
 /**
- * 교수회관처럼 메뉴가 많은 식당: 옆으로 넘기는 메뉴 카드. 고정 메뉴 사진이 있으면 사진만 보여 준다
+ * 교수회관처럼 메뉴가 많은 식당: 옆으로 넘기는 메뉴 카드. 고정 메뉴 사진이 있으면 사진만 보여 준다. 대표 사진 메뉴가 맨 앞
  * (메뉴 이름은 카드 아래 한 줄에 이미 있다). 사진이 없는 메뉴만 이름을 쓴다
  */
 export function MenuCards({ items }: { items: MenuItem[] }) {
+  // 대표 사진(FIXED_COVER) 메뉴를 맨 앞으로, 나머지는 메뉴판 순서 그대로
+  const list = [...items].sort((a, b) => Number(b.name === FIXED_COVER) - Number(a.name === FIXED_COVER));
   return (
     <div className="menu-cards">
-      {items.map((i) => {
+      {list.map((i) => {
         const photo = fixedPhotoOf(i);
         return (
           <div key={i.id} className="menu-card">
