@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { api } from '../api/client';
-import { ApiError, mealName, type MealHour, type MealType } from '../api/types';
+import { ApiError, mealName, type MealHour, type MealType, type OwnerRequestKind } from '../api/types';
 import { Icon } from '../components/icons';
 import { Sheet, TopBar, useSnackbar } from '../components/ui';
 import { useOwner } from './context';
@@ -50,6 +50,9 @@ export default function MoreSheet({ onClose, onDone }: { onClose: () => void; on
   const [hours, setHours] = useState(false);
   const [pin, setPin] = useState(false);
   const [news, setNews] = useState(false);
+  const [ask, setAsk] = useState(false);
+
+  if (ask) return <RequestSheet onClose={() => setAsk(false)} onDone={() => onDone('JBOB 팀에 보냈어요. 확인하고 연락드릴게요')} />;
 
   if (news) return <NewsSheet cafeteria={cafeteria.name} list={newsFor(cafeteria.name)} onClose={() => setNews(false)} />;
   if (pin) return <PinSheet onClose={() => setPin(false)} onDone={() => onDone('PIN을 바꿨어요')} />;
@@ -84,7 +87,10 @@ export default function MoreSheet({ onClose, onDone }: { onClose: () => void; on
           <span>PIN 바꾸기</span>
           <Icon name="chevron" />
         </button>
-        {/* ponytail: 팀 연락처가 정해지면 'JBOB 팀에 문의하기' 줄을 여기에 */}
+        <button type="button" className="menu-row" onClick={() => setAsk(true)}>
+          <span>JBOB 팀에 요청하기</span>
+          <Icon name="chevron" />
+        </button>
         <button type="button" className="menu-row menu-row--danger" onClick={logout}>
           <span>로그아웃</span>
         </button>
@@ -164,6 +170,73 @@ function PinSheet({ onClose, onDone }: { onClose: () => void; onDone: () => void
           onClick={save}
         >
           {busy ? '바꾸는 중' : '바꾸기'}
+        </button>
+      </div>
+    </Sheet>
+  );
+}
+
+const REQUEST_KINDS: { value: OwnerRequestKind; label: string; placeholder: string }[] = [
+  { value: 'bug', label: '오류 신고', placeholder: '어떤 화면에서 무엇이 안 되는지 적어 주세요' },
+  { value: 'feature', label: '이런 기능 필요해요', placeholder: '있으면 좋겠는 기능을 적어 주세요' },
+  { value: 'etc', label: '기타', placeholder: 'JBOB 팀에 하고 싶은 말을 적어 주세요' },
+];
+
+/** JBOB 팀에 요청하기 (POST /api/owner/requests). 디스코드와 시트로 바로 간다 */
+function RequestSheet({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+  const [kind, setKind] = useState<OwnerRequestKind>('bug');
+  const [text, setText] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const current = REQUEST_KINDS.find((k) => k.value === kind)!;
+
+  async function send() {
+    setBusy(true);
+    setError('');
+    try {
+      await api.sendOwnerRequest(kind, text.trim());
+      onDone();
+    } catch (e) {
+      setError(
+        e instanceof ApiError && e.status === 429
+          ? '오늘은 요청을 더 보낼 수 없어요. 내일 다시 보내 주세요'
+          : '보내지 못했어요. 잠시 뒤 다시 해 주세요',
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Sheet onClose={onClose}>
+      <h2 className="sheet__title">JBOB 팀에 요청하기</h2>
+      <div className="chips">
+        {REQUEST_KINDS.map((k) => (
+          <button key={k.value} type="button" className="chip" aria-pressed={k.value === kind} onClick={() => setKind(k.value)}>
+            {k.label}
+          </button>
+        ))}
+      </div>
+      <textarea
+        className="textarea"
+        style={{ height: 140, marginTop: 16 }}
+        maxLength={1000}
+        aria-label="요청 내용"
+        placeholder={current.placeholder}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+      />
+      {error && (
+        <p className="text-danger" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="actions">
+        <button type="button" className="btn btn--outline" onClick={onClose}>
+          취소
+        </button>
+        <button type="button" className="btn btn--primary" disabled={busy || !text.trim()} onClick={send}>
+          {busy ? '보내는 중' : '보내기'}
         </button>
       </div>
     </Sheet>
