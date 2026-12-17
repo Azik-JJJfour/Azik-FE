@@ -107,8 +107,8 @@ export default function OwnerLogin() {
 
   // 이 화면에서 홈 화면에 추가하면 그 식당 아이콘이 붙고, 바로가기는 이 로그인 링크로 열린다
   useEffect(() => {
-    if (name) return setOwnerHomeIcon(name, { keepUrl: true });
-  }, [name]);
+    if (name) return setOwnerHomeIcon(name, { startUrl: `/owner/login/${slug}` });
+  }, [name, slug]);
 
   async function type(value: string) {
     if (busy || locked) return;
