@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
+import { FIXED_PHOTOS } from '../src/student/fixedPhotos';
 import checkIcon from './icons/check.svg';
 import chevron from './icons/chevron.svg';
 import {
@@ -13,6 +14,9 @@ import {
   type Menus,
   type Receipt,
 } from './types';
+
+/** 교수회관 고정 메뉴 사진은 웹 화면(public/menu/faculty)에 있는 것을 그대로 쓴다. 카드는 ui:// 라 전체 주소가 필요하다 */
+const SITE = 'https://jbob-rose.vercel.app';
 
 /** 단색 아이콘에 글자색을 입힌다 (웹 화면 components/icons.tsx 와 같은 방식) */
 export function Mask({ src, size }: { src: string; size: number }) {
@@ -143,7 +147,11 @@ function CafeteriaCard(props: { code: Code; name: string; meals: Meal[]; fixed: 
           // M3 교수회관: 옆으로 넘기는 메뉴 카드
           <div className="cards">
             {meal.items.map((i) => (
-              <div key={i.name} className={`card${i.status === 'sold_out' ? ' card--soldout' : ''}`}>
+              <div
+                key={i.name}
+                className={`card${i.status === 'sold_out' ? ' card--soldout' : ''}`}
+                style={FIXED_PHOTOS[i.name] ? ({ '--photo': `url(${SITE}${FIXED_PHOTOS[i.name]}) center / cover` } as CSSProperties) : undefined}
+              >
                 {i.status === 'sold_out' && <span className="badge badge--solid">품절</span>}
                 <span>{i.name}</span>
               </div>
