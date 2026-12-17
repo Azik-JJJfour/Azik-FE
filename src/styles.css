@@ -189,8 +189,12 @@ a { color: inherit; text-decoration: none; }
   display: inline-flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1.5; white-space: nowrap;
 }
 .chip[aria-pressed='true'] { border-color: var(--brand); color: var(--brand); font-weight: 700; }
-/* 주간 메뉴 식당 칩: 번역해 길어져도 한 줄로 두고 옆으로 민다. 좌우 여백 안에서만 보이고 여백 선에서 잘린다 */
-.chips--scroll { flex-wrap: nowrap; gap: 6px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+/* 주간 메뉴 식당 칩·식당 상세 끼니 칩: 번역해 길어져도 한 줄로 두고 옆으로 민다.
+   첫 칩은 여백 선에서 시작하고, 밀면 화면 끝까지 지나간다 (좌우 여백 밖으로 넓힌다) */
+.chips--scroll {
+  flex-wrap: nowrap; gap: 6px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+  margin: 0 calc(var(--pad) * -1); padding: 0 var(--pad); scroll-padding: 0 var(--pad);
+}
 .chips--scroll::-webkit-scrollbar { display: none; }
 .chips--scroll .chip { flex-shrink: 0; padding: 0 14px; }
 /* 식당 상세 끼니 칩: 아이콘이 붙어도 폰 한 줄에 네 개가 들어가게 조금 좁게 */
