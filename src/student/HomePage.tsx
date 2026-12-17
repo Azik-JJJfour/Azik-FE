@@ -167,6 +167,7 @@ function CafeCard({ c, meal }: { c: Cafeteria; meal: Meal | undefined }) {
   const empty = !meal?.items.length && !meal?.note;
   const closed = (
     <p className={`cafe-card__closed${empty ? ' cafe-card__closed--solid' : ''}`}>
+      <Icon name="bowlRice" />
       <span>{t('지금 운영 중이 아니에요')}</span>
       <b>{nextOpenText(c)}</b>
     </p>

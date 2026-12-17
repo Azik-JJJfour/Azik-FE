@@ -583,6 +583,7 @@ a { color: inherit; text-decoration: none; }
 .cafe-card__closed--solid { position: relative; }
 .cafe-card__closed span { font-size: 14px; }
 .cafe-card__closed b { font-size: 20px; font-weight: 700; }
+.cafe-card__closed .icon { width: 28px !important; height: 28px !important; margin-bottom: 6px; } /* 글자 위 밥그릇 (피그마 bx:bowl-rice) */
 .cafe-title { display: flex; align-items: center; gap: 8px; }
 .cafe-title__name { font-size: 18px; font-weight: 700; line-height: 1.35; }
 .cafe-title__status { font-size: 12px; font-weight: 700; line-height: 1.5; color: var(--brand); }

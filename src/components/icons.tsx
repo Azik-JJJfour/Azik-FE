@@ -1,5 +1,6 @@
 // 피그마에서 내보낸 아이콘(src/assets/icons). SVG 파일은 그대로 두고, CSS mask 로 글자색(currentColor)을 입힌다.
 import back from '../assets/icons/back.svg';
+import bowlRice from '../assets/icons/bowl-rice.svg';
 import camera from '../assets/icons/camera.svg';
 import check from '../assets/icons/check.svg';
 import checkCircle from '../assets/icons/check-circle.svg';
@@ -48,6 +49,7 @@ const ICONS = {
   tabMenu: [tabMenu, 22],
   tabNotice: [tabNotice, 22],
   megaphone: [megaphone, 16], // 공지·안내 (꽉 찬 확성기)
+  bowlRice: [bowlRice, 24], // 운영 중이 아닌 식당 카드 덮개
   tabSoldout: [tabSoldout, 22],
   tabWeek: [tabWeek, 22],
   thumbsDown: [thumbsDown, 18],
