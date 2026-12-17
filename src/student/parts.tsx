@@ -126,7 +126,7 @@ const romanOf = (i: MenuItem) =>
 export const SoldOutBadge = () => <span className="badge-soldout">{t('품절')}</span>;
 
 /**
- * 홈 카드의 "간짜장, 짬뽕국, 탕수육, 단무지" 한 줄 메뉴. 메인 메뉴가 앞, 기본 반찬은 그 아래 작은 회색 한 줄. 품절 표시는 하지 않는다 (배지가 붙으면 줄이 끊겨 헷갈린다. 품절은 식당 상세에서)
+ * 홈 카드의 "간짜장, 짬뽕국, 탕수육, 단무지" 한 줄 메뉴. 메인 메뉴가 앞에 굵게, 기본 반찬은 그 아래 회색 한 줄. 품절 표시는 하지 않는다 (배지가 붙으면 줄이 끊겨 헷갈린다. 품절은 식당 상세에서)
  * 다른 언어로 볼 때는 번역 이름 옆에 한국어 읽는 법을 붙인다 "Steamed Rice (Baengmibap)" (식당에서 말할 수 있게)
  */
 export function InlineMenu({ items }: { items: MenuItem[] }) {
@@ -143,8 +143,8 @@ export function InlineMenu({ items }: { items: MenuItem[] }) {
     ));
   return (
     <>
-      <p className="inline-menu">{line(main)}</p>
-      {/* 밥·김치 같은 기본 반찬은 메인 아래 작은 회색 한 줄로 */}
+      <p className={`inline-menu${basic.length ? ' inline-menu--main' : ''}`}>{line(main)}</p>
+      {/* 메인은 굵게, 밥·김치 같은 기본 반찬은 그 아래 회색 한 줄로 (글자 크기·간격은 같게) */}
       {basic.length > 0 && <p className="inline-menu inline-menu--basic">{line(basic)}</p>}
     </>
   );

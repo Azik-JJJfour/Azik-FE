@@ -73,10 +73,10 @@ export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
                       <p className="week-meal__note">{tr(hoursOf(cafeteria, m.meal_type, date)!.note, hoursOf(cafeteria, m.meal_type, date)!.note_tr)}</p>
                     )}
                     {m.note && <p className="meal-note">{tr(m.note, m.note_tr)}</p>}
-                    {/* 메인 메뉴가 앞, 밥·김치 같은 기본 반찬은 뒤에 작게 (분류가 없으면 메뉴판 순서 그대로) */}
+                    {/* 메인 메뉴가 앞에 굵게, 밥·김치 같은 기본 반찬은 뒤에 회색으로 (분류가 없으면 메뉴판 순서 그대로) */}
                     <ul className="week-menu">
                       {[...main, ...basic].map((i) => (
-                        <li key={i.id} className={basic.includes(i) ? 'week-menu__basic' : undefined}>
+                        <li key={i.id} className={basic.length ? (basic.includes(i) ? 'week-menu__basic' : 'week-menu__main') : undefined}>
                           <span className="week-menu__name">
                             <MenuName item={i} soldOutClass="is-soldout" />
                           </span>

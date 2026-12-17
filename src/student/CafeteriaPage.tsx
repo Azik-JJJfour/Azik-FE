@@ -115,9 +115,9 @@ export default function CafeteriaPage() {
                   byCorner(meal.items).map((g) => ({ ...g, ...splitBasic(g.items) })).map((g) => (
                     <div key={g.corner ?? '-'}>
                       {g.corner && <p className="section-label corner-label corner-label--menu">{tr(g.corner, g.items[0].corner_tr)}</p>}
-                      {/* 메인 메뉴가 앞, 밥·김치 같은 기본 반찬은 뒤에 작게 (분류가 없으면 메뉴판 순서 그대로) */}
+                      {/* 메인 메뉴가 앞에 굵게, 밥·김치 같은 기본 반찬은 뒤에 회색으로 (분류가 없으면 메뉴판 순서 그대로) */}
                       {[...g.main, ...g.basic].map((i) => (
-                        <div key={i.id} className={`row row--plain${g.basic.includes(i) ? ' row--basic' : ''}`}>
+                        <div key={i.id} className={`row row--plain${g.basic.length ? (g.basic.includes(i) ? ' row--basic' : ' row--main') : ''}`}>
                           {/* 메뉴 이름 아래에 가격, 사진은 오른쪽 */}
                           <span className="row__name">
                             <MenuName item={i} soldOutClass="row__name--soldout">
