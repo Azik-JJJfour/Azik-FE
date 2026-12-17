@@ -22,15 +22,15 @@ import WeekPage from './student/WeekPage';
 import PullToRefresh from './components/PullToRefresh';
 import { useLang } from './lib/i18n';
 import { trackPage } from './lib/analytics';
-import { startHotjar } from './lib/hotjar';
+import { startClarity } from './lib/clarity';
 import { reloadOnReturn } from './lib/version';
 
-/** 화면을 옮길 때마다 방문 통계에 남긴다 (VITE_GA_ID가 있을 때만). 학생 화면이면 히트맵(Hotjar)도 켠다 (VITE_HOTJAR_ID가 있을 때만) */
+/** 화면을 옮길 때마다 방문 통계에 남긴다 (VITE_GA_ID가 있을 때만). 학생 화면이면 히트맵(Clarity)도 켠다 (VITE_CLARITY_ID가 있을 때만) */
 function PageViews() {
   const { pathname } = useLocation();
   useEffect(() => {
     trackPage(pathname);
-    startHotjar(pathname);
+    startClarity(pathname);
   }, [pathname]);
   return null;
 }
