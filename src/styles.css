@@ -594,10 +594,10 @@ a { color: inherit; text-decoration: none; }
 .menu-card:has(.menu-card__img)::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.6) 100%); }
 .menu-card:has(.menu-card__img) > :not(.menu-card__img) { z-index: 1; }
 .empty-hero { position: relative; padding: 16px 0; overflow: hidden; border-bottom: 1px solid var(--line); }
-/* 자는 제밥이: 오른쪽 아래 선에 걸쳐 상반신만 보이게 아랫부분을 선 밑으로 내려 자른다 (눈까지는 보이게) */
-.jebap.empty-hero__jebap { position: absolute; right: 0; bottom: -26px; height: 76px; }
+/* 자는 제밥이: 오른쪽 아래 선에 걸쳐 상반신만 보이게 아랫부분을 선 밑으로 내려 자른다. 머리가 제목 줄과 나란하게 (더 내리면 글과 사선으로 어긋나 보인다) */
+.jebap.empty-hero__jebap { position: absolute; right: 0; bottom: -12px; height: 76px; }
 /* 식당 제밥이는 모자 자리만큼 그림이 길어서, 몸 크기를 자는 제밥이와 맞추게 키우고 조금 더 내린다 */
-.jebap.empty-hero__jebap--sign { height: 84px; bottom: -28px; }
+.jebap.empty-hero__jebap--sign { height: 84px; bottom: -14px; }
 .empty-hero__title { font-size: 18px; font-weight: 700; line-height: 1.35; }
 /* 메뉴 준비 중·쉬는 날: '사진 없음' 칸과 같은 모양 (회색 제밥이 + 가운데 글자) */
 .empty-menu { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 40px 16px; text-align: center; }
