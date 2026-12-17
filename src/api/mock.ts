@@ -71,7 +71,7 @@ function mockBasic(name: string, fixed: boolean): boolean {
 const mockDesc = (ko: string, lang: ForeignLang) => (lang === "en" ? (MOCK_TR[ko]?.[3] ?? null) : null); // 가짜 설명은 영어만
 
 // v3: 끼니별 운영 시간·메뉴 코너·사진 시각이 생겨 저장 모양이 바뀌었다
-const STORAGE_KEY = 'jbob-mock-v5'; // v5: 의견이 적은 식당(1호관·백두관) 시연용 의견을 더했다
+const STORAGE_KEY = 'jbob-mock-v6'; // v6: 의견이 적은 식당(1호관·백두관) 시연용 의견을 더했다
 
 /** 시연용 식당 링크(slug)와 PIN. 실제 값은 백엔드 seed 가 만든다. */
 export const MOCK_LOGINS: Record<string, { cafeteriaId: CafeteriaId; pin: string }> = {
@@ -214,9 +214,11 @@ function seed(today: string): Store {
     id: s.feedbacks.length + 1, kind: 'cafeteria', cafeteria_id: 2, meal_type: 'lunch', status: 'accepted',
     content: '배식 줄이 너무 길어요. 12시 반쯤엔 20분 기다렸어요', created_at: `${today}T12:58:00+09:00`,
   });
-  // 의견이 적은 식당 시연용: 1호관은 오늘 2개 + 이번 주 4개(최근 7일로 묶으면 숫자 요약), 백두관은 이번 주 2개뿐(글만 보여 준다)
-  const few: [CafeteriaId, number, string, string[]][] = [
+  // 의견이 적은 식당 시연용: 1호관은 오늘 2개 + 이번 주 중식·석식 6개(최근 7일로 묶으면 숫자 요약), 백두관은 이번 주 2개뿐(글만 보여 준다)
+  const few: [CafeteriaId, number, string, string[], MealType?][] = [
     [3, 0, '12:10', ['소불고기덮밥: 좋아요', '새우튀김우동: 좋아요']],
+    [3, -1, '17:40', ['바사삭등심가츠: 좋아요', '얼큰김치우동: 좋아요'], 'dinner'],
+    [3, -3, '18:05', ['연어동: 아쉬워요, 양이 적어요', '한 줄 의견: 연어가 좀 적어요'], 'dinner'],
     [3, 0, '12:32', ['소불고기덮밥: 좋아요', '얼큰김치우동: 아쉬워요, 짰어요', '한 줄 의견: 우동 국물이 좀 짜요']],
     [3, -1, '12:20', ['바사삭등심가츠: 좋아요', '연어동: 좋아요']],
     [3, -2, '12:05', ['소불고기덮밥: 아쉬워요, 양이 적어요', '먹고 싶은 메뉴: 마라탕']],
@@ -225,10 +227,10 @@ function seed(today: string): Store {
     [4, -1, '12:25', ['제육볶음: 좋아요', '한 줄 의견: 제육 양이 넉넉해요']],
     [4, -4, '12:50', ['된장찌개: 아쉬워요, 식었어요']],
   ];
-  for (const [cafeteria_id, ago, hhmm, lines] of few)
+  for (const [cafeteria_id, ago, hhmm, lines, meal = 'lunch'] of few)
     s.feedbacks.push({
-      id: s.feedbacks.length + 1, kind: 'cafeteria', cafeteria_id, meal_type: 'lunch', status: 'accepted',
-      content: [`[${MEAL_LABEL.lunch} 메뉴 평가]`, ...lines].join('\n'), created_at: `${addDays(today, ago)}T${hhmm}:00+09:00`,
+      id: s.feedbacks.length + 1, kind: 'cafeteria', cafeteria_id, meal_type: meal, status: 'accepted',
+      content: [`[${MEAL_LABEL[meal]} 메뉴 평가]`, ...lines].join('\n'), created_at: `${addDays(today, ago)}T${hhmm}:00+09:00`,
     });
   return s;
 }
