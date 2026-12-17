@@ -3,6 +3,7 @@ import back from '../assets/icons/back.svg';
 import camera from '../assets/icons/camera.svg';
 import check from '../assets/icons/check.svg';
 import checkCircle from '../assets/icons/check-circle.svg';
+import megaphone from '../assets/icons/megaphone.svg';
 import chevron from '../assets/icons/chevron.svg';
 import close from '../assets/icons/close.svg';
 import edit from '../assets/icons/edit.svg';
@@ -46,6 +47,7 @@ const ICONS = {
   tabLink: [tabLink, 22],
   tabMenu: [tabMenu, 22],
   tabNotice: [tabNotice, 22],
+  megaphone: [megaphone, 16], // 공지·안내 (꽉 찬 확성기)
   tabSoldout: [tabSoldout, 22],
   tabWeek: [tabWeek, 22],
   thumbsDown: [thumbsDown, 18],

@@ -274,7 +274,7 @@ function WeekEditor() {
                   {/* '50개 한정', '미운영'처럼 끼니 전체에 붙는 안내라 메뉴 칩 옆이 아니라 끼니 이름 줄에 (있으면 아래 안내 상자를 눌러 고친다) */}
                   {!past && !menus[meal]?.note && (
                     <button type="button" className="week-meal__note-add" aria-label={`${mealName(meal, cafeteria.meal_types)} 안내 추가`} onClick={() => setNoting(meal)}>
-                      <Icon name="tabNotice" />
+                      <Icon name="megaphone" />
                       안내 추가
                     </button>
                   )}

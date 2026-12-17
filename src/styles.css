@@ -223,14 +223,14 @@ a { color: inherit; text-decoration: none; }
 
 .section-label { font-size: 14px; font-weight: 700; color: var(--sub); line-height: 1.5; }
 
-/* 긴급 공지 박스: 왼쪽 선 대신 첫 줄 앞에 확성기 아이콘 (공지 탭과 같은 그림) */
+/* 긴급 공지 박스: 왼쪽 선 대신 첫 줄 앞에 꽉 찬 확성기 아이콘 (피그마 at-icons:megaphone) */
 .notice {
   position: relative; background: var(--surface); border-radius: 8px;
   padding: 8px 12px 8px 38px; font-size: 16px; line-height: 1.5; word-break: keep-all; text-align: left;
 }
 .notice::before {
-  content: ''; position: absolute; left: 11px; top: 9px; width: 22px; height: 22px; background: var(--brand);
-  mask: url('./assets/icons/tab-notice.svg') no-repeat center / contain; -webkit-mask: url('./assets/icons/tab-notice.svg') no-repeat center / contain;
+  content: ''; position: absolute; left: 12px; top: 11px; width: 18px; height: 18px; background: var(--brand);
+  mask: url('./assets/icons/megaphone.svg') no-repeat center / contain; -webkit-mask: url('./assets/icons/megaphone.svg') no-repeat center / contain;
 }
 .notice b { font-weight: 700; margin-right: 6px; }
 /* 식당이 적은 짧은 안내 (미운영, 50개 한정): 공지 상자 없이 글자만 */
@@ -653,7 +653,6 @@ a { color: inherit; text-decoration: none; }
 .week-meal__head { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; line-height: 1.5; }
 /* 식당 주간 식단표: 끼니 이름 줄 오른쪽 '안내 추가' (메뉴 칩과 다른 자리·아이콘) */
 .week-meal__note-add { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; min-height: 32px; font-size: 14px; font-weight: 600; color: var(--sub); }
-.week-meal__note-add .icon { width: 18px !important; height: 18px !important; }
 /* 주간 메뉴: 지금 운영 중인 끼니는 제목(끼니 이름·시간)만 초록 글씨, 오늘 끼니는 눌러서 그 끼니 화면으로.
    마우스 올림 배경은 글자보다 10px 넓게 (칸 사이 세로선과 14px 띄운다) */
 .week-meal--now .week-meal__head, .week-meal--now .week-meal__hours { color: var(--brand); }
