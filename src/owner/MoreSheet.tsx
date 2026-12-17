@@ -175,3 +175,70 @@ function PinSheet({ onClose, onDone }: { onClose: () => void; onDone: () => void
     </Sheet>
   );
 }
+
+const REQUEST_KINDS: { value: OwnerRequestKind; label: string; placeholder: string }[] = [
+  { value: 'bug', label: '오류 신고', placeholder: '어떤 화면에서 무엇이 안 되는지 적어 주세요' },
+  { value: 'feature', label: '이런 기능 필요해요', placeholder: '있으면 좋겠는 기능을 적어 주세요' },
+  { value: 'etc', label: '기타', placeholder: 'JBOB 팀에 하고 싶은 말을 적어 주세요' },
+];
+
+/** JBOB 팀에 요청하기 (POST /api/owner/requests). 디스코드와 시트로 바로 간다 */
+function RequestSheet({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+  const [kind, setKind] = useState<OwnerRequestKind>('bug');
+  const [text, setText] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const current = REQUEST_KINDS.find((k) => k.value === kind)!;
+
+  async function send() {
+    setBusy(true);
+    setError('');
+    try {
+      await api.sendOwnerRequest(kind, text.trim());
+      onDone();
+    } catch (e) {
+      setError(
+        e instanceof ApiError && e.status === 429
+          ? '오늘은 요청을 더 보낼 수 없어요. 내일 다시 보내 주세요'
+          : '보내지 못했어요. 잠시 뒤 다시 해 주세요',
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Sheet onClose={onClose}>
+      <h2 className="sheet__title">JBOB 팀에 요청하기</h2>
+      <div className="chips">
+        {REQUEST_KINDS.map((k) => (
+          <button key={k.value} type="button" className="chip" aria-pressed={k.value === kind} onClick={() => setKind(k.value)}>
+            {k.label}
+          </button>
+        ))}
+      </div>
+      <textarea
+        className="textarea"
+        style={{ height: 140, marginTop: 16 }}
+        maxLength={1000}
+        aria-label="요청 내용"
+        placeholder={current.placeholder}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+      />
+      {error && (
+        <p className="text-danger" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="actions">
+        <button type="button" className="btn btn--outline" onClick={onClose}>
+          취소
+        </button>
+        <button type="button" className="btn btn--primary" disabled={busy || !text.trim()} onClick={send}>
+          {busy ? '보내는 중' : '보내기'}
+        </button>
+      </div>
+    </Sheet>
+  );
+}
