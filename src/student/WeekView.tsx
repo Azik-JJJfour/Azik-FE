@@ -8,7 +8,7 @@ import { Jebap } from '../components/Jebap';
 import { MealIcon } from '../components/MealIcon';
 import { t, tr } from '../lib/i18n';
 import { menusOf, splitBasic, twoWeeks, useMenus } from './data';
-import { AiTranslatedNote, MenuName } from './parts';
+import { AiTranslatedNote, MenuName, SoldOutBadge } from './parts';
 
 /**
  * 넓은 화면의 세 칸. 간편식은 조식과 같은 시간이라 한 칸에 위아래로 둔다 (아침·점심·저녁).
@@ -78,9 +78,15 @@ export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
                       {[...main, ...basic].map((i) => (
                         <li key={i.id} className={basic.length ? (basic.includes(i) ? 'week-menu__basic' : 'week-menu__main') : undefined}>
                           <span className="week-menu__name">
-                            <MenuName item={i} soldOutClass="is-soldout" />
+                            {/* 품절은 식당 상세와 같은 배지를 이름 바로 옆에 */}
+                            <MenuName item={i} soldOutClass="is-soldout">
+                              {i.sold_out && (
+                                <span className="row__badge">
+                                  <SoldOutBadge />
+                                </span>
+                              )}
+                            </MenuName>
                           </span>
-                          {i.sold_out && <b>{t('품절')}</b>}
                         </li>
                       ))}
                     </ul>
