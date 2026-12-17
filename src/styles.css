@@ -864,6 +864,8 @@ a { color: inherit; text-decoration: none; }
 .week-meal__hours { flex: 1; text-align: right; font-size: 14px; font-weight: 400; color: var(--sub); }
 .week-meal__note { margin: -2px 0 6px; font-size: 12px; color: var(--muted); } /* 백두관 "식권 14:00 마감" */
 .corner-label { padding-top: 16px; }
+/* 학생 식당 상세의 교수회관 코너 이름(돌담 밥상, 돌담 국수): 메뉴 묶음 제목이라 다른 회색 소제목보다 크고 짙게 */
+.corner-label--menu { font-size: 16px; color: var(--ink); }
 
 /* R2-4 주간 식단표 */
 .week-entry {

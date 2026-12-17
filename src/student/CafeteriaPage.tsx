@@ -108,7 +108,7 @@ export default function CafeteriaPage() {
                 {meal &&
                   byCorner(meal.items).map((g) => (
                     <div key={g.corner ?? '-'}>
-                      {g.corner && <p className="section-label corner-label">{tr(g.corner, g.items[0].corner_tr)}</p>}
+                      {g.corner && <p className="section-label corner-label corner-label--menu">{tr(g.corner, g.items[0].corner_tr)}</p>}
                       {g.items.map((i) => (
                         <div key={i.id} className="row row--plain">
                           {/* 메뉴 이름 아래에 가격, 사진은 오른쪽 */}
