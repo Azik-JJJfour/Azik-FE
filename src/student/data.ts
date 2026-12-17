@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../api/client';
 import { dailyOnly } from '../api/status';
 import { addDays, isoWeekday, kstDate } from '../api/time';
-import type { Cafeteria, CafeteriaId, CafeteriaMenus, MealType, MenusQuery } from '../api/types';
+import type { Cafeteria, CafeteriaId, CafeteriaMenus, MealType, MenuItem, MenusQuery } from '../api/types';
 import type { TabDef } from '../components/ui';
 import { lang } from '../lib/i18n';
 import { keepFresh } from '../lib/refresh';
@@ -136,6 +136,17 @@ export function useMenus(query: MenusQuery) {
 }
 
 /** 하루치 메뉴에서 식당 하나 */
+/**
+ * 메인 메뉴를 앞에, 밥·김치·곁들이 국 같은 기본 반찬(basic)은 뒤로 나눈다 (각자 메뉴판 순서는 그대로).
+ * 메인과 기본 반찬이 둘 다 있을 때만 나눈다. 분류가 아직 없거나 메인을 못 찾으면 메뉴판 순서 그대로 둔다(basic 은 빈 목록).
+ * 분류 전(null)인 메뉴는 가려지지 않게 메인 쪽에 둔다
+ */
+export function splitBasic(items: MenuItem[]): { main: MenuItem[]; basic: MenuItem[] } {
+  const basic = items.filter((i) => i.basic === true);
+  const main = items.filter((i) => i.basic !== true);
+  return main.some((i) => i.basic === false) && basic.length ? { main, basic } : { main: items, basic: [] };
+}
+
 export const menusOf = (days: { cafeterias: CafeteriaMenus[] }[] | undefined, id: CafeteriaId) =>
   days?.[0]?.cafeterias.find((c) => c.id === id);
 

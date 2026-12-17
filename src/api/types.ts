@@ -73,6 +73,7 @@ export interface MenuItem {
   sold_out: SoldOut | null;
   name_tr?: string | null;
   name_roman?: string | null; // 한국어 소리대로 로마자 (김말이 → Gimmari)
+  basic?: boolean | null; // 밥·김치·곁들이 국 같은 기본 반찬이면 true, 메인이면 false, 아직 모르면 null (Azik-BE#87, AI가 정한다)
   description?: string | null; // 어떤 음식인지 한 문장 (번역할 때만)
   corner_tr?: string | null;
 }

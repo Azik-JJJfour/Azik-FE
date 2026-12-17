@@ -1248,6 +1248,11 @@ html:not(.ptr-drag) .screen__body { transition: transform 0.2s ease; }
 }
 .topbar:not(:has(.topbar__meta)) .lang-select { margin-left: auto; }
 .inline-menu__roman { font-size: 13px; color: var(--sub); }
+/* 밥·김치·곁들이 국 같은 기본 반찬: 메인 메뉴 아래 작은 회색 (홈 카드 한 줄, 식당 상세 줄, 주간 메뉴) */
+.inline-menu--basic { margin-top: 2px; font-size: 14px; color: var(--sub); }
+.row--basic .row__name { font-size: 15px; color: var(--sub); }
+.row:not(.row--basic) + .row--basic { margin-top: 8px; }
+.week-menu li.week-menu__basic { font-size: 14px; color: var(--sub); }
 .home-hero__top { display: flex; align-items: center; justify-content: space-between; }
 .menu-name__sub { display: block; font-size: 13px; color: var(--sub); line-height: 1.45; text-decoration: none; }
 .week-menu__name { min-width: 0; }

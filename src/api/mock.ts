@@ -63,6 +63,11 @@ const MOCK_TR: Record<string, [string, string, string, string?, string?]> = {
 };
 const LANG_AT: Record<ForeignLang, 0 | 1 | 2> = { en: 0, zh: 1, ja: 2 };
 const mockTr = (ko: string, lang: ForeignLang) => MOCK_TR[ko]?.[LANG_AT[lang]] ?? null;
+/** 서버(Azik-BE#87)는 AI가 정하는 기본 반찬 여부를, 가짜 데이터는 이름으로 짐작한다 (밥·김치·곁들이 국·나물). 고정 메뉴(교수회관)는 모두 메인 */
+function mockBasic(name: string, fixed: boolean): boolean {
+  if (fixed || /볶음밥|비빔밥|덮밥|국밥|찌개|탕$/.test(name)) return false;
+  return /밥$|김치|깍두기|단무지|겉절이|피클|국$|나물|무침|샐러드|요구르트|우유|주스/.test(name);
+}
 const mockDesc = (ko: string, lang: ForeignLang) => (lang === "en" ? (MOCK_TR[ko]?.[3] ?? null) : null); // 가짜 설명은 영어만
 
 // v3: 끼니별 운영 시간·메뉴 코너·사진 시각이 생겨 저장 모양이 바뀌었다
@@ -311,7 +316,7 @@ export const mockApi = {
               photo_url: photosAt(s, `${c.id}|${d}|${mt}`)[0]?.url ?? null,
               photo_uploaded_at: photosAt(s, `${c.id}|${d}|${mt}`)[0]?.at ?? null,
               items: todays.map((i) => ({
-                id: i.id, name: i.name, corner: i.corner, fixed: i.date === null,
+                id: i.id, name: i.name, corner: i.corner, fixed: i.date === null, basic: mockBasic(i.name, i.date === null),
                 sold_out: ((so) => so && p.lang ? { ...so, substitute_tr: so.substitute && mockTr(so.substitute, p.lang) } : so)(s.soldOuts[`${i.id}|${d}`] ?? null),
                 ...(p.lang && { name_tr: mockTr(i.name, p.lang), name_roman: MOCK_TR[i.name]?.[4] ?? null, description: mockDesc(i.name, p.lang), corner_tr: i.corner && mockTr(i.corner, p.lang) }),
               })),

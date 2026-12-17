@@ -7,7 +7,7 @@ import { LangPicker } from '../components/LangPicker';
 import { Footer } from '../components/Footer';
 import { MealIcon } from '../components/MealIcon';
 import { Segmented, TabBar, TopBar } from '../components/ui';
-import { isRated, menusOf, STUDENT_TABS, TODAY, useMenus } from './data';
+import { isRated, menusOf, splitBasic, STUDENT_TABS, TODAY, useMenus } from './data';
 import { fixedPhotoOf } from './fixedPhotos';
 import { t, tr } from '../lib/i18n';
 import { AiTranslatedNote, EmptyMenu, MealPhoto, MenuName, Notices, SoldOutBadge } from './parts';
@@ -112,11 +112,12 @@ export default function CafeteriaPage() {
                 </div>
                 {data && !meal?.items.length && !meal?.note && <EmptyMenu closed={statusText(c) === t('오늘 휴무')} />}
                 {meal &&
-                  byCorner(meal.items).map((g) => (
+                  byCorner(meal.items).map((g) => ({ ...g, ...splitBasic(g.items) })).map((g) => (
                     <div key={g.corner ?? '-'}>
                       {g.corner && <p className="section-label corner-label corner-label--menu">{tr(g.corner, g.items[0].corner_tr)}</p>}
-                      {g.items.map((i) => (
-                        <div key={i.id} className="row row--plain">
+                      {/* 메인 메뉴가 앞, 밥·김치 같은 기본 반찬은 뒤에 작게 (분류가 없으면 메뉴판 순서 그대로) */}
+                      {[...g.main, ...g.basic].map((i) => (
+                        <div key={i.id} className={`row row--plain${g.basic.includes(i) ? ' row--basic' : ''}`}>
                           {/* 메뉴 이름 아래에 가격, 사진은 오른쪽 */}
                           <span className="row__name">
                             <MenuName item={i} soldOutClass="row__name--soldout">
