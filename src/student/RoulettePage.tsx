@@ -2,19 +2,21 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { openOrder } from '../api/status';
 import type { Cafeteria } from '../api/types';
-import { Footer } from '../components/Footer';
 import { Jebap } from '../components/Jebap';
 import { LangPicker } from '../components/LangPicker';
 import { TabBar, TopBar } from '../components/ui';
 import { t, tr } from '../lib/i18n';
 import { STUDENT_TABS, TODAY, useMenus } from './data';
 
-/** 한 바퀴 돌리는 시간. 움직임 줄이기를 켠 기기에서는 짧게 */
+/** 움직임 줄이기를 켠 기기에서는 짧게 돈다 */
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+/** 칸 색 (진한·중간·연한 초록을 돌려 쓴다). 칸 수가 3으로 나눠 1이 남으면(4, 7칸) 마지막 칸이 첫 칸과 같은 색으로 붙어서 중간 색으로 */
+const toneOf = (i: number, n: number) => (n % 3 === 1 && n > 1 && i === n - 1 ? 2 : (i % 3) + 1);
 
 /**
- * 식당 룰렛 (홈 배너에서 들어온다): 오늘 아직 운영이 남은 식당(운영 중이거나 곧 여는 곳)만 칸에 넣고 돌린다.
- * 다 끝났으면 모든 식당으로 돌리고 그렇다고 알린다. 결과가 나오면 그 식당 오늘 메뉴로 바로 간다
+ * 식당 룰렛 (홈 배너, 더보기에서 들어온다): 오늘 아직 운영이 남은 식당(운영 중이거나 곧 여는 곳)만 칸에 넣고 돌린다.
+ * 다 끝났으면 모든 식당으로 돌리고 그렇다고 알린다. 위에 안내·결과, 가운데 룰렛판, 아래 버튼을 한 화면에 둔다
+ * (버튼은 다른 화면처럼 아래 탭 바로 위에 붙어서 폰 높이가 낮아도 가려지지 않는다)
  */
 export default function RoulettePage() {
   const data = useMenus(TODAY);
@@ -42,14 +44,33 @@ export default function RoulettePage() {
     }, reduced() ? 400 : 3200);
   }
 
-  // 칸 색은 배너 색을 돌려 쓴다
-  const gradient = list.map((_, i) => `var(--banner-${(i % 4) + 1}) ${i * seg}deg ${(i + 1) * seg}deg`).join(', ');
+  // 칸마다 색을 칠하고 칸 사이에 흰 선을 긋는다
+  const gap = list.length > 1 ? 0.8 : 0;
+  const gradient = list
+    .map((_, i) => {
+      const from = i * seg;
+      const to = (i + 1) * seg;
+      return `var(--wheel-${toneOf(i, list.length)}) ${from}deg ${to - gap}deg, var(--bg) ${to - gap}deg ${to}deg`;
+    })
+    .join(', ');
 
   return (
     <div className="screen">
       <TopBar title={t('식당 룰렛')} backTo="/" />
       <div className="screen__body roulette">
-        <p className="roulette__lead">{left.length ? t('오늘 아직 운영이 남은 식당 중에서 골라요') : t('오늘 운영은 모두 끝났어요')}</p>
+        <div className="roulette__head" aria-live="polite">
+          {picked ? (
+            <>
+              <p className="roulette__eyebrow">{t('오늘은 여기 어때요?')}</p>
+              <p className="roulette__pick">{tr(picked.name, picked.name_tr)}</p>
+            </>
+          ) : (
+            <>
+              <p className="roulette__eyebrow">{left.length ? t('오늘 아직 운영이 남은 식당 중에서 골라요') : t('오늘 운영은 모두 끝났어요')}</p>
+              <p className="roulette__pick roulette__pick--idle">{t('어디 갈지 정해 볼까요?')}</p>
+            </>
+          )}
+        </div>
         <div className="roulette__stage">
           <span className="roulette__pin" aria-hidden="true" />
           <div
@@ -58,30 +79,25 @@ export default function RoulettePage() {
             aria-hidden="true"
           >
             {list.map((c, i) => (
-              <span key={c.id} className="roulette__label" style={{ transform: `rotate(${(i + 0.5) * seg}deg)` }}>
+              <span key={c.id} className={`roulette__label roulette__label--${toneOf(i, list.length)}`} style={{ transform: `rotate(${(i + 0.5) * seg}deg)` }}>
                 {tr(c.name, c.name_tr)}
               </span>
             ))}
           </div>
           <span className="roulette__hub" aria-hidden="true">
-            <Jebap className="jebap--color" />
+            <Jebap ai className="jebap--color" />
           </span>
         </div>
-
-        <div className="roulette__result" aria-live="polite">
-          {picked && (
-            <>
-              <p className="roulette__pick">{t('{cafe} 어때요?', { cafe: tr(picked.name, picked.name_tr) })}</p>
-              <Link to={`/cafeterias/${picked.id}`} className="btn btn--primary">
-                {t('오늘 메뉴 보기')}
-              </Link>
-            </>
-          )}
-        </div>
+      </div>
+      <div className={`bottom-cta roulette__cta${picked ? ' roulette__cta--two' : ''}`}>
         <button type="button" className={`btn ${picked ? 'btn--outline' : 'btn--primary'}`} disabled={spinning || !list.length} onClick={spin}>
           {t(spinning ? '돌리는 중' : picked ? '다시 돌리기' : '돌리기')}
         </button>
-        <Footer />
+        {picked && (
+          <Link to={`/cafeterias/${picked.id}`} className="btn btn--primary">
+            {t('오늘 메뉴 보기')}
+          </Link>
+        )}
       </div>
       <TabBar tabs={STUDENT_TABS} action={<LangPicker compact />} />
     </div>
