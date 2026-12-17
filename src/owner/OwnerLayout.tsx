@@ -70,11 +70,13 @@ export default function OwnerLayout() {
     });
   }, [reload]);
 
-  // 이 화면에서 홈 화면에 추가하면 학생용 대신 로그인한 식당 아이콘이 붙게
+  // 이 화면에서 홈 화면에 추가하면 학생용 대신 로그인한 식당 아이콘이 붙게.
+  // 아이폰은 바로가기가 로그인 링크(PIN 화면)로 열리게 한다 (홈 화면 앱이 Safari 로그인 정보를 못 쓴다). 링크를 모르는 예전 로그인은 /owner 로
   const cafeteriaName = session?.cafeteria.name;
+  const slug = session?.slug;
   useEffect(() => {
-    if (cafeteriaName != null) return setOwnerHomeIcon(cafeteriaName);
-  }, [cafeteriaName]);
+    if (cafeteriaName != null) return setOwnerHomeIcon(cafeteriaName, { startUrl: isIos() && slug ? `/owner/login/${slug}` : undefined });
+  }, [cafeteriaName, slug]);
 
   if (!session) return <LoggedOut />;
 

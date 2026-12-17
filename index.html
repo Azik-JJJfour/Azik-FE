@@ -28,12 +28,35 @@
     <meta property="og:image:alt" content="JBOB 캐릭터와 '제주대 학식 메뉴와 실시간 품절 확인' 문구" />
     <meta name="twitter:card" content="summary_large_image" />
     <!-- 홈 화면에 추가할 때 쓰는 아이콘·이름. 식당 화면에서는 로그인한 식당 것으로 바꾼다 (src/lib/homeIcon.ts) -->
-    <link rel="manifest" href="/manifest.webmanifest" />
     <script>
-      // 아이폰 Safari는 처음 연 화면의 manifest를 기억해 두었다가 '홈 화면에 추가'에 쓴다. 식당 로그인 링크로 열었으면
-      // 학생용(start_url: /)이 붙지 않게 처음부터 뗀다. 그래야 바로가기가 이 로그인 링크로 열린다 (src/lib/homeIcon.ts)
-      if (/^\/owner\/login\//.test(location.pathname) && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)))
-        document.currentScript.previousElementSibling.remove();
+      // 홈 화면에 추가할 때 쓰는 앱 정보(manifest)를 건다. 학생 화면은 /manifest.webmanifest (start_url: /).
+      // 아이폰 Safari는 화면을 연 순간 걸려 있던 manifest를 쓰는 것으로 보여서(학생용을 걸었다 바로 떼도 바로가기가 학생 화면으로 열렸다),
+      // 아이폰 식당 화면에는 학생용을 아예 걸지 않고 처음부터 식당 로그인 링크(PIN 화면)로 열리는 manifest를 건다.
+      // 아이폰 홈 화면 앱은 Safari와 로그인 정보를 따로 둬서 /owner 로 열리면 들어갈 길이 없기 때문이다.
+      // 식당 이름을 알면 src/lib/homeIcon.ts 가 이름·아이콘을 넣어 다시 건다
+      (function () {
+        var link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = '/manifest.webmanifest';
+        var ua = navigator.userAgent;
+        var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+        if (ios && /^\/owner(\/|$)/.test(location.pathname)) {
+          var login = /^\/owner\/login\/[^/]+/.exec(location.pathname);
+          var start = login && login[0];
+          if (!start) {
+            try {
+              var slug = JSON.parse(localStorage.getItem('jbob-owner-session')).slug;
+              if (slug) start = '/owner/login/' + slug;
+            } catch (e) {}
+          }
+          var o = location.origin;
+          link.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify({
+            name: 'JBOB 식당용', short_name: 'JBOB 식당용', start_url: o + (start || location.pathname), scope: o + '/owner',
+            display: 'standalone', theme_color: '#15803d', background_color: '#ffffff',
+          }));
+        }
+        document.head.appendChild(link);
+      })();
     </script>
     <link rel="apple-touch-icon" href="/icons/student-180.png" />
     <meta name="apple-mobile-web-app-title" content="JBOB" />
