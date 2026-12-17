@@ -16,6 +16,7 @@ import type {
   MenusResponse,
   Notice,
   OwnerFeedback,
+  OwnerRequestKind,
   Photo,
   SoldOut,
   SoldOutResult,
@@ -516,6 +517,14 @@ export const mockApi = {
     );
   },
 
+  /** POST /api/owner/requests — 가짜 데이터에서는 받은 것처럼만 한다 (디스코드·시트에는 안 간다) */
+  async sendOwnerRequest(kind: OwnerRequestKind, content: string): Promise<{ id: number; status: 'open' }> {
+    me();
+    const text = content.trim();
+    if (!['bug', 'feature', 'etc'].includes(kind) || !text || text.length > 1000) throw new ApiError(422, '요청 내용을 확인해 주세요.');
+    return delay({ id: Date.now(), status: 'open' as const }, 300);
+  },
+  
   /** 시연을 처음 상태로 되돌린다 */
   reset() {
     memory = null;
