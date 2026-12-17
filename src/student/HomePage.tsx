@@ -72,8 +72,6 @@ export default function HomePage() {
           <h1 className="home-hero__title">{t('오늘 {part}, 어디서 먹을까요?', { part: partOfDay() })}</h1>
           <p className="home-hero__sub">{t('제주대 학생식당의 오늘 메뉴와 품절을 한눈에')}</p>
         </div>
-        {/* 배너가 맨 위(폰), 그 아래 JBOB에게 물어보기 */}
-        <HomeBanners />
         <div className="home-ask" style={{ paddingBottom: 12 }}>
           <button type="button" className="ask-entry" onClick={openChat}>
             <Icon name="message" />
@@ -81,6 +79,8 @@ export default function HomePage() {
             <span className="ask-entry__count">{t('오늘 {n}번', { n: chatRemaining() })}</span>
           </button>
         </div>
+        {/* JBOB에게 물어보기 아래에 배너 */}
+        <HomeBanners />
         {data?.error && <p className="empty">{t('메뉴를 불러오지 못했어요. 잠시 뒤 다시 열어주세요.')}</p>}
 
         {noneOpen && (
