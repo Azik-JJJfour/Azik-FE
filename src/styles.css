@@ -1296,7 +1296,12 @@ html:is(:lang(zh), :lang(ja)) * { word-break: normal !important; }
 .banner__text span { font-size: 13px; color: var(--sub); line-height: 1.4; }
 .banner__art { flex-shrink: 0; align-self: flex-end; margin-bottom: -14px; }
 .banner__art .jebap { height: 76px; }
-.banners__dots { display: flex; justify-content: center; gap: 6px; padding-top: 8px; }
+/* 앱 아이콘 그림: 카드 가운데에, 홈 화면 아이콘처럼 둥근 네모 + 살짝 그림자 */
+.banner__art--icon { align-self: center; margin-bottom: 0; }
+.banner__app-icon { display: block; width: 56px; height: 56px; border-radius: 13px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16); }
+.banners__dots { display: none; justify-content: center; gap: 6px; padding-top: 8px; }
+/* 몇 번째 배너인지 점은 넓은 화면에서만 (폰은 저절로 넘어가고 손으로 밀어 보면 돼서 굳이 없어도 된다) */
+@media (min-width: 768px) { .banners__dots { display: flex; } }
 .banners__dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--line-strong); }
 .banners__dots span.is-on { background: var(--brand); }
 
