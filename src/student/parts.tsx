@@ -48,32 +48,33 @@ export function MealPhoto({ meal, className, swipe }: { meal: Meal | undefined; 
   const at = photos[index]?.at;
   const many = photos.length > 1;
   return (
-    <>
-      <div className={`photo photo-swipe ${className}`}>
-        <div
-          ref={track}
-          className="photo-swipe__track"
-          role="group"
-          aria-label={many ? t('배식 사진 {n}장, 옆으로 밀어서 넘기기', { n: photos.length }) : t('배식 사진')}
-          onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
-        >
-          {photos.map((p, i) => (
-            <button key={p.id} type="button" className="photo-swipe__item" onClick={() => setViewing(i)}>
-              <img src={p.url} alt={many ? t('배식 사진 {i}, 크게 보기', { i: i + 1 }) : t('배식 사진, 크게 보기')} loading={i ? 'lazy' : undefined} decoding="async" />
-            </button>
-          ))}
-        </div>
-        {many && (
-          <>
-            <span className="photo-swipe__count">
-              {index + 1}/{photos.length}
-            </span>
-            <span className="photo-swipe__dots" aria-hidden="true">
-              {photos.map((p, i) => (
-                <span key={p.id} className={i === index ? 'is-on' : undefined} />
-              ))}
-            </span>
-            <PhotoArrows index={index} count={photos.length} onMove={(dir) => slide(track.current, index, dir)} />
+    <div className={`photo photo-swipe ${className}`}>
+      <div
+        ref={track}
+        className="photo-swipe__track"
+        role="group"
+        aria-label={many ? t('배식 사진 {n}장, 옆으로 밀어서 넘기기', { n: photos.length }) : t('배식 사진')}
+        onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
+      >
+        {photos.map((p, i) => (
+          <button key={p.id} type="button" className="photo-swipe__item" onClick={() => setViewing(i)}>
+            <img src={p.url} alt={many ? t('배식 사진 {i}, 크게 보기', { i: i + 1 }) : t('배식 사진, 크게 보기')} loading={i ? 'lazy' : undefined} decoding="async" />
+          </button>
+        ))}
+      </div>
+      {/* 지금 보고 있는 사진이 올라온 시각 */}
+      {at && <span className="photo__time">{t('업데이트 {time}', { time: hhmmOf(at) })}</span>}
+      {many && (
+        <>
+          <span className="photo-swipe__count">
+            {index + 1}/{photos.length}
+          </span>
+          <span className="photo-swipe__dots" aria-hidden="true">
+            {photos.map((p, i) => (
+              <span key={p.id} className={i === index ? 'is-on' : undefined} />
+            ))}
+          </span>
+          <PhotoArrows index={index} count={photos.length} onMove={(dir) => slide(track.current, index, dir)} />
         </>
       )}
       {viewing !== null && (
@@ -92,9 +93,6 @@ export function MealPhoto({ meal, className, swipe }: { meal: Meal | undefined; 
         />
       )}
     </div>
-    {/* 지금 보고 있는 사진이 올라온 시각. 사진을 가리지 않게 사진 아래에 작게 */}
-    {at && <p className="photo__time">{t('업데이트 {time}', { time: hhmmOf(at) })}</p>}
-    </>
   );
 }
 
