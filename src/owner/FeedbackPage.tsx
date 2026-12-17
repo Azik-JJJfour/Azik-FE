@@ -109,8 +109,9 @@ export default function FeedbackPage() {
               <p>운영팀이 확인한 학생 평가가 들어오는 대로 반영돼요</p>
             </div>
 
-            {/* 2. 끼니마다 한 섹션: 아쉬움이 있는 메뉴부터. 메뉴를 누르면 상세로 (의견이 적으면 뺀다) */}
-            {!few && report.meals.map((m) => (
+            {/* 2. 끼니마다 한 섹션: 아쉬움이 있는 메뉴부터. 메뉴를 누르면 상세로.
+                의견이 적으면 빼고, 최근 7일도 뺀다 (날마다 바뀐 메뉴가 쌓여 흐름을 가린다. 위 한눈에의 인기·아쉬운 메뉴로 충분하다) */}
+            {!few && range === 'today' && report.meals.map((m) => (
               <section key={m.meal ?? '-'} className="report-sec">
                 <h2 className="report-sec__title">
                   {m.meal ? mealName(m.meal, cafeteria.meal_types) : '메뉴 평가'}
