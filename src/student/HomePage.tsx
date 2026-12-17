@@ -5,6 +5,7 @@ import { dateLabel, kstDate } from '../api/time';
 import { mealWord, type Cafeteria, type CafeteriaMenus, type Meal } from '../api/types';
 import { Icon } from '../components/icons';
 import { Footer } from '../components/Footer';
+import { Jebap } from '../components/Jebap';
 import { TabBar, TopBar } from '../components/ui';
 import { LangPicker } from '../components/LangPicker';
 import { t, tr } from '../lib/i18n';
@@ -82,6 +83,8 @@ export default function HomePage() {
           <div className="empty-hero">
             <p className="empty-hero__title">{t('지금 운영 중인 식당이 없어요')}</p>
             <p className="empty-hero__sub">{nextOpening(rows.map((r) => r.c)) ?? t('오늘 운영은 모두 끝났어요')}</p>
+            {/* 오른쪽 아래에 자는 제밥이를 선에 걸쳐 상반신만 보이게. 글 흐름에서 빼서 번역해 길어진 제목도 가로 전체를 쓴다 */}
+            <Jebap sleep className="jebap--color empty-hero__jebap" />
           </div>
         )}
         <div className="cafe-list">

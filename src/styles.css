@@ -241,6 +241,7 @@ a { color: inherit; text-decoration: none; }
 .jebap__pupil { fill: var(--jebap-pupil); }
 .jebap__hat { fill: var(--jebap-hat); }
 .jebap__hat-line { fill: var(--jebap-hat-line); }
+.jebap__z { stroke: var(--jebap-spoon); }
 .detail-photo .jebap { height: 104px; }
 /* 주간 메뉴에 그날 메뉴가 없을 때: 눈 감은 요리사 제밥이 (흰 바탕이라 흰자도 흰색) */
 .empty--jebap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
@@ -585,7 +586,9 @@ a { color: inherit; text-decoration: none; }
 /* 사진 위에서도 이름이 읽히게 아래쪽을 어둡게 (사진은 맨 뒤, 어둠·이름은 그 위) */
 .menu-card:has(.menu-card__img)::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.6) 100%); }
 .menu-card:has(.menu-card__img) > :not(.menu-card__img) { z-index: 1; }
-.empty-hero { padding: 16px 0 8px; }
+.empty-hero { position: relative; padding: 16px 0; overflow: hidden; border-bottom: 1px solid var(--line); }
+/* 자는 제밥이: 오른쪽 아래 선에 걸쳐 상반신만 보이게 아랫부분을 선 밑으로 내려 자른다 (눈까지는 보이게) */
+.jebap.empty-hero__jebap { position: absolute; right: 0; bottom: -26px; height: 76px; }
 .empty-hero__title { font-size: 18px; font-weight: 700; line-height: 1.35; }
 /* 메뉴 준비 중·쉬는 날: '사진 없음' 칸과 같은 모양 (회색 제밥이 + 가운데 글자) */
 .empty-menu { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 40px 16px; text-align: center; }
@@ -595,7 +598,7 @@ a { color: inherit; text-decoration: none; }
 /* 홈 카드: 사진 칸과 같은 4:3 회색 칸 (높이는 .cafe-card 규칙) */
 .empty-menu--small { padding: 16px; border-radius: var(--radius); background: var(--surface); }
 .empty-menu--small .jebap { --jebap-cut: var(--surface); height: 64px; margin-bottom: 6px; }
-.empty-hero__sub { padding-top: 8px; font-size: 14px; color: var(--sub); line-height: 1.5; }
+.empty-hero__sub { padding: 8px 98px 0 0; font-size: 14px; color: var(--sub); line-height: 1.5; }
 
 /* S2 식당 상세 */
 .chip .badge-soldout { margin-left: 0; }
@@ -750,6 +753,7 @@ a { color: inherit; text-decoration: none; }
 /* 채팅 첫 화면의 ai 제밥이 (원래 색: 몸 브랜드색, 숟가락·눈동자 진한 색, 흰자·별 흰색) */
 .jebap.jebap--color { --jebap-cut: var(--eye-white); --jebap-eye: var(--eye-white); color: var(--brand); }
 .jebap--color .jebap__dark { fill: var(--ink); }
+.jebap--color .jebap__z { stroke: var(--ink); }
 .jebap--color .jebap__pupil { fill: var(--eye-pupil); }
 .jebap--color .jebap__hat { fill: var(--chef-hat); }
 .jebap--color .jebap__hat-line { fill: var(--chef-hat-line); }
