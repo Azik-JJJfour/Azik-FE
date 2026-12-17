@@ -29,8 +29,8 @@ import type { ForeignLang } from '../lib/i18n';
 /** [en, zh, ja, 영어 설명, 로마자] */
 const MOCK_TR: Record<string, [string, string, string, string?, string?]> = {
   교수회관: ['Faculty Hall', '教授会馆', '教授会館'],
-  '6호관': ['Dorm 6', '6号宿舍楼', '6号館（寮）'],
-  '1호관': ['Dorm 1', '1号宿舍楼', '1号館（寮）'],
+  '6호관': ['Dorm 6', '6号宿舍楼', '6号館'],
+  '1호관': ['Dorm 1', '1号宿舍楼', '1号館'],
   백두관: ['Baekdu Hall', '白头馆', '白頭館'],
   간짜장: ['Ganjjajang', '干炸酱面', 'カンチャジャン', 'Noodles with black bean sauce.', 'Ganjjajang'],
   짬뽕국: ['Jjamppong Soup', '炒码汤', 'チャンポンスープ', 'Spicy jjamppong-style soup.', 'Jjamppongguk'],

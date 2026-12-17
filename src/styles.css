@@ -1212,3 +1212,7 @@ html:not(.ptr-drag) .screen__body { transition: transform 0.2s ease; }
 .menu-name__sub { display: block; font-size: 13px; color: var(--sub); line-height: 1.45; text-decoration: none; }
 .week-menu__name { min-width: 0; }
 .ai-note { margin-top: 12px; font-size: 12px; color: var(--faint); line-height: 1.5; }
+
+/* 한국어는 낱말 중간에서 줄을 바꾸지 않게 곳곳에 keep-all 을 거는데, 띄어쓰기가 없는 중국어·일본어는
+   문장이 통째로 한 낱말이 되어 칸 밖으로 넘친다 (식당 찾아오는 길·이용 안내 등). 두 언어에서는 글자 사이에서 줄을 바꾼다 */
+html:is(:lang(zh), :lang(ja)) * { word-break: normal !important; }
