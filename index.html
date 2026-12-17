@@ -29,6 +29,12 @@
     <meta name="twitter:card" content="summary_large_image" />
     <!-- 홈 화면에 추가할 때 쓰는 아이콘·이름. 식당 화면에서는 로그인한 식당 것으로 바꾼다 (src/lib/homeIcon.ts) -->
     <link rel="manifest" href="/manifest.webmanifest" />
+    <script>
+      // 아이폰 Safari는 처음 연 화면의 manifest를 기억해 두었다가 '홈 화면에 추가'에 쓴다. 식당 로그인 링크로 열었으면
+      // 학생용(start_url: /)이 붙지 않게 처음부터 뗀다. 그래야 바로가기가 이 로그인 링크로 열린다 (src/lib/homeIcon.ts)
+      if (/^\/owner\/login\//.test(location.pathname) && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)))
+        document.currentScript.previousElementSibling.remove();
+    </script>
     <link rel="apple-touch-icon" href="/icons/student-180.png" />
     <meta name="apple-mobile-web-app-title" content="JBOB" />
   </head>
