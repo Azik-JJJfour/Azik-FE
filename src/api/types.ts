@@ -170,6 +170,9 @@ export interface SoldOutResult {
   substitute: string | null;
 }
 
+/** 식당이 JBOB 팀에 보내는 요청 종류 (POST /api/owner/requests) */
+export type OwnerRequestKind = 'bug' | 'feature' | 'etc';
+
 export interface OwnerFeedback {
   id: number;
   meal_type: MealType | null;
