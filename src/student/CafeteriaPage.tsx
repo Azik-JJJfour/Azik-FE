@@ -50,8 +50,9 @@ export default function CafeteriaPage() {
   const status = c && mealType ? mealStatusText(c, mealType) : null;
   const hours = c && mealType ? hoursOf(c, mealType) : undefined;
   const price = hours?.price_label ? tr(hours.price_label, hours.price_label_tr) : null;
-  // 메뉴가 정해진 식당(교수회관)은 메뉴마다 값이 같아서 줄마다 기본 값만 적는다 ("8,000원 (잇츠미 조합원 7,000원)" → "8,000원")
-  const itemPrice = c?.menu_fixed && price ? price.split(' (')[0] : null;
+  // 메뉴가 정해진 식당(교수회관)은 메뉴마다 값이 같아서 줄마다 기본 값만 적는다 ("8,000원 (잇츠미 조합원 7,000원)" → "8,000원").
+  // 일본어·중국어 번역은 전각 괄호 '（'를 써서 둘 다 자른다
+  const itemPrice = c?.menu_fixed && price ? price.split(/\s*[(（]/)[0] : null;
   const rated = c && mealType && isRated(c.id, mealType);
 
   return (
@@ -113,7 +114,7 @@ export default function CafeteriaPage() {
                 {meal &&
                   byCorner(meal.items).map((g) => (
                     <div key={g.corner ?? '-'}>
-                      {g.corner && <p className="section-label corner-label">{tr(g.corner, g.items[0].corner_tr)}</p>}
+                      {g.corner && <p className="section-label corner-label corner-label--menu">{tr(g.corner, g.items[0].corner_tr)}</p>}
                       {g.items.map((i) => (
                         <div key={i.id} className="row row--plain">
                           {/* 메뉴 이름 아래에 가격, 사진은 오른쪽 */}

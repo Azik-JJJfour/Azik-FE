@@ -5,7 +5,7 @@ import { dateLabel, kstDate } from '../api/time';
 import { mealWord, type Cafeteria, type CafeteriaMenus, type Meal } from '../api/types';
 import { Icon } from '../components/icons';
 import { Footer } from '../components/Footer';
-import { Jebap } from '../components/Jebap';
+import { Jebap, type JebapSign } from '../components/Jebap';
 import { TabBar, TopBar } from '../components/ui';
 import { LangPicker } from '../components/LangPicker';
 import { t, tr } from '../lib/i18n';
@@ -54,6 +54,7 @@ export default function HomePage() {
     .map((r) => ({ ...r, key: `${openOrder(r.c)}|${photoOrder(r.c, cardMeal(r.c, r.menus))}` }))
     .sort((a, b) => a.key.localeCompare(b.key));
   const noneOpen = !!data && !data.error && rows.length > 0 && !rows.some((r) => statusAt(r.c) === 'open');
+  const next = noneOpen ? nextOpening(rows.map((r) => r.c)) : null;
 
   return (
     <div className="screen">
@@ -82,9 +83,14 @@ export default function HomePage() {
         {noneOpen && (
           <div className="empty-hero">
             <p className="empty-hero__title">{t('지금 운영 중인 식당이 없어요')}</p>
-            <p className="empty-hero__sub">{nextOpening(rows.map((r) => r.c)) ?? t('오늘 운영은 모두 끝났어요')}</p>
-            {/* 오른쪽 아래에 자는 제밥이를 선에 걸쳐 상반신만 보이게. 글 흐름에서 빼서 번역해 길어진 제목도 가로 전체를 쓴다 */}
-            <Jebap sleep className="jebap--color empty-hero__jebap" />
+            <p className="empty-hero__sub">{next?.text ?? t('오늘 운영은 모두 끝났어요')}</p>
+            {/* 오른쪽 아래에 제밥이를 선에 걸쳐 상반신만 보이게. 곧 열 식당이 있으면 그 식당 간판을 든 제밥이, 오늘 다 끝났으면 자는 제밥이.
+                글 흐름에서 빼서 번역해 길어진 제목도 가로 전체를 쓴다 */}
+            {next && CAFE_SIGNS[next.c.name] ? (
+              <Jebap sign={CAFE_SIGNS[next.c.name]} className="jebap--color empty-hero__jebap empty-hero__jebap--sign" />
+            ) : (
+              <Jebap sleep className="jebap--color empty-hero__jebap" />
+            )}
           </div>
         )}
         <div className="cafe-list">
@@ -124,12 +130,15 @@ const HOME_LINKS = [
 ] as const;
 
 /** "6호관 석식이 17:00에 가장 먼저 열려요" */
-function nextOpening(list: Cafeteria[]): string | null {
+/** 식당 이름 → 그 식당 제밥이 (곧 열 식당을 알릴 때) */
+const CAFE_SIGNS: Record<string, JebapSign> = { '6호관': 'bldg6', '1호관': 'bldg1', 백두관: 'baekdu', 교수회관: 'faculty' };
+
+function nextOpening(list: Cafeteria[]): { c: Cafeteria; text: string } | null {
   const next = list
     .flatMap((c) => c.meal_types.filter((m) => mealState(c, m) === 'upcoming').map((m) => ({ c, m, open: hoursOf(c, m)!.open })))
     .sort((a, b) => a.open.localeCompare(b.open))[0];
   return next
-    ? t('{cafe} {meal}이 {time}에 가장 먼저 열려요', { cafe: tr(next.c.name, next.c.name_tr), meal: mealWord(next.m, next.c.meal_types), time: next.open })
+    ? { c: next.c, text: t('{cafe} {meal}이 {time}에 가장 먼저 열려요', { cafe: tr(next.c.name, next.c.name_tr), meal: mealWord(next.m, next.c.meal_types), time: next.open }) }
     : null;
 }
 
