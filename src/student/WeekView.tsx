@@ -7,8 +7,8 @@ import { DayStrip } from '../components/DayStrip';
 import { Jebap } from '../components/Jebap';
 import { MealIcon } from '../components/MealIcon';
 import { t, tr } from '../lib/i18n';
-import { menusOf, twoWeeks, useMenus } from './data';
-import { AiTranslatedNote, MenuName } from './parts';
+import { menusOf, splitBasic, twoWeeks, useMenus } from './data';
+import { AiTranslatedNote, MenuName, SoldOutBadge } from './parts';
 
 /**
  * 넓은 화면의 세 칸. 간편식은 조식과 같은 시간이라 한 칸에 위아래로 둔다 (아침·점심·저녁).
@@ -61,6 +61,7 @@ export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
             <div key={col[0].meal_type} className="week-col">
               {col.map((m) => {
                 const now = date === today && mealState(cafeteria, m.meal_type) === 'open';
+                const { main, basic } = splitBasic(m.items);
                 const inner = (
                   <>
                     <div className="week-meal__head">
@@ -72,13 +73,20 @@ export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
                       <p className="week-meal__note">{tr(hoursOf(cafeteria, m.meal_type, date)!.note, hoursOf(cafeteria, m.meal_type, date)!.note_tr)}</p>
                     )}
                     {m.note && <p className="meal-note">{tr(m.note, m.note_tr)}</p>}
+                    {/* 메인 메뉴가 앞에 굵게, 밥·김치 같은 기본 반찬은 뒤에 회색으로 (분류가 없으면 메뉴판 순서 그대로) */}
                     <ul className="week-menu">
-                      {m.items.map((i) => (
-                        <li key={i.id}>
+                      {[...main, ...basic].map((i) => (
+                        <li key={i.id} className={basic.length ? (basic.includes(i) ? 'week-menu__basic' : 'week-menu__main') : undefined}>
                           <span className="week-menu__name">
-                            <MenuName item={i} soldOutClass="is-soldout" />
+                            {/* 품절은 식당 상세와 같은 배지를 이름 바로 옆에 */}
+                            <MenuName item={i} soldOutClass="is-soldout">
+                              {i.sold_out && (
+                                <span className="row__badge">
+                                  <SoldOutBadge />
+                                </span>
+                              )}
+                            </MenuName>
                           </span>
-                          {i.sold_out && <b>{t('품절')}</b>}
                         </li>
                       ))}
                     </ul>

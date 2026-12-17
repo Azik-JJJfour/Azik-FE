@@ -223,14 +223,23 @@ a { color: inherit; text-decoration: none; }
 
 .section-label { font-size: 14px; font-weight: 700; color: var(--sub); line-height: 1.5; }
 
-/* 긴급 공지 박스 */
+/* 긴급 공지 박스: 왼쪽 선 대신 첫 줄 앞에 꽉 찬 확성기 아이콘 (피그마 at-icons:megaphone) */
 .notice {
-  background: var(--surface); border-left: 3px solid var(--brand); border-radius: 0 8px 8px 0;
-  padding: 8px 12px; font-size: 16px; line-height: 1.5; word-break: keep-all;
+  position: relative; background: var(--surface); border-radius: 8px;
+  padding: 8px 12px 8px 38px; font-size: 16px; line-height: 1.5; word-break: keep-all; text-align: left;
+}
+.notice::before {
+  content: ''; position: absolute; left: 12px; top: 11px; width: 18px; height: 18px; background: var(--brand);
+  mask: url('./assets/icons/megaphone.svg') no-repeat center / contain; -webkit-mask: url('./assets/icons/megaphone.svg') no-repeat center / contain;
 }
 .notice b { font-weight: 700; margin-right: 6px; }
 /* 식당이 적은 짧은 안내 (미운영, 50개 한정): 공지 상자 없이 글자만 */
 .meal-note { font-size: 15px; line-height: 1.5; color: var(--sub); word-break: keep-all; }
+/* 안내 앞 확성기: 식당 주간 식단표 안내와 같은 그림, 긴급 공지(초록)와 달리 글자색 */
+.meal-note::before {
+  content: ''; display: inline-block; width: 15px; height: 15px; margin-right: 6px; vertical-align: -2px; background: currentColor;
+  mask: url('./assets/icons/megaphone.svg') no-repeat center / contain; -webkit-mask: url('./assets/icons/megaphone.svg') no-repeat center / contain;
+}
 
 /* 사진 자리 */
 .photo {
@@ -579,6 +588,7 @@ a { color: inherit; text-decoration: none; }
 .cafe-card__closed--solid { position: relative; }
 .cafe-card__closed span { font-size: 14px; }
 .cafe-card__closed b { font-size: 20px; font-weight: 700; }
+.cafe-card__closed .icon { width: 40px !important; height: 40px !important; margin-bottom: 8px; opacity: 0.7; } /* 아래 굵은 글자보다 가볍게 */ /* 글자 위 밥그릇 (피그마 bx:bowl-rice) */
 .cafe-title { display: flex; align-items: center; gap: 8px; }
 .cafe-title__name { font-size: 18px; font-weight: 700; line-height: 1.35; }
 .cafe-title__status { font-size: 12px; font-weight: 700; line-height: 1.5; color: var(--brand); }
@@ -607,7 +617,8 @@ a { color: inherit; text-decoration: none; }
 .empty-menu__title { font-size: 14px; line-height: 1.5; color: var(--muted); }
 /* 홈 카드: 사진 칸과 같은 4:3 회색 칸 (높이는 .cafe-card 규칙) */
 .empty-menu--small { padding: 16px; border-radius: var(--radius); background: var(--surface); }
-.empty-menu--small .jebap { --jebap-cut: var(--surface); height: 64px; margin-bottom: 6px; }
+/* 모자 쓴 제밥이는 모자 자리만큼 그림이 길어서(181 대 158), '사진이 올라오지 않았어요' 제밥이(72px)와 몸 크기가 같게 82px */
+.empty-menu--small .jebap { --jebap-cut: var(--surface); height: 82px; margin-bottom: 6px; }
 .empty-hero__sub { padding: 2px 98px 0 0; font-size: 14px; color: var(--sub); line-height: 1.5; }
 
 /* S2 식당 상세 */
@@ -621,8 +632,8 @@ a { color: inherit; text-decoration: none; }
 .row__thumb { flex: 0 0 auto; width: 112px; height: 84px; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: var(--photo); cursor: zoom-in; }
 .row__price { display: block; margin-top: 4px; font-size: 15px; font-weight: 700; color: var(--ink); white-space: nowrap; }
 .row__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.row__thumb--soldout img { filter: grayscale(1); opacity: 0.5; }
-.row__badge { display: inline-flex; vertical-align: 1px; margin-left: 4px; text-decoration: none; }
+/* 품절 배지 자리를 글줄 높이(1.5em)에 맞춰 두어, 품절 메뉴 줄만 높아지지 않게 한다 */
+.row__badge { display: inline-flex; align-items: center; height: 1.5em; vertical-align: top; margin-left: 4px; text-decoration: none; }
 /* 날짜 줄: 폰에서는 한 주씩 좌우로 밀어 넘기고, 마우스로는 위쪽 화살표로 넘긴다 */
 .days__head { display: flex; align-items: center; gap: 4px; padding-top: 16px; }
 .days__label { flex: 1; display: flex; gap: 8px; font-size: 14px; font-weight: 700; line-height: 1.5; }
@@ -647,6 +658,8 @@ a { color: inherit; text-decoration: none; }
 /* 맨 마지막 끼니는 아래 선을 빼서 '메뉴가 실제와 달라요' 위 구분선과 두 줄로 겹치지 않게 (폰) */
 .week-col:last-child > .week-meal:last-child { border-bottom: 0; }
 .week-meal__head { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; line-height: 1.5; }
+/* 식당 주간 식단표: 끼니 이름 줄 오른쪽 '안내 추가' (메뉴 칩과 다른 자리·아이콘) */
+.week-meal__note-add { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; min-height: 32px; font-size: 14px; font-weight: 600; color: var(--sub); }
 /* 주간 메뉴: 지금 운영 중인 끼니는 제목(끼니 이름·시간)만 초록 글씨, 오늘 끼니는 눌러서 그 끼니 화면으로.
    마우스 올림 배경은 글자보다 10px 넓게 (칸 사이 세로선과 14px 띄운다) */
 .week-meal--now .week-meal__head, .week-meal--now .week-meal__hours { color: var(--brand); }
@@ -660,7 +673,6 @@ a { color: inherit; text-decoration: none; }
 /* 학생 주간 메뉴: 한 줄에 메뉴 하나. 품절은 이름에 취소선, 줄 끝에 빨간 '품절' */
 .week-menu { list-style: none; display: flex; flex-direction: column; gap: 4px; }
 .week-menu li { display: flex; gap: 8px; font-size: 16px; line-height: 1.5; word-break: keep-all; }
-.week-menu li > b { margin-left: auto; flex-shrink: 0; font-size: 14px; color: var(--soldout); }
 
 /* S3 메뉴 평가 */
 .rate-intro { display: flex; flex-direction: column; gap: 8px; padding-bottom: 12px; }
@@ -1235,6 +1247,16 @@ html:not(.ptr-drag) .screen__body { transition: transform 0.2s ease; }
 }
 .topbar:not(:has(.topbar__meta)) .lang-select { margin-left: auto; }
 .inline-menu__roman { font-size: 13px; color: var(--sub); }
+/* 메인 메뉴는 중간 굵기, 밥·김치·곁들이 국 같은 기본 반찬은 회색 (홈 카드 한 줄, 식당 상세 줄, 주간 메뉴).
+   끼니 제목(700)보다는 가늘게 해서 제목 > 메인 > 기본 반찬 순으로 보이게 한다.
+   글자 크기·줄 간격은 바꾸지 않는다. 굵기는 메뉴 이름에만 (읽는 법·설명은 그대로) */
+.inline-menu--main { font-weight: 500; }
+.inline-menu--main .inline-menu__roman { font-weight: 400; }
+.inline-menu--basic { color: var(--sub); }
+.row--main .row__name > span:first-child { font-weight: 500; }
+.row--basic .row__name { color: var(--sub); }
+.week-menu li.week-menu__main .week-menu__name > span:first-child { font-weight: 500; }
+.week-menu li.week-menu__basic { color: var(--sub); }
 .home-hero__top { display: flex; align-items: center; justify-content: space-between; }
 .menu-name__sub { display: block; font-size: 13px; color: var(--sub); line-height: 1.45; text-decoration: none; }
 .week-menu__name { min-width: 0; }

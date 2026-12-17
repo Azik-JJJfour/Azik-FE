@@ -19,7 +19,7 @@ export default function PrivacyPage() {
           </p>
         )}
         <p className="privacy__lead">
-          J4(이하 '운영팀')은 제주대 학생식당 메뉴 서비스 JBOB(이하 '서비스')을 운영하면서 「개인정보 보호법」 제30조에 따라 이용자의 개인정보를 어떻게
+          JJJFOUR(이하 '운영팀')는 제주대 학생식당 메뉴 서비스 JBOB(이하 '서비스')을 운영하면서 「개인정보 보호법」 제30조에 따라 이용자의 개인정보를 어떻게
           처리하는지 알리고, 이와 관련한 고충을 빠르고 원활하게 처리하기 위해 이 처리방침을 둡니다.
         </p>
 
@@ -237,7 +237,7 @@ export default function PrivacyPage() {
         <h2>12. 개인정보 보호책임자 및 문의</h2>
         <p>개인정보 처리에 관한 문의, 불만 처리, 피해 구제는 아래로 연락해 주세요. 지체 없이 답변하고 처리합니다.</p>
         <ul>
-          <li>개인정보 보호책임자: J4 (JBOB 운영팀)</li>
+          <li>개인정보 보호책임자: JJJFOUR (JBOB 운영팀)</li>
           <li>
             이메일: <a href="mailto:jbobjbob303@gmail.com">jbobjbob303@gmail.com</a>
           </li>

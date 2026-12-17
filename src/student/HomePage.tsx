@@ -166,17 +166,21 @@ function CafeCard({ c, meal }: { c: Cafeteria; meal: Meal | undefined }) {
   const open = statusAt(c) === 'open';
   const empty = !meal?.items.length && !meal?.note;
   const closed = (
-    <p className={`cafe-card__closed${empty ? ' cafe-card__closed--solid' : ''}`}>
+    <p className={`cafe-card__closed${empty || c.menu_fixed ? ' cafe-card__closed--solid' : ''}`}>
+      <Icon name="bowlRice" />
       <span>{t('지금 운영 중이 아니에요')}</span>
       <b>{nextOpenText(c)}</b>
     </p>
   );
-  // 운영 중이 아닌데 메뉴도 없으면 '메뉴 준비 중' 칸 대신 안내 상자만 (위에 덮으면 글자가 겹친다)
-  if (!open && empty) {
+  // 운영 중이 아닌데 메뉴도 없으면 '메뉴 준비 중' 칸 대신 안내 상자만 (위에 덮으면 글자가 겹친다).
+  // 교수회관 사진은 실제 배식 사진이 아니라 늘 같은 예시 사진이라, 운영 중이 아닐 때는 다른 식당(오픈 전엔 사진 없음)처럼 안내 상자만
+  if (!open && (empty || c.menu_fixed)) {
     return (
       <Link to={to} className="cafe-card">
         {closed}
         <CafeTitle c={c} open={open} />
+        {/* 교수회관은 사진만 숨기고 메뉴 이름 줄은 그대로 */}
+        {!!meal?.items.length && <InlineMenu items={meal.items} />}
         {meal && <Price c={c} meal={meal} />}
       </Link>
     );
