@@ -2,6 +2,7 @@ import { Fragment, useRef, useState, type ReactNode } from 'react';
 import { noticesOf } from '../api/status';
 import { hhmmOf } from '../api/time';
 import { mealWord, type Meal, type MenuItem, type Photo } from '../api/types';
+import { Icon } from '../components/icons';
 import { Jebap } from '../components/Jebap';
 import { lang, t, tr } from '../lib/i18n';
 import { fixedPhotoOf } from './fixedPhotos';
@@ -62,8 +63,14 @@ export function MealPhoto({ meal, className, swipe }: { meal: Meal | undefined; 
           </button>
         ))}
       </div>
-      {/* 지금 보고 있는 사진이 올라온 시각 */}
-      {at && <span className="photo__time">{t('업데이트 {time}', { time: hhmmOf(at) })}</span>}
+      {/* 지금 보고 있는 사진이 올라온 시각: 카메라 아이콘 + 시각 (화면 읽기 프로그램에는 '업데이트 16:53') */}
+      {at && (
+        <span className="photo__time">
+          <Icon name="camera" />
+          <span aria-hidden="true">{hhmmOf(at)}</span>
+          <span className="sr-only">{t('업데이트 {time}', { time: hhmmOf(at) })}</span>
+        </span>
+      )}
       {many && (
         <>
           <span className="photo-swipe__dots" aria-hidden="true">
