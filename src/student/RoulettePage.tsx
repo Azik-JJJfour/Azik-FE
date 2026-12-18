@@ -7,6 +7,7 @@ import { TabBar, TopBar } from '../components/ui';
 import { t, tr } from '../lib/i18n';
 import { STUDENT_TABS, TODAY, cafeteriaMark, useMenus } from './data';
 import { RouletteFace, type FaceMood } from './RouletteFace';
+import { RouletteParty } from './RouletteParty';
 
 /** 움직임 줄이기를 켠 기기에서는 짧게 돈다 */
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -16,6 +17,8 @@ const toneOf = (i: number, n: number) => (n % 2 === 1 && n > 1 && i === n - 1 ? 
 const SPIN_MS = 3200;
 /** 멈춘 뒤 표정: 눈을 찌부시켜 깜빡 감았다가 → 가운데를 보며 뜬다 (멈춘 뒤 언제 바꾸는지) */
 const SETTLE: [FaceMood, number][] = [['blink', 120], ['wake', 300]];
+/** 멈춘 뒤 꽃가루가 터지고 식당 제밥이가 튀어나오는 때 (눈을 깜빡 뜨는 것과 같이) */
+const PARTY_MS = 300;
 
 /**
  * 식당 룰렛 (홈 배너, 더보기에서 들어온다): 지금 운영 중인 식당만 칸에 넣고 돌린다.
@@ -33,6 +36,7 @@ export default function RoulettePage() {
   const [spinning, setSpinning] = useState(false);
   const [picked, setPicked] = useState<Cafeteria | null>(null);
   const [face, setFace] = useState<FaceMood>('idle');
+  const [party, setParty] = useState(0); // 몇 번째 축하인지 (뽑을 때마다 새로 터지게 key 로 쓴다. 0 이면 안 보인다)
   const timers = useRef<number[]>([]);
   const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms));
   const clearLater = () => {
@@ -55,11 +59,14 @@ export default function RoulettePage() {
     setSpinning(true);
     setTurn(next);
     setFace(quick ? 'idle' : 'roll'); // 도는 동안 가운데 제밥이 눈동자가 굴러간다
+    setParty(0);
     later(() => {
       setSpinning(false);
       setPicked(list[i]);
       // 멈추면 눈을 깜빡 감았다 뜬다
-      if (!quick) SETTLE.forEach(([f, ms]) => later(() => setFace(f), ms));
+      if (quick) return;
+      SETTLE.forEach(([f, ms]) => later(() => setFace(f), ms));
+      later(() => setParty((n) => n + 1), PARTY_MS); // 꽃가루와 뽑힌 식당 제밥이
     }, quick ? 400 : SPIN_MS);
   }
 
@@ -100,6 +107,7 @@ export default function RoulettePage() {
           <span className="roulette__hub" aria-hidden="true">
             <RouletteFace mood={face} rollMs={SPIN_MS} />
           </span>
+          {party > 0 && picked && <RouletteParty key={party} name={picked.name} />}
         </div>
       </div>
       <div className={`bottom-cta roulette__cta${picked ? ' roulette__cta--two' : ''}`}>

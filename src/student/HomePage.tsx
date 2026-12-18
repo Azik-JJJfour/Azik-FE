@@ -6,12 +6,12 @@ import { mealWord, type Cafeteria, type CafeteriaMenus, type Meal } from '../api
 import { Icon } from '../components/icons';
 import { Footer } from '../components/Footer';
 import { HomeBanners } from './HomeBanners';
-import { Jebap, type JebapSign } from '../components/Jebap';
+import { Jebap } from '../components/Jebap';
 import { TabBar, TopBar } from '../components/ui';
 import { LangPicker } from '../components/LangPicker';
 import { t, tr } from '../lib/i18n';
 import { primeKeyboard } from '../lib/keyboard';
-import { chatRemaining, STUDENT_TABS, TODAY, useMenus } from './data';
+import { CAFE_SIGNS, chatRemaining, STUDENT_TABS, TODAY, useMenus } from './data';
 import { EmptyMenu, InlineMenu, MealPhoto, MenuCards, Notices } from './parts';
 
 /** 카드에 보여줄 끼니: 운영 시간으로 고른 지금 끼니, 그 끼니 메뉴가 없으면 메뉴가 있는 첫 끼니 */
@@ -138,8 +138,6 @@ const HOME_LINKS = [
 ] as const;
 
 /** "6호관 석식이 17:00에 가장 먼저 열려요" */
-/** 식당 이름 → 그 식당 제밥이 (곧 열 식당을 알릴 때) */
-const CAFE_SIGNS: Record<string, JebapSign> = { '6호관': 'bldg6', '1호관': 'bldg1', 백두관: 'baekdu', 교수회관: 'faculty' };
 
 function nextOpening(list: Cafeteria[]): { c: Cafeteria; text: string } | null {
   const next = list

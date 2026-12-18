@@ -3,6 +3,7 @@ import { api } from '../api/client';
 import { dailyOnly } from '../api/status';
 import { addDays, isoWeekday, kstDate } from '../api/time';
 import type { Cafeteria, CafeteriaId, CafeteriaMenus, MealType, MenuItem, MenusQuery } from '../api/types';
+import type { JebapSign } from '../components/Jebap';
 import type { TabDef } from '../components/ui';
 import { lang } from '../lib/i18n';
 import { keepFresh } from '../lib/refresh';
@@ -141,6 +142,9 @@ export function useMenus(query: MenusQuery) {
  * 메인과 기본 반찬이 둘 다 있을 때만 나눈다. 분류가 아직 없거나 메인을 못 찾으면 메뉴판 순서 그대로 둔다(basic 은 빈 목록).
  * 분류 전(null)인 메뉴는 가려지지 않게 메인 쪽에 둔다
  */
+/** 식당 이름 → 그 식당 제밥이 (홈에서 곧 열 식당을 알릴 때, 룰렛에서 뽑혔을 때) */
+export const CAFE_SIGNS: Record<string, JebapSign> = { '6호관': 'bldg6', '1호관': 'bldg1', 백두관: 'baekdu', 교수회관: 'faculty' };
+
 /** 룰렛 칸에 크게 쓰는 식당 글자 (피그마 '룰렛 텍스트'): 6호관 → 6, 백두관 → 백, 교수회관 → 교. 언어를 바꿔도 아이콘처럼 그대로 둔다 */
 export const cafeteriaMark = (name: string) => name.match(/^\d+/)?.[0] ?? name.slice(0, 1);
 
