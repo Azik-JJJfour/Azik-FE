@@ -1427,3 +1427,10 @@ html:is(:lang(zh), :lang(ja)) * { word-break: normal !important; }
 .roulette__cta { border-top: 0; } /* 판 아래가 비어 있어서 버튼 위 구분선은 없이 */
 .roulette__cta--two { display: flex; gap: 8px; }
 .roulette__cta--two .btn { flex: 1; }
+/* 태블릿·웹: 판을 화면 높이에 맞춰 키우고(최대 480px), 버튼은 아래 끝 대신 판 바로 아래 가운데에 */
+@media screen and (min-width: 768px), screen and (hover: hover) and (pointer: fine) and (min-width: 500px) {
+  .roulette__stage { width: min(480px, 100%, calc(100dvh - 380px)); }
+  .roulette__pick { font-size: 28px; }
+  .screen:has(.tabbar) .bottom-cta.roulette__cta { position: static; display: flex; justify-content: center; padding-top: 0; }
+  .roulette__cta .btn { flex: 0 0 320px; } /* 버튼 하나든 둘이든 판 아래 같은 폭으로 */
+}
