@@ -1325,6 +1325,15 @@ html:is(:lang(zh), :lang(ja)) * { word-break: normal !important; }
 .banner-art__spark { fill: var(--ink); }
 .banner-art__white { fill: var(--eye-white); }
 .banner-art__pupil { fill: var(--eye-pupil); }
+.banner-art__ring { fill: var(--wheel-ring); }
+.banner-art__shadow { fill: rgba(0, 0, 0, 0.1); }
+.banner-art__slice1 { fill: var(--wheel-1); }
+.banner-art__slice2 { fill: var(--wheel-2); }
+.banner__illust--wheel { height: 74px; }
+.banner-art__mark1, .banner-art__mark2 { font-size: 17px; font-weight: 900; }
+.banner-art__mark1 { fill: #fff; }
+.banner-art__mark2 { fill: var(--wheel-ink); }
+.banner-art__pin { fill: var(--wheel-1); stroke: var(--wheel-ring); stroke-width: 2.5; }
 .banners__dots { display: none; justify-content: center; gap: 6px; padding-top: 8px; }
 /* 몇 번째 배너인지 점은 넓은 화면에서만 (폰은 저절로 넘어가고 손으로 밀어 보면 돼서 굳이 없어도 된다) */
 @media (min-width: 768px) { .banners__dots { display: flex; } }

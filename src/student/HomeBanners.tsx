@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { Link } from 'react-router-dom';
 import { Jebap } from '../components/Jebap';
 import { t } from '../lib/i18n';
-import { AskAgentArt } from './BannerArt';
+import { AskAgentArt, RouletteArt } from './BannerArt';
 
 interface Banner {
   to: string;
@@ -70,7 +70,7 @@ export function HomeBanners() {
     sliding.current = requestAnimationFrame(tick);
   };
   const banners: Banner[] = [
-    { to: '/roulette', title: t('어디 갈지 고민될 땐?'), sub: t('룰렛 돌려서 식당 정하기'), tone: 1, art: <Jebap className="jebap--color" /> },
+    { to: '/roulette', title: t('어디 갈지 고민될 땐?'), sub: t('룰렛 돌려서 식당 정하기'), tone: 1, art: <RouletteArt />, icon: true },
     ...(installed()
       ? []
       : [{

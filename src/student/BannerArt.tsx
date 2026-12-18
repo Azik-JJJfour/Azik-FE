@@ -32,3 +32,35 @@ export function AskAgentArt() {
     </svg>
   );
 }
+
+/**
+ * 홈 '식당 룰렛' 배너 그림: 룰렛 화면의 판을 그대로 줄인 것 (흰 테두리, 초록·흰 칸, 칸마다 식당 글자, 가운데 제밥이 얼굴, 위 초록 바늘).
+ * 색은 룰렛 화면과 같은 토큰 (--wheel-*)
+ */
+export function RouletteArt() {
+  return (
+    <svg className="banner__illust banner__illust--wheel" viewBox="0 0 100 110" aria-hidden="true">
+      <circle className="banner-art__shadow" cx="50" cy="60" r="49" />
+      <circle className="banner-art__ring" cx="50" cy="58" r="49" />
+      <path className="banner-art__slice1" d="M50 58L50.00 14.00A44 44 0 0 1 94.00 58.00Z" />
+      <path className="banner-art__slice2" d="M50 58L94.00 58.00A44 44 0 0 1 50.00 102.00Z" />
+      <path className="banner-art__slice1" d="M50 58L50.00 102.00A44 44 0 0 1 6.00 58.00Z" />
+      <path className="banner-art__slice2" d="M50 58L6.00 58.00A44 44 0 0 1 50.00 14.00Z" />
+      <text className="banner-art__mark1" x="50" y="31" textAnchor="middle" transform="rotate(45 50 58)">교</text>
+      <text className="banner-art__mark2" x="50" y="31" textAnchor="middle" transform="rotate(135 50 58)">6</text>
+      <text className="banner-art__mark1" x="50" y="31" textAnchor="middle" transform="rotate(225 50 58)">1</text>
+      <text className="banner-art__mark2" x="50" y="31" textAnchor="middle" transform="rotate(315 50 58)">백</text>
+      {/* 가운데 제밥이 얼굴 (룰렛 화면 얼굴을 1/5로) */}
+      <circle className="banner-art__ring" cx="50" cy="58" r="18" />
+      <g transform="translate(35 43) scale(0.2)">
+        <circle className="banner-art__body" cx="75" cy="75" r="75" />
+        <ellipse className="banner-art__white" cx="63.26" cy="58.37" rx="15.26" ry="19.37" />
+        <ellipse className="banner-art__white" cx="86.74" cy="59.54" rx="15.26" ry="19.37" />
+        <ellipse className="banner-art__pupil" cx="64.13" cy="57.78" rx="8.22" ry="10.57" />
+        <ellipse className="banner-art__pupil" cx="86.44" cy="58.95" rx="8.22" ry="10.57" />
+      </g>
+      {/* 바늘: 위에서 판을 가리키는 초록 물방울 */}
+      <path className="banner-art__pin" d="M50 19C50 19 41 11.5 41 6.5C41 1.6 45 -1 50 -1C55 -1 59 1.6 59 6.5C59 11.5 50 19 50 19Z" transform="translate(0 2)" />
+    </svg>
+  );
+}
