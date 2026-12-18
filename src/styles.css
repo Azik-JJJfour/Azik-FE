@@ -19,6 +19,23 @@
   --danger-fill: #b42318; /* 흰 글자를 얹는 빨간 칸 */
   --canvas: #eeeeec; /* 넓은 화면에서 본문 바깥 */
   --glass: rgba(255, 255, 255, 0.92); /* 웹 위쪽 메뉴 (뒤가 비친다) */
+  /* 홈 배너·룰렛 칸 배경 (카드마다 달라야 다른 배너인 줄 안다) */
+  --banner-1: #e8f5ec;
+  --banner-2: #fdf3d6;
+  --banner-3: #e6effb;
+  --banner-4: #fbe8e2;
+  /* 룰렛 칸 (진한·중간·연한 초록) */
+  --wheel-1: #15803d; /* 룰렛 초록 칸 */
+  --wheel-2: #f2f9f4; /* 룰렛 흰 칸 (테두리 흰색과 구분되게 아주 옅은 초록) */
+  --wheel-3: #6dbb8a; /* 칸 수가 홀수일 때 마지막 칸 */
+  --wheel-ring: #ffffff; /* 룰렛 두꺼운 테두리 */
+  --wheel-ink: #15803d; /* 흰 칸 글자 */
+  /* 룰렛 결과 꽃가루 (다크모드에서도 그대로) */
+  --confetti-1: #22a559;
+  --confetti-2: #f6c343;
+  --confetti-3: #ff7fa3;
+  --confetti-4: #5aa5ff;
+  --confetti-5: #8fdc6b;
   --eye-white: #ffffff; /* 제밥이 흰자·눈동자는 다크모드에서도 그대로 */
   --eye-pupil: #111111;
   --chef-hat: #e6ebee; /* 원래 색 제밥이의 요리사 모자 (피그마 원본, 다크모드에서도 그대로) */
@@ -68,6 +85,15 @@
     --bg: #141513;
     --canvas: #0b0c0b;
     --glass: rgba(20, 21, 19, 0.92);
+    --banner-1: #173022;
+    --banner-2: #2f2914;
+    --banner-3: #172435;
+    --banner-4: #35201b;
+    --wheel-1: #2f9a5c;
+    --wheel-2: #e6f3ea;
+    --wheel-3: #5aa877;
+    --wheel-ring: #f4f4f4;
+    --wheel-ink: #1d7a42;
     --jebap-body: #5b6057;
     --jebap-hat: #767b71;
     --jebap-hat-line: #5b6057;
@@ -93,6 +119,15 @@
   --bg: #141513;
   --canvas: #0b0c0b;
   --glass: rgba(20, 21, 19, 0.92);
+  --banner-1: #173022;
+  --banner-2: #2f2914;
+  --banner-3: #172435;
+  --banner-4: #35201b;
+  --wheel-1: #2f9a5c;
+  --wheel-2: #e6f3ea;
+  --wheel-3: #5aa877;
+  --wheel-ring: #f4f4f4;
+  --wheel-ink: #1d7a42;
   --jebap-body: #5b6057;
   --jebap-hat: #767b71;
   --jebap-hat-line: #5b6057;
@@ -156,6 +191,7 @@ a { color: inherit; text-decoration: none; }
   padding: 12px 0 4px; font-size: 12px; line-height: 1.5; color: var(--muted);
 }
 .tabbar__item[aria-current='page'] { color: var(--ink); font-weight: 700; }
+.tabbar__item .icon { width: 22px !important; height: 22px !important; } /* 더보기(24)도 다른 탭(22)과 같은 크기로 맞춰 글자 줄이 어긋나지 않게 */
 .tabbar__brand { display: none; }
 
 /* 하단 고정 버튼 */
@@ -235,11 +271,6 @@ a { color: inherit; text-decoration: none; }
 .notice b { font-weight: 700; margin-right: 6px; }
 /* 식당이 적은 짧은 안내 (미운영, 50개 한정): 공지 상자 없이 글자만 */
 .meal-note { font-size: 15px; line-height: 1.5; color: var(--sub); word-break: keep-all; }
-/* 안내 앞 확성기: 식당 주간 식단표 안내와 같은 그림, 긴급 공지(초록)와 달리 글자색 */
-.meal-note::before {
-  content: ''; display: inline-block; width: 15px; height: 15px; margin-right: 6px; vertical-align: -2px; background: currentColor;
-  mask: url('./assets/icons/megaphone.svg') no-repeat center / contain; -webkit-mask: url('./assets/icons/megaphone.svg') no-repeat center / contain;
-}
 
 /* 사진 자리 */
 .photo {
@@ -568,6 +599,9 @@ a { color: inherit; text-decoration: none; }
 .ask-entry__count { font-size: 12px; font-weight: 700; color: var(--muted); }
 /* 폰: 카드 사이에 선 없이 간격으로만 나눈다 */
 .cafe-card { display: flex; flex-direction: column; gap: 12px; padding: 16px 0; }
+/* 식당 이름 바로 아래 줄(공지·메뉴)은 6px, 메인 메뉴 줄과 기본 반찬 줄 사이는 4px로 붙여 한 묶음으로 */
+.cafe-card .cafe-title + * { margin-top: -6px; }
+.cafe-card .inline-menu + .inline-menu--basic { margin-top: -8px; }
 /* 홈 카드 위쪽(배식 사진, 교수회관 메뉴 카드, 메뉴 준비 중, 사진 없음, 운영 안 함 안내)은 모두 같은 높이: 카드 폭의 4:3 */
 .cafe-card { container-type: inline-size; --media-h: calc(100cqw * 3 / 4); }
 .cafe-card .photo.cafe-card__photo, .cafe-card .menu-card, .cafe-card .empty-menu--small, .cafe-card__closed--solid { height: var(--media-h); }
@@ -1273,3 +1307,123 @@ html:not(.ptr-drag) .screen__body { transition: transform 0.2s ease; }
 /* 한국어는 낱말 중간에서 줄을 바꾸지 않게 곳곳에 keep-all 을 거는데, 띄어쓰기가 없는 중국어·일본어는
    문장이 통째로 한 낱말이 되어 칸 밖으로 넘친다 (식당 찾아오는 길·이용 안내 등). 두 언어에서는 글자 사이에서 줄을 바꾼다 */
 html:is(:lang(zh), :lang(ja)) * { word-break: normal !important; }
+
+/* 홈 배너: 옆으로 밀어 넘기는 얇은 카드. 왼쪽 글, 오른쪽 제밥이(아래가 카드 밖으로 잘린다) */
+.banners { padding-bottom: 12px; }
+.banners__track { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.banners__track::-webkit-scrollbar { display: none; }
+.banner {
+  position: relative; flex: 0 0 100%; scroll-snap-align: start; display: flex; align-items: center; gap: 12px;
+  height: 84px; padding: 0 16px; border-radius: var(--radius); overflow: hidden; color: var(--ink);
+}
+.banner--1 { background: var(--banner-1); }
+.banner--2 { background: var(--banner-2); }
+.banner--3 { background: var(--banner-3); }
+.banner--4 { background: var(--banner-4); }
+.banner__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.banner__text b { font-size: 16px; font-weight: 700; line-height: 1.4; }
+.banner__text span { font-size: 13px; color: var(--sub); line-height: 1.4; }
+.banner__art { flex-shrink: 0; align-self: flex-end; margin-bottom: -14px; }
+.banner__art .jebap { height: 76px; }
+/* 앱 아이콘 그림: 카드 가운데에, 홈 화면 아이콘처럼 둥근 네모 + 살짝 그림자 */
+.banner__art--icon { align-self: center; margin-bottom: 0; }
+.banner__app-icon { display: block; width: 56px; height: 56px; border-radius: 13px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16); }
+/* 피그마에서 그린 배너 그림 (말풍선 제밥이 등): 카드 안에 다 보이게 가운데에 */
+.banner__illust { display: block; height: 64px; width: auto; }
+.banner-art__body { fill: var(--brand); }
+.banner-art__spark { fill: var(--ink); }
+.banner-art__white { fill: var(--eye-white); }
+.banner-art__pupil { fill: var(--eye-pupil); }
+.banner-art__ring { fill: var(--wheel-ring); }
+.banner-art__shadow { fill: rgba(0, 0, 0, 0.1); }
+.banner-art__slice1 { fill: var(--wheel-1); }
+.banner-art__slice2 { fill: var(--wheel-2); }
+.banner__illust--wheel { height: 112px; margin: 0 -6px -18px 0; } /* 룰렛판은 위쪽만 보이게 아래를 카드 밖으로 */
+.banner-art__mark1, .banner-art__mark2 { font-size: 17px; font-weight: 900; }
+.banner-art__mark1 { fill: #fff; }
+.banner-art__mark2 { fill: var(--wheel-ink); }
+.banner-art__pin { fill: var(--wheel-1); stroke: var(--wheel-ring); stroke-width: 2.5; }
+.banners__dots { display: none; justify-content: center; gap: 6px; padding-top: 8px; }
+/* 몇 번째 배너인지 점은 넓은 화면에서만 (폰은 저절로 넘어가고 손으로 밀어 보면 돼서 굳이 없어도 된다) */
+@media (min-width: 768px) { .banners__dots { display: flex; } }
+.banners__dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--line-strong); }
+.banners__dots span.is-on { background: var(--brand); }
+
+/* 식당 룰렛: 위 안내·결과, 가운데 판, 아래 고정 버튼. 판 크기는 화면 높이에 맞춰 줄어 한 화면에 다 들어간다 */
+.roulette { display: flex; flex-direction: column; align-items: center; gap: 20px; padding-bottom: 24px; overflow-x: clip; /* 결과 꽃가루가 옆으로 나가도 가로 스크롤이 생기지 않게 */ }
+.roulette__head { min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding-top: 8px; text-align: center; }
+.roulette__eyebrow { font-size: 14px; color: var(--sub); line-height: 1.5; }
+.roulette__pick { font-size: 24px; font-weight: 700; line-height: 1.35; color: var(--brand); }
+.roulette__pick--idle { color: var(--ink); }
+.roulette__stage { position: relative; width: min(300px, 76vw, calc(100dvh - 420px)); min-width: 200px; aspect-ratio: 1; container-type: inline-size; }
+/* 판: 두꺼운 흰 테두리 안에 초록·흰 칸이 번갈아 (흰 배경에서도 판 모양이 보이게 바깥에 옅은 선과 그림자) */
+.roulette__wheel {
+  position: absolute; inset: 0; border-radius: 50%; overflow: hidden; /* 돌린 글자 칸이 판 밖으로 나가 스크롤이 생기지 않게 */
+  border: 4.5cqw solid var(--wheel-ring);
+  box-shadow: 0 0 0 1px var(--line), 0 10px 28px rgba(0, 0, 0, 0.14);
+  transition: transform 3.2s cubic-bezier(0.17, 0.67, 0.2, 1);
+}
+.roulette__wheel--quick { transition-duration: 0.4s; }
+/* 칸 글자: 바깥쪽에 크게 식당 글자(6, 1, 백, 교), 그 아래 작게 식당 이름 */
+.roulette__label {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding-top: 4.5cqw;
+  white-space: nowrap; pointer-events: none;
+}
+.roulette__mark { font-size: 12cqw; font-weight: 900; line-height: 1; }
+.roulette__name { margin-top: 1cqw; font-size: 4.6cqw; font-weight: 700; line-height: 1.2; }
+.roulette__label--1, .roulette__label--3 { color: #fff; }
+.roulette__label--2 { color: var(--wheel-ink); }
+/* 바늘: 위에서 판을 가리키는 초록 물방울 (흰 테두리) */
+.roulette__pin {
+  position: absolute; z-index: 2; top: -12px; left: 50%; width: 30px; height: 30px; margin-left: -15px;
+  border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--wheel-1);
+  box-shadow: 0 0 0 3px var(--wheel-ring), 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+.roulette__hub {
+  position: absolute; z-index: 1; left: 50%; top: 50%; width: 32%; aspect-ratio: 1; transform: translate(-50%, -50%);
+  border-radius: 50%; background: var(--wheel-ring); box-shadow: 0 0 0 4px var(--wheel-ring), 0 2px 10px rgba(0, 0, 0, 0.2);
+  display: grid; place-items: center; overflow: hidden;
+}
+/* 가운데 제밥이 얼굴 (피그마 '룰렛'): 원래 색 제밥이와 같은 색 토큰 */
+.roulette-face { display: block; width: 100%; height: 100%; }
+.roulette-face__body { fill: var(--brand); }
+.roulette-face__white { fill: var(--eye-white); }
+.roulette-face__pupil { fill: var(--eye-pupil); }
+/* 판이 멈추면 눈을 위아래로 찌부시켜 깜빡 감았다가(blink) 가운데를 보며 뜬다(wake) */
+.roulette-face__eyes { transform-box: fill-box; transform-origin: center; }
+.roulette-face--blink .roulette-face__eyes { animation: face-blink 0.14s cubic-bezier(0.4, 0, 1, 1) forwards; }
+@keyframes face-blink { to { transform: scaleY(0); } }
+.roulette-face--wake .roulette-face__eyes { animation: face-wake 0.24s cubic-bezier(0.2, 0, 0, 1); }
+@keyframes face-wake { from { transform: scaleY(0); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .roulette-face--blink .roulette-face__eyes, .roulette-face--wake .roulette-face__eyes { animation: none; }
+}
+/* 결과 축하: 판 가운데에서 꽃가루가 터지고 뽑힌 식당 제밥이가 통 튀어나왔다가 사라진다 */
+.roulette-party { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; pointer-events: none; }
+.roulette-party__piece {
+  position: absolute; left: 50%; top: 50%; width: 2.6cqw; height: 4cqw; margin: -2cqw 0 0 -1.3cqw; border-radius: 1px; opacity: 0;
+  animation: party-burst 1.5s cubic-bezier(0.15, 0.7, 0.3, 1) var(--delay) forwards;
+}
+.roulette-party__piece--round { width: 3cqw; height: 3cqw; border-radius: 50%; }
+@keyframes party-burst {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0) scale(0.4); }
+  55% { opacity: 1; transform: translate(calc(var(--x) * 1cqw), calc(var(--y) * 1cqw)) rotate(var(--spin)) scale(1); }
+  100% { opacity: 0; transform: translate(calc(var(--x) * 1cqw), calc(var(--y) * 1cqw + 14cqw)) rotate(calc(var(--spin) * 1.5)) scale(1); }
+}
+.roulette-party__jebap {
+  width: 58%; height: auto; animation: party-pop 2.4s ease forwards;
+  /* 초록 칸 위에서도 묻히지 않게 흰 테두리를 두른 스티커처럼 */
+  filter: drop-shadow(1.5px 0 0 var(--wheel-ring)) drop-shadow(-1.5px 0 0 var(--wheel-ring)) drop-shadow(0 1.5px 0 var(--wheel-ring)) drop-shadow(0 -1.5px 0 var(--wheel-ring)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.25));
+}
+@keyframes party-pop {
+  0% { opacity: 0; transform: translateY(12%) scale(0.2); }
+  14% { opacity: 1; transform: translateY(-4%) scale(1.12); }
+  24% { transform: translateY(0) scale(0.95); }
+  32% { transform: scale(1); }
+  82% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.85); }
+}
+/* 결과가 나오면 [다시 돌리기][오늘 메뉴 보기] 나란히 */
+.roulette__cta { border-top: 0; } /* 판 아래가 비어 있어서 버튼 위 구분선은 없이 */
+.roulette__cta--two { display: flex; gap: 8px; }
+.roulette__cta--two .btn { flex: 1; }

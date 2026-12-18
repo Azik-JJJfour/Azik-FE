@@ -131,7 +131,7 @@ function LoggedOut() {
         </div>
         {USING_MOCK && (
           <div className="demo-links">
-            <p className="section-label">시연용 링크 (가짜 데이터)</p>
+            <p className="section-label">시연용 링크 (더미 데이터)</p>
             {Object.entries(MOCK_LOGINS).map(([slug, l]) => (
               <Link key={slug} to={`/owner/login/${slug}`} className="menu-row">
                 <span>{slug}</span>
