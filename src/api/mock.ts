@@ -16,6 +16,7 @@ import type {
   MenusResponse,
   Notice,
   OwnerFeedback,
+  OwnerReport,
   OwnerRequestKind,
   Photo,
   SoldOut,
@@ -372,6 +373,11 @@ export const mockApi = {
   },
 
   /** POST /api/feedbacks — 실제 서버처럼 언제나 pending 으로 답한다 */
+  /** PUT /api/push — 더미 데이터에서는 알림을 보내지 않으니 받은 것처럼만 한다 */
+  async subscribePush(_token: string, _ids: number[]): Promise<void> {
+    await delay(null, 80);
+  },
+
   async postFeedback(body: FeedbackBody): Promise<FeedbackResult> {
     if (!body.content || body.content.length > 1000) throw new ApiError(422, '의견은 1~1000자로 써 주세요.');
     if (body.kind === 'cafeteria' && body.cafeteria_id == null) throw new ApiError(422, '식당 의견에는 cafeteria_id가 필요합니다.');
@@ -562,6 +568,45 @@ export const mockApi = {
         .feedbacks.filter((f) => f.kind === 'cafeteria' && f.cafeteria_id === id && f.status === 'accepted' && f.created_at.slice(0, 10) >= since)
         .map((f) => ({ id: f.id, meal_type: f.meal_type ?? null, content: f.content, created_at: f.created_at, shown_at: f.created_at })),
     );
+  },
+
+  /** GET /api/owner/feedbacks?from=&to= — 학생이 그 기간에 쓴 반영된 의견 */
+  async getOwnerFeedbacksBetween(from: string, to: string): Promise<OwnerFeedback[]> {
+    const id = me().id;
+    return delay(
+      load()
+        .feedbacks.filter((f) => f.kind === 'cafeteria' && f.cafeteria_id === id && f.status === 'accepted' && f.created_at.slice(0, 10) >= from && f.created_at.slice(0, 10) <= to)
+        .map((f) => ({ id: f.id, meal_type: f.meal_type ?? null, content: f.content, created_at: f.created_at })),
+    );
+  },
+
+  /** GET /api/owner/reports — 반영된 의견이 있는 날짜·끼니 (최근 60일, 최신부터) */
+  async getOwnerReports(): Promise<OwnerReport[]> {
+    const id = me().id;
+    const since = addDays(kstDate(), -59);
+    const counts = new Map<string, number>();
+    for (const f of load().feedbacks) {
+      const day = f.created_at.slice(0, 10);
+      if (f.kind === 'cafeteria' && f.cafeteria_id === id && f.status === 'accepted' && f.meal_type && day >= since) {
+        const k = `${day}|${f.meal_type}`;
+        counts.set(k, (counts.get(k) ?? 0) + 1);
+      }
+    }
+    const order = Object.keys(MEAL_LABEL);
+    return delay(
+      [...counts]
+        .map(([k, count]) => {
+          const [date, meal_type] = k.split('|');
+          return { date, meal_type: meal_type as MealType, count };
+        })
+        .sort((a, b) => b.date.localeCompare(a.date) || order.indexOf(a.meal_type) - order.indexOf(b.meal_type)),
+    );
+  },
+
+  /** PUT /api/owner/push — 더미 데이터에서는 받은 것처럼만 한다 */
+  async setOwnerPush(_token: string, _on: boolean): Promise<void> {
+    me();
+    await delay(null, 80);
   },
 
   /** POST /api/owner/requests — 더미 데이터에서는 받은 것처럼만 한다 (디스코드·시트에는 안 간다) */

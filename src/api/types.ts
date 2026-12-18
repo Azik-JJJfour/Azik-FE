@@ -182,6 +182,13 @@ export interface OwnerFeedback {
   shown_at?: string; // 식당이 처음 본 시각. 이 날짜로 '오늘' 치를 가려낸다 (예전 서버는 없음)
 }
 
+/** 리포트 보관함 한 줄: 반영된 의견이 있는 날짜·끼니 (GET /api/owner/reports) */
+export interface OwnerReport {
+  date: string;
+  meal_type: MealType;
+  count: number;
+}
+
 /** 서버가 2xx 가 아닌 응답을 주면 던진다. message 는 서버의 detail 문구 */
 export class ApiError extends Error {
   status: number;
