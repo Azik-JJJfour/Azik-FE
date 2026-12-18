@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { Link } from 'react-router-dom';
 import { Jebap } from '../components/Jebap';
 import { t } from '../lib/i18n';
+import { AskAgentArt } from './BannerArt';
 
 interface Banner {
   to: string;
@@ -81,7 +82,7 @@ export function HomeBanners() {
           art: <img className="banner__app-icon" src="/icons/student-192.png" alt="" />,
           icon: true,
         }]),
-    { to: '/claude-guide', title: t('Claude에게 학식 물어보기'), sub: t('Claude에 JBOB 연결하는 방법'), tone: 3, art: <Jebap ai className="jebap--color" /> },
+    { to: '/claude-guide', title: t('Claude에게 학식 물어보기'), sub: t('Claude에 JBOB 연결하는 방법'), tone: 3, art: <AskAgentArt />, icon: true },
     { to: '/feedback', title: t('식당에 하고 싶은 말 있나요?'), sub: t('건의는 식당에 바로 전해져요'), tone: 4, art: <Jebap sign="faculty" className="jebap--color" /> },
   ];
   const count = banners.length;

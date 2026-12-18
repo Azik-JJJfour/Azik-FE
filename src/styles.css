@@ -1307,6 +1307,12 @@ html:is(:lang(zh), :lang(ja)) * { word-break: normal !important; }
 /* 앱 아이콘 그림: 카드 가운데에, 홈 화면 아이콘처럼 둥근 네모 + 살짝 그림자 */
 .banner__art--icon { align-self: center; margin-bottom: 0; }
 .banner__app-icon { display: block; width: 56px; height: 56px; border-radius: 13px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16); }
+/* 피그마에서 그린 배너 그림 (말풍선 제밥이 등): 카드 안에 다 보이게 가운데에 */
+.banner__illust { display: block; height: 64px; width: auto; }
+.banner-art__body { fill: var(--brand); }
+.banner-art__spark { fill: var(--ink); }
+.banner-art__white { fill: var(--eye-white); }
+.banner-art__pupil { fill: var(--eye-pupil); }
 .banners__dots { display: none; justify-content: center; gap: 6px; padding-top: 8px; }
 /* 몇 번째 배너인지 점은 넓은 화면에서만 (폰은 저절로 넘어가고 손으로 밀어 보면 돼서 굳이 없어도 된다) */
 @media (min-width: 768px) { .banners__dots { display: flex; } }
