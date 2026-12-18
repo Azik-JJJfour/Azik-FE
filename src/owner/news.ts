@@ -1,7 +1,10 @@
+import { addDays, kstDate } from '../api/time';
+
 /**
  * JBOB 팀이 식당에 알리는 소식. 학생 화면이나 식당 화면이 바뀌어 사장님이 알아야 할 때 여기에 한 줄 더하고 배포한다.
  * 할 일이나 학생에게 보이는 모습이 바뀌는 것만 적는다 (너무 자주 뜨면 안 읽고 닫게 된다).
  * to: 알릴 식당 이름. 없으면 모든 식당. 최신 소식을 맨 위에 적는다
+ * 오래된 소식은 저절로 빠진다: 들어올 때 뜨는 창은 POPUP_DAYS, 더보기 목록은 LIST_DAYS 안의 것만 (기한 지난 항목은 가끔 지운다)
  */
 export interface News {
   id: string;
@@ -46,10 +49,17 @@ export const NEWS: News[] = [
   },
 ];
 
-const seenKey = (cafeteria: string) => `jbob-owner-news-seen:${cafeteria}`;
+/** 식당 화면에 들어올 때 띄우는 소식은 최근 14일 것만 (새 폰으로 처음 들어와도 지난 소식이 줄줄이 뜨지 않게) */
+const POPUP_DAYS = 14;
+/** 더보기 > JBOB 소식에는 최근 60일 것만 */
+const LIST_DAYS = 60;
 
-/** 이 식당에 알릴 소식 (최신 것부터) */
-export const newsFor = (cafeteria: string) => NEWS.filter((n) => !n.to || n.to.includes(cafeteria));
+const seenKey = (cafeteria: string) => `jbob-owner-news-seen:${cafeteria}`;
+/** 오늘을 포함해 최근 days일 안의 소식인지 */
+const within = (n: News, days: number) => n.date >= addDays(kstDate(), -(days - 1));
+
+/** 이 식당에 알릴 소식 (최신 것부터, 최근 60일) */
+export const newsFor = (cafeteria: string) => NEWS.filter((n) => (!n.to || n.to.includes(cafeteria)) && within(n, LIST_DAYS));
 
 function readSeen(cafeteria: string): string[] {
   try {
@@ -59,10 +69,10 @@ function readSeen(cafeteria: string): string[] {
   }
 }
 
-/** 이 기기에서 아직 안 본 소식 */
+/** 이 기기에서 아직 안 본 최근 14일 소식 */
 export const unseenNews = (cafeteria: string) => {
   const seen = readSeen(cafeteria);
-  return newsFor(cafeteria).filter((n) => !seen.includes(n.id));
+  return newsFor(cafeteria).filter((n) => within(n, POPUP_DAYS) && !seen.includes(n.id));
 };
 
 export function markSeen(cafeteria: string, list: News[]) {
