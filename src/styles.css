@@ -964,10 +964,17 @@ button.notice--edit { width: 100%; text-align: left; }
 .more-list .menu-row { padding: 12px 0; }
 .more-list .menu-row:last-child { border-bottom: 1px solid var(--line); }
 .more-list .menu-row small { display: block; padding-top: 2px; font-size: 14px; color: var(--sub); word-break: keep-all; }
-/* 식당 평가 고르기: 위 안내 두 줄, 아직 평가할 끼니가 없는 식당은 흐리게 */
+/* 식당 평가 고르기: 위 안내 두 줄, 식당마다 이름 아래 오늘 지난 끼니 버튼. 평가할 끼니가 없는 식당은 흐리게 */
 .rate-pick__lead { font-size: 20px; font-weight: 700; line-height: 1.4; }
-.rate-pick__sub { padding: 4px 0 12px; font-size: 14px; color: var(--sub); line-height: 1.5; }
-.rate-pick__off { color: var(--muted); }
+.rate-pick__sub { padding: 4px 0 8px; font-size: 14px; color: var(--sub); line-height: 1.5; }
+.rate-pick { list-style: none; }
+.rate-pick__row { display: flex; flex-direction: column; gap: 8px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.rate-pick__row small { font-size: 14px; color: var(--sub); }
+.rate-pick__row--off { color: var(--muted); }
+.rate-pick__name { font-size: 16px; font-weight: 700; line-height: 1.5; }
+.rate-pick__meals { display: flex; flex-wrap: wrap; gap: 8px; }
+.rate-pick .chip--done { border-color: var(--brand); color: var(--brand); }
+.rate-pick__hint { padding-top: 12px; font-size: 13px; color: var(--sub); line-height: 1.5; }
 
 /* 학생 의견 보고서 문서판: 화면에서는 숨기고, 인쇄(PDF로 저장)할 때만 화면 대신 보인다 */
 .report-doc { display: none; }
