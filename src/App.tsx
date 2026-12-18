@@ -18,6 +18,7 @@ import MorePage from './student/MorePage';
 import InstallPage from './student/InstallPage';
 import PrivacyPage from './student/PrivacyPage';
 import RatePage from './student/RatePage';
+import RatePickPage from './student/RatePickPage';
 import RoulettePage from './student/RoulettePage';
 import WeekPage from './student/WeekPage';
 import PullToRefresh from './components/PullToRefresh';
@@ -65,6 +66,7 @@ export default function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/cafeterias/:id" element={<CafeteriaPage />} />
         <Route path="/cafeterias/:id/rate" element={<RatePage />} />
+        <Route path="/rate" element={<RatePickPage />} />
         <Route path="/week" element={<WeekPage />} />
         <Route path="/roulette" element={<RoulettePage />} />
         <Route path="/feedback" element={<StudentFeedbackPage />} />
