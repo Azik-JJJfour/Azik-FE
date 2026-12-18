@@ -17,6 +17,22 @@ function on() {
   return !!ID && !location.pathname.startsWith('/owner');
 }
 
+/**
+ * 통계에 남길 현재 주소. 홈 화면에 추가한 JBOB 로 열면 주소에 유입 경로가 없어서 GA 가 (direct) / (none) 으로 센다.
+ * 그래서 홈 화면 앱으로 열렸고 주소에 utm 값이 없으면 utm_source=homescreen&utm_medium=pwa 를 붙여서 보낸다.
+ * 실제 주소창 주소는 바꾸지 않고, 이미 홈 화면에 추가해 둔 폰에도 바로 적용된다.
+ * (manifest 의 start_url 을 바꾸면 안드로이드 크롬이 다른 앱으로 볼 수 있어서 그쪽은 건드리지 않는다)
+ */
+function pageLocation() {
+  const standalone =
+    window.matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
+  const url = new URL(location.href);
+  if (!standalone || [...url.searchParams.keys()].some((k) => k.startsWith('utm_'))) return url.href;
+  url.searchParams.set('utm_source', 'homescreen');
+  url.searchParams.set('utm_medium', 'pwa');
+  return url.href;
+}
+
 function start() {
   if (started || !on()) return started;
   started = true;
@@ -32,7 +48,8 @@ function start() {
   };
   window.gtag('js', new Date());
   // 화면 이동은 직접 센다 (한 페이지 앱이라 자동으로는 첫 화면만 잡힌다)
-  window.gtag('config', ID, { send_page_view: false });
+  // page_location 도 여기서 정해 둬야 오래 쉬었다 다시 연 세션도 홈 화면 앱으로 잡힌다
+  window.gtag('config', ID, { send_page_view: false, page_location: pageLocation() });
   document.addEventListener('click', onClick, true);
   return true;
 }
@@ -62,7 +79,7 @@ function onClick(e: MouseEvent) {
 /** 화면이 바뀔 때마다 부른다 */
 export function trackPage(path: string) {
   if (!on() || !start()) return;
-  window.gtag!('event', 'page_view', { page_path: path, page_location: location.href, page_title: document.title });
+  window.gtag!('event', 'page_view', { page_path: path, page_location: pageLocation(), page_title: document.title });
 }
 
 /** 언어 바꾸기, 챗봇 질문 같은 행동을 센다. 값에는 개인 정보를 넣지 않는다 */
