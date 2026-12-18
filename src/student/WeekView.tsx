@@ -15,6 +15,7 @@ import { AiTranslatedNote, MenuName, SoldOutBadge } from './parts';
  * 백두관은 아침이 없어 정식·일품·석식이 한 칸씩이다
  */
 const COLUMNS: MealType[][] = [['simple', 'breakfast'], ['lunch'], ['lunch2'], ['dinner']];
+const MEAL_ORDER = COLUMNS.flat();
 
 /** 이번 주·다음 주(월~일) 날짜 줄과 고른 날의 끼니별 메뉴. 날짜 줄은 좌우로 밀어 주를 넘긴다 */
 export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
@@ -35,10 +36,17 @@ export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
 
   const mealsOf = (date: string) => {
     const list = menusOf(data?.days.filter((d) => d.date === date), cafeteria.id)?.meals.filter((m) => m.items.length || m.note) ?? [];
+    if (!list.length) return list;
+    const closed = (meal_type: MealType): Meal => ({ meal_type, note: '미운영', note_tr: t('미운영'), notices: [], photo_url: null, photo_uploaded_at: null, items: [] });
     // 교수회관(메뉴가 정해진 식당)은 점심만 해도 조식·중식·석식 세 칸으로 보여 주고, 조식·석식은 '미운영'
-    if (!cafeteria.menu_fixed || !list.length) return list;
-    const closed = (meal_type: 'breakfast' | 'dinner'): Meal => ({ meal_type, note: '미운영', note_tr: t('미운영'), notices: [], photo_url: null, photo_uploaded_at: null, items: [] });
-    return [closed('breakfast'), ...list, closed('dinner')].filter((m, i, all) => all.findIndex((x) => x.meal_type === m.meal_type) === i);
+    // 다른 식당도 그 요일에 하지 않는 끼니는 '미운영'으로 보여 준다 (1호관 토요일 아침·간편식 등)
+    const skipped = cafeteria.menu_fixed
+      ? (['breakfast', 'dinner'] as MealType[])
+      : cafeteria.meal_types.filter((mt) => !hoursOf(cafeteria, mt, date));
+    const shown = new Set(list.map((m) => m.meal_type));
+    return [...list, ...skipped.filter((mt) => !shown.has(mt)).map(closed)].sort(
+      (a, b) => MEAL_ORDER.indexOf(a.meal_type) - MEAL_ORDER.indexOf(b.meal_type),
+    );
   };
   const meals = mealsOf(picked);
 
