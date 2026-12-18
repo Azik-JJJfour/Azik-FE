@@ -18,15 +18,17 @@ const SPIN_MS = 3200;
 const SETTLE: [FaceMood, number][] = [['blink', 120], ['wake', 300]];
 
 /**
- * 식당 룰렛 (홈 배너, 더보기에서 들어온다): 오늘 아직 운영이 남은 식당(운영 중이거나 곧 여는 곳)만 칸에 넣고 돌린다.
- * 다 끝났으면 모든 식당으로 돌리고 그렇다고 알린다. 위에 안내·결과, 가운데 룰렛판, 아래 버튼을 한 화면에 둔다
+ * 식당 룰렛 (홈 배너, 더보기에서 들어온다): 지금 운영 중인 식당만 칸에 넣고 돌린다.
+ * 운영 중인 곳이 없으면 오늘 곧 여는 식당으로, 그것도 없으면(오늘 다 끝났으면) 모든 식당으로 돌리고 그렇다고 알린다. 위에 안내·결과, 가운데 룰렛판, 아래 버튼을 한 화면에 둔다
  * (버튼은 다른 화면처럼 아래 탭 바로 위에 붙어서 폰 높이가 낮아도 가려지지 않는다)
  */
 export default function RoulettePage() {
   const data = useMenus(TODAY);
   const all = data?.cafeterias ?? [];
-  const left = all.filter((c) => openOrder(c) !== '2');
-  const list: Cafeteria[] = left.length ? left : all;
+  const openNow = all.filter((c) => openOrder(c) === '0');
+  const soon = all.filter((c) => openOrder(c).startsWith('1'));
+  const list: Cafeteria[] = openNow.length ? openNow : soon.length ? soon : all;
+  const scope = openNow.length ? '지금 운영 중인 식당 중에서 골라요' : soon.length ? '오늘 곧 여는 식당 중에서 골라요' : '오늘 운영은 모두 끝났어요';
   const [turn, setTurn] = useState(0); // 지금까지 돈 각도 (계속 더해야 매번 같은 방향으로 돈다)
   const [spinning, setSpinning] = useState(false);
   const [picked, setPicked] = useState<Cafeteria | null>(null);
@@ -76,7 +78,7 @@ export default function RoulettePage() {
             </>
           ) : (
             <>
-              <p className="roulette__eyebrow">{left.length ? t('오늘 아직 운영이 남은 식당 중에서 골라요') : t('오늘 운영은 모두 끝났어요')}</p>
+              <p className="roulette__eyebrow">{t(scope)}</p>
               <p className="roulette__pick roulette__pick--idle">{t('어디 갈지 정해 볼까요?')}</p>
             </>
           )}
