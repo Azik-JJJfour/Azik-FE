@@ -31,7 +31,8 @@ export default function RoulettePage() {
   const openNow = all.filter((c) => openOrder(c) === '0');
   const soon = all.filter((c) => openOrder(c).startsWith('1'));
   const list: Cafeteria[] = openNow.length ? openNow : soon.length ? soon : all;
-  const scope = openNow.length ? '지금 운영 중인 식당 중에서 골라요' : soon.length ? '오늘 곧 여는 식당 중에서 골라요' : '오늘 운영은 모두 끝났어요';
+  // 아래 큰 글씨(어디 갈지 정해 볼까요?)와 이어서 한 문장으로 읽힌다
+  const scope = openNow.length ? '지금 운영 중인 식당 중에서' : soon.length ? '오늘 곧 여는 식당 중에서' : '오늘 운영은 모두 끝났어요';
   const [turn, setTurn] = useState(0); // 지금까지 돈 각도 (계속 더해야 매번 같은 방향으로 돈다)
   const [spinning, setSpinning] = useState(false);
   const [picked, setPicked] = useState<Cafeteria | null>(null);
