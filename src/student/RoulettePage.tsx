@@ -37,6 +37,7 @@ export default function RoulettePage() {
   const [picked, setPicked] = useState<Cafeteria | null>(null);
   const [face, setFace] = useState<FaceMood>('idle');
   const [party, setParty] = useState(0); // 몇 번째 축하인지 (뽑을 때마다 새로 터지게 key 로 쓴다. 0 이면 안 보인다)
+  const last = useRef<number | null>(null); // 지난번에 뽑힌 식당 id
   const timers = useRef<number[]>([]);
   const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms));
   const clearLater = () => {
@@ -48,7 +49,10 @@ export default function RoulettePage() {
 
   function spin() {
     if (spinning || !list.length) return;
-    const i = Math.floor(Math.random() * list.length);
+    // 같은 식당이 연달아 나오면 고장 난 것처럼 보여서, 칸이 둘 이상이면 지난번 식당은 빼고 나머지에서 똑같은 확률로 뽑는다
+    const pool = list.map((_, k) => k).filter((k) => list.length < 2 || list[k].id !== last.current);
+    const i = pool[Math.floor(Math.random() * pool.length)];
+    last.current = list[i].id;
     // 바늘은 위(0도)에 있다. i번째 칸 가운데가 위로 오게 돌린다 (칸 안에서 조금씩 흔들어 매번 같은 자리에 서지 않게)
     const wobble = (Math.random() - 0.5) * seg * 0.6;
     const target = 360 - (i + 0.5) * seg + wobble;
