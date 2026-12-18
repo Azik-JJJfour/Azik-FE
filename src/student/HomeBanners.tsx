@@ -27,7 +27,7 @@ const installed = () => {
 /** 자동으로 다음 배너로 넘기는 간격, 넘어가는 데 걸리는 시간, 손으로 만진 뒤 다시 자동으로 넘기기까지 기다리는 시간 */
 const AUTO_MS = 5000;
 const SLIDE_MS = 600;
-const HOLD_MS = 6000;
+const HOLD_MS = 2000;
 
 /** 배너 한 장이 차지하는 폭 (카드 사이 간격까지) */
 const step = (el: HTMLElement) => {
@@ -38,7 +38,7 @@ const step = (el: HTMLElement) => {
 /**
  * 홈 맨 위 배너. 5초마다 다음 배너로 부드럽게(0.6초) 넘어가고, 마지막 다음에는 되감지 않고 같은 방향으로 넘어가며 처음 배너가 나온다.
  * 손으로 처음에서 왼쪽으로 밀면 마지막 배너가 나온다 (앞뒤에 복사본을 붙여 두고, 복사본에 닿는 순간 눈에 띄지 않게 진짜 자리로 옮긴다). 넓은 화면은 아래 점으로 몇 번째인지 보여 준다.
- * 손으로 밀거나 누르면 멈췄다가 6초 동안 안 만지면 다시 자동으로 넘긴다. 화면이 안 보이거나 움직임 줄이기를 켰으면 자동으로 넘기지 않는다.
+ * 손으로 밀거나 누르면 멈췄다가 2초 동안 안 만지면 다시 자동으로 넘긴다 (화면을 위아래로 내리다 배너를 스쳐도 만진 것으로 쳐서, 길면 늘 멈춰 있다). 화면이 안 보이거나 움직임 줄이기를 켰으면 자동으로 넘기지 않는다.
  * 그림은 우선 제밥이로 두고, 피그마 일러스트가 생기면 art 만 바꾼다
  */
 export function HomeBanners() {
@@ -64,8 +64,17 @@ export function HomeBanners() {
       const p = Math.min((time - start) / SLIDE_MS, 1);
       const eased = 1 - (1 - p) ** 4; // 빠르게 출발해 부드럽게 감속 (손으로 툭 민 것처럼)
       el.scrollLeft = from + (left - from) * eased;
-      if (p < 1) sliding.current = requestAnimationFrame(tick);
-      else el.style.scrollSnapType = '';
+      if (p < 1) {
+        sliding.current = requestAnimationFrame(tick);
+        return;
+      }
+      // 칸 맞춤을 다시 켜면 iOS 사파리는 넘기기 전 칸으로 되돌아갈 수 있어서, 켠 뒤 두 번 더 제자리를 맞춘다
+      el.style.scrollSnapType = '';
+      el.scrollLeft = left;
+      sliding.current = requestAnimationFrame(() => {
+        el.scrollLeft = left;
+        sliding.current = requestAnimationFrame(() => (el.scrollLeft = left));
+      });
     };
     sliding.current = requestAnimationFrame(tick);
   };
