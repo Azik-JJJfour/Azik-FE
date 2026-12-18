@@ -16,6 +16,13 @@ export interface News {
 
 export const NEWS: News[] = [
   {
+    id: '2026-12-18-owner-request',
+    date: '2026-12-18',
+    title: 'JBOB 팀에 바로 건의할 수 있어요',
+    body: '오른쪽 위 더보기(⋯) > JBOB 팀에 요청하기에서 오류 신고, 필요한 기능, 그 밖의 건의를 보내 주세요. 보내 주신 내용은 JBOB 팀이 바로 확인하고 처리할게요.',
+  },
+  
+  {
     id: '2026-12-18-feedback-week',
     date: '2026-12-18',
     title: '학생 의견을 최근 7일로 묶어 볼 수 있어요',
