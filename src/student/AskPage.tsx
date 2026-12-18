@@ -122,12 +122,14 @@ export default function AskPage() {
     const place = (height: number) => {
       root.setProperty('--vv-top', `${vv.offsetTop}px`);
       root.setProperty('--vv-height', `${height}px`);
+      document.documentElement.dataset.keyboard = ''; // 키보드가 홈 표시줄을 가리니 입력칸 아래 홈 표시줄 여백을 뺀다 (styles.css)
     };
     // 키보드가 없으면 다른 화면과 같은 높이(100dvh)를 쓴다. 보이는 영역 높이는 브라우저 툴바·홈 표시줄 때문에
     // 100dvh 와 조금 달라서, 늘 맞추면 채팅 탭으로 넘어올 때 아래 탭이 살짝 올라가 보였다
     const unplace = () => {
       root.removeProperty('--vv-top');
       root.removeProperty('--vv-height');
+      delete document.documentElement.dataset.keyboard;
     };
     const keyboardOpen = () => window.innerHeight - vv.height > 120;
     const fit = () => {

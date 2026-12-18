@@ -853,7 +853,9 @@ a { color: inherit; text-decoration: none; }
 .ask-dock__guide { height: auto; padding: 8px 0 10px; font-size: 13px; background: var(--bg); }
 @media (hover: none) and (pointer: coarse) {
   .ask-dock:focus-within > .tabbar { display: none; }
-  .ask-dock:focus-within > .bottom-cta { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  /* 아래 탭이 숨으면 홈 표시줄 자리를 비운다. 키보드가 올라와 있으면(data-keyboard) 홈 표시줄이 가려지는데
+     iOS는 safe-area-inset-bottom 을 그대로 34px로 알려 줘서, 그만큼 입력칸이 키보드 위에 떠 보였다 */
+  :root:not([data-keyboard]) .ask-dock:focus-within > .bottom-cta { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
   /* 채팅 화면은 보이는 영역(키보드 위)에 딱 맞춰 고정한다. 대화는 본문 칸 안에서만 스크롤되고, 입력칸은 키보드 바로 위에 붙는다 */
   .screen:has(.ask-dock) { position: fixed; left: 0; right: 0; top: var(--vv-top, 0px); height: var(--vv-height, 100dvh); min-height: 0; }
   .screen:has(.ask-dock) > .screen__body { overscroll-behavior: contain; }
