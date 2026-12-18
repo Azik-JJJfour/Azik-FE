@@ -526,6 +526,9 @@ a { color: inherit; text-decoration: none; }
    좋은 결과는 브랜드 초록, 아쉬운 결과는 회색 (빨강은 품절에만 쓴다). 색만으로 구분하지 않게 아이콘·글자를 같이 쓴다 */
 .report { display: flex; flex-direction: column; font-variant-numeric: tabular-nums; }
 /* 날짜·인원·의견 수: 가운뎃점 대신 간격으로 나눈다 */
+/* 학생 의견 보고서 기간 [오늘 | 최근 7일], 의견이 적을 때 안내 */
+.report-range { padding: 8px 0 16px; }
+.report-few { padding: 12px 14px; border-radius: var(--radius); background: var(--surface); font-size: 14px; line-height: 1.6; color: var(--sub); }
 .report-head__meta { display: flex; flex-wrap: wrap; gap: 2px 12px; padding-top: 6px; font-size: 14px; color: var(--ink); line-height: 1.5; }
 .report-head__meta span + span { color: var(--sub); }
 /* 섹션(끼니, 학생 리뷰 …) 사이는 상자 없이 제목·여백·얇은 선으로만 나눈다 */
@@ -552,6 +555,11 @@ a { color: inherit; text-decoration: none; }
 .report-items { display: flex; flex-direction: column; gap: 14px; padding-top: 16px; }
 /* '오늘 한눈에': 끼니마다 인기 메뉴·아쉬운 메뉴 한 줄씩 (아래 메뉴 줄과 같은 모양) */
 .glance { padding-top: 4px; }
+/* 학생 의견 최근 7일: 자주 나온 아쉬움(이유 칩), 다시 내면 좋을 메뉴 / 손볼 메뉴 */
+.week-glance { display: flex; flex-direction: column; gap: 12px; padding-top: 18px; }
+.wishes.week-reasons { padding-top: 0; }
+.week-reasons .wish { background: var(--surface); color: var(--ink); }
+.score__meal { margin-left: 6px; font-size: 13px; font-weight: 400; color: var(--sub); }
 .glance__meal { display: flex; flex-direction: column; gap: 12px; padding-top: 18px; }
 .glance__head { font-size: 14px; font-weight: 700; color: var(--sub); line-height: 1.5; }
 .glance__label { flex-shrink: 0; width: 76px; font-size: 13px; font-weight: 700; color: var(--sub); }

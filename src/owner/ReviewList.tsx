@@ -21,10 +21,11 @@ const MEAL_ORDER: (MealType | null)[] = ['simple', 'breakfast', 'lunch', 'lunch2
  * 필터: 끼니 칩(하나 고르기)과 그 오른쪽 '글 리뷰' 체크 (켜면 한 줄 의견·기타 의견이 있는 리뷰만, 기본으로 켜짐).
  * focus 를 주면 그 메뉴 평가를 카드 맨 앞에 두고 굵게 보여준다 (메뉴 상세에서)
  */
-export default function ReviewList({ reviews, focus }: { reviews: Review[]; focus?: string }) {
+export default function ReviewList({ reviews, focus, showAll }: { reviews: Review[]; focus?: string; showAll?: boolean }) {
   const { cafeteria } = useOwner();
   const [meal, setMeal] = useState<MealType | null | 'all'>('all');
-  const [onlyText, setOnlyText] = useState(reviews.some(hasText));
+  // showAll: 의견이 적을 때는 글 없이 좋아요·아쉬워요만 누른 평가도 소중해서 처음부터 다 보여 준다
+  const [onlyText, setOnlyText] = useState(!showAll && reviews.some(hasText));
   const [shown, setShown] = useState(PAGE);
   if (!reviews.length) return null;
 

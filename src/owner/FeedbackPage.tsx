@@ -1,17 +1,17 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { dateLabel, kstDate } from '../api/time';
+import { addDays, dateLabel, kstDate } from '../api/time';
 import { mealName } from '../api/types';
 import { Icon } from '../components/icons';
 import { usePullRefresh } from '../lib/refresh';
-import { useSnackbar } from '../components/ui';
+import { Segmented, useSnackbar } from '../components/ui';
 import { useOwner } from './context';
-import { num, type ItemScore, type MealReport } from './feedbackReport';
+import { MIN_FOR_RATIO, num, type ItemScore, type MealReport, type Report } from './feedbackReport';
 import { OwnerTopBar } from './MoreSheet';
 import { OwnerFoot } from './OwnerLayout';
 import ReportDoc from './ReportDoc';
 import ReviewList from './ReviewList';
-import { menuPath, useFeedbacks } from './useFeedbacks';
+import { menuPath, useFeedbacks, WEEK_DAYS, type Range } from './useFeedbacks';
 
 /** "2026-12-13" → "12월 13일 (일)" */
 function longDate(date: string): string {
@@ -30,15 +30,21 @@ function savePdf(cafeteriaName: string) {
   window.print();
 }
 
+/** 고른 기간 "12월 18일 (금)" 또는 "12월 12일 (토) ~ 12월 18일 (금)" */
+const periodText = (range: Range) => (range === 'today' ? longDate(kstDate()) : `${longDate(addDays(kstDate(), -(WEEK_DAYS - 1)))} ~ ${longDate(kstDate())}`);
+
 /**
- * R7 학생 의견: 관리자가 '반영'으로 고른 오늘의 내 식당 의견 (GET /api/owner/feedbacks)을 보고서로 보여준다.
+ * R7 학생 의견: 관리자가 '반영'으로 고른 내 식당 의견 (GET /api/owner/feedbacks?days=7)을 보고서로 보여준다.
+ * 위에서 [오늘 | 최근 7일]을 고른다. 오늘 의견이 적으면 처음부터 최근 7일 (useFeedbacks).
  * 위는 숫자(결론 → 많이 나온 아쉬움 → 끼니별 메뉴), 아래는 학생 리뷰 카드 (배민 사장님 리뷰처럼 글은 아래에 모은다).
+ * 고른 기간의 의견이 MIN_FOR_RATIO(5)개보다 적으면 숫자가 한두 명에 흔들려서, 숫자 요약 없이 글만 보여 준다.
  * 메뉴를 누르면 그 메뉴 얘기만 모은 상세로 들어간다 (MenuReviewPage)
- * ponytail: 서버가 오늘 받은 의견만 주므로 이번 주 보고서는 없다 (Azik-BE #30)
  */
 export default function FeedbackPage() {
   const { cafeteria } = useOwner();
-  const { list, report, error, reload, updatedAt } = useFeedbacks();
+  const { list, report, error, reload, updatedAt, range, setRange } = useFeedbacks();
+  const few = !!report && report.total > 0 && report.total < MIN_FOR_RATIO;
+  const week = range === 'week';
   const snack = useSnackbar(104);
   const refresh = () => reload().then((fail) => snack.show(fail || '새로 불러왔어요'));
   usePullRefresh(refresh);
@@ -48,33 +54,59 @@ export default function FeedbackPage() {
       <OwnerTopBar title="학생 의견" meta={cafeteria.name} />
       <div className="screen__body">
         {error && <p className="empty">{error}</p>}
+        {list && (
+          <div className="report-range">
+            <Segmented
+              label="보고서 기간"
+              value={range}
+              onChange={setRange}
+              options={[
+                { value: 'today', label: '오늘' },
+                { value: 'week', label: `최근 ${WEEK_DAYS}일` },
+              ]}
+            />
+          </div>
+        )}
         {list?.length === 0 && (
           <div className="empty">
-            <p className="empty__title">아직 전달된 의견이 없어요</p>
-            <p>JBOB 팀이 확인한 학생 의견이 여기에 모여요.</p>
+            <p className="empty__title">{range === 'today' ? '오늘 전달된 의견이 아직 없어요' : '아직 전달된 의견이 없어요'}</p>
+            <p>{range === 'today' ? `최근 ${WEEK_DAYS}일을 눌러 이번 주 의견을 볼 수 있어요.` : 'JBOB 팀이 확인한 학생 의견이 여기에 모여요.'}</p>
           </div>
         )}
         {report && report.total > 0 && (
           <div className="report">
             {/* 1. 오늘 한눈에: 제목 → 날짜·인원·의견 수 → 끼니마다 인기 메뉴와 아쉬운 메뉴 → 언제 기준인지 */}
             <div className="report-head">
-              <h2 className="report-sec__title">오늘 한눈에</h2>
+              <h2 className="report-sec__title">{range === 'today' ? '오늘 한눈에' : `최근 ${WEEK_DAYS}일 한눈에`}</h2>
               <p className="report-head__meta">
-                <span>{longDate(kstDate())}</span>
+                <span>{periodText(range)}</span>
                 {report.raters > 0 && <span>평가 {num(report.raters)}명</span>}
                 <span>의견 {num(report.total)}개</span>
+                {week && report.good + report.bad > 0 && (
+                  <span>
+                    좋아요 {num(report.good)} · 아쉬워요 {num(report.bad)}
+                  </span>
+                )}
               </p>
             </div>
 
-            {report.meals.some((m) => m.best || m.worst) && (
+            {/* 의견이 적으면 숫자 요약 대신 안내만 두고, 아래 학생 리뷰(글)를 보여 준다 */}
+            {few && (
+              <p className="report-few">
+                의견이 {num(MIN_FOR_RATIO)}개 이상 모이면 인기 메뉴와 아쉬운 메뉴를 숫자로 요약해 드려요. 지금은 학생이 남긴 글을 그대로 보여 드려요.
+              </p>
+            )}
+            {/* 최근 7일: 다음 주 식단·조리를 정하는 데 쓰게 반복된 아쉬움 → 다시 내면 좋을 메뉴 / 손볼 메뉴 (끼니 구분 없이) */}
+            {week && !few && <WeekGlance report={report} />}
+            {!few && !week && report.meals.some((m) => m.best || m.worst) && (
               <section className="glance">
                 {report.meals
                   .filter((m) => m.best || m.worst)
                   .map((m) => (
                     <div key={m.meal ?? '-'} className="glance__meal">
                       <p className="glance__head">{m.meal ? mealName(m.meal, cafeteria.meal_types) : '메뉴'}</p>
-                      {m.best && <Glance label="인기 메뉴" item={m.best} kind="good" to={menuPath(m.meal, m.best.name)} />}
-                      {m.worst && <Glance label="아쉬운 메뉴" item={m.worst} kind="bad" to={menuPath(m.meal, m.worst.name)} />}
+                      {m.best && <Glance label="인기 메뉴" item={m.best} kind="good" to={menuPath(m.meal, m.best.name, range)} />}
+                      {m.worst && <Glance label="아쉬운 메뉴" item={m.worst} kind="bad" to={menuPath(m.meal, m.worst.name, range)} />}
                     </div>
                   ))}
               </section>
@@ -85,14 +117,15 @@ export default function FeedbackPage() {
               <p>운영팀이 확인한 학생 평가가 들어오는 대로 반영돼요</p>
             </div>
 
-            {/* 2. 끼니마다 한 섹션: 아쉬움이 있는 메뉴부터. 메뉴를 누르면 상세로 */}
-            {report.meals.map((m) => (
+            {/* 2. 끼니마다 한 섹션: 아쉬움이 있는 메뉴부터. 메뉴를 누르면 상세로.
+                의견이 적으면 빼고, 최근 7일도 뺀다 (날마다 바뀐 메뉴가 쌓여 흐름을 가린다. 위 한눈에의 인기·아쉬운 메뉴로 충분하다) */}
+            {!few && range === 'today' && report.meals.map((m) => (
               <section key={m.meal ?? '-'} className="report-sec">
                 <h2 className="report-sec__title">
                   {m.meal ? mealName(m.meal, cafeteria.meal_types) : '메뉴 평가'}
                   <span className="report-sec__count">{num(m.raters)}명 평가</span>
                 </h2>
-                <Items meal={m.meal} items={[...m.issues, ...m.liked]} />
+                <Items meal={m.meal} items={[...m.issues, ...m.liked]} range={range} />
               </section>
             ))}
 
@@ -120,7 +153,7 @@ export default function FeedbackPage() {
                 학생 리뷰
                 <span className="report-sec__count">{num(report.reviews.length)}개</span>
               </h2>
-              <ReviewList reviews={report.reviews} />
+              <ReviewList key={range} reviews={report.reviews} showAll={few} />
             </section>
 
             {/* 다 읽고 나서 저장하는 기능이라 맨 아래에 */}
@@ -130,10 +163,74 @@ export default function FeedbackPage() {
           </div>
         )}
       </div>
-      {report && report.total > 0 && <ReportDoc cafeteria={cafeteria.name} mealTypes={cafeteria.meal_types} report={report} />}
+      {report && report.total > 0 && <ReportDoc cafeteria={cafeteria.name} mealTypes={cafeteria.meal_types} report={report} period={periodText(range)} />}
       {snack.node}
       <OwnerFoot />
     </div>
+  );
+}
+
+/** 최근 7일 '다시 내면 좋을 메뉴 / 손볼 메뉴'에 올리는 최소 표 수와 개수 (한 명만 평가한 메뉴는 순위에 올리지 않는다) */
+const WEEK_MIN_VOTES = 2;
+const WEEK_TOP = 3;
+
+/**
+ * 최근 7일 한눈에: 자주 나온 아쉬움(이유별, 메뉴와 상관없이) → 다시 내면 좋을 메뉴 / 손볼 메뉴 (끼니 구분 없이 3개씩, 2표 이상).
+ * 메뉴는 날마다 바뀌어도 간·양·온도 문제는 주방에서 이어져서 이유별로 모은 게 일주일 단위에서 가장 쓸모 있다
+ */
+function WeekGlance({ report }: { report: Report }) {
+  const { cafeteria } = useOwner();
+  const items = report.meals.flatMap((m) => [...m.issues, ...m.liked].map((i) => ({ ...i, meal: m.meal })));
+  const liked = items
+    .filter((i) => i.good >= WEEK_MIN_VOTES)
+    .sort((a, b) => b.good - a.good || a.bad - b.bad)
+    .slice(0, WEEK_TOP);
+  const fix = items
+    .filter((i) => i.bad >= WEEK_MIN_VOTES)
+    .sort((a, b) => b.bad - a.bad || a.good - b.good)
+    .slice(0, WEEK_TOP);
+  // '기타'는 이유가 아니라 맨 뒤에
+  const reasons = [...report.reasons].sort((a, b) => Number(a[0] === '기타') - Number(b[0] === '기타'));
+  const row = (i: (typeof items)[number], kind: 'good' | 'bad') => (
+    <Link key={`${i.meal}|${i.name}`} to={menuPath(i.meal, i.name, 'week')} className="score">
+      <p className="score__row">
+        <span className="score__name">
+          {i.name}
+          {i.meal && <span className="score__meal">{mealName(i.meal, cafeteria.meal_types)}</span>}
+        </span>
+        <Count kind={kind} n={kind === 'good' ? i.good : i.bad} />
+        <Icon name="chevron" />
+      </p>
+    </Link>
+  );
+  return (
+    <>
+      {reasons.length > 0 && (
+        <section className="week-glance">
+          <p className="glance__head">자주 나온 아쉬움</p>
+          <ul className="wishes week-reasons">
+            {reasons.map(([r, n]) => (
+              <li key={r} className="wish">
+                {r}
+                <span className="wish__count">{num(n)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {liked.length > 0 && (
+        <section className="week-glance">
+          <p className="glance__head glance__label--good">다시 내면 좋을 메뉴</p>
+          {liked.map((i) => row(i, 'good'))}
+        </section>
+      )}
+      {fix.length > 0 && (
+        <section className="week-glance">
+          <p className="glance__head">손볼 메뉴</p>
+          {fix.map((i) => row(i, 'bad'))}
+        </section>
+      )}
+    </>
   );
 }
 
@@ -141,12 +238,12 @@ export default function FeedbackPage() {
 const SHOW_ITEMS = 6;
 
 /** 끼니의 메뉴 목록. 아쉬워요가 있는 메뉴가 먼저 (feedbackReport 에서 정렬) */
-function Items({ meal, items }: { meal: MealReport['meal']; items: ItemScore[] }) {
+function Items({ meal, items, range }: { meal: MealReport['meal']; items: ItemScore[]; range: Range }) {
   const [all, setAll] = useState(false);
   return (
     <div className="report-items">
       {(all ? items : items.slice(0, SHOW_ITEMS)).map((i) => (
-        <Score key={i.name} item={i} to={menuPath(meal, i.name)} />
+        <Score key={i.name} item={i} to={menuPath(meal, i.name, range)} />
       ))}
       {items.length > SHOW_ITEMS && (
         <button type="button" className="more-btn" onClick={() => setAll((v) => !v)}>

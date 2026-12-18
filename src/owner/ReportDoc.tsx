@@ -23,7 +23,8 @@ function mealTopReason(items: ItemScore[]): string {
  * 머리(식당·날짜·출력 시각) → 결론 → 끼니별 요약표 → 메뉴별 표 → 학생이 쓴 글 순서로, 흑백으로 뽑아도 읽히게 표와 숫자로만 쓴다.
  * 화면에서는 숨긴다 (styles.css @media print)
  */
-export default function ReportDoc({ cafeteria, mealTypes, report }: { cafeteria: string; mealTypes: MealType[]; report: Report }) {
+/** period: 보고서 기간 (생략하면 오늘). '최근 7일'로 고르면 "12월 12일 (토) ~ 12월 18일 (금)" */
+export default function ReportDoc({ cafeteria, mealTypes, report, period }: { cafeteria: string; mealTypes: MealType[]; report: Report; period?: string }) {
   const today = kstDate();
   const meals = report.meals.map((m) => ({ ...m, items: [...m.issues, ...m.liked] }));
   let no = 0;
@@ -38,7 +39,7 @@ export default function ReportDoc({ cafeteria, mealTypes, report }: { cafeteria:
               <th>식당</th>
               <td>{cafeteria}</td>
               <th>날짜</th>
-              <td>{dateLabel(today)}</td>
+              <td>{period ?? dateLabel(today)}</td>
             </tr>
             <tr>
               <th>대상</th>
