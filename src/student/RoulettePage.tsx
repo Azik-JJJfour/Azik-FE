@@ -14,8 +14,8 @@ const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').ma
 const toneOf = (i: number, n: number) => (n % 2 === 1 && n > 1 && i === n - 1 ? 3 : (i % 2) + 1);
 /** 판이 도는 시간 (styles.css .roulette__wheel transition 과 같게) */
 const SPIN_MS = 3200;
-/** 멈춘 뒤 표정: 뱅글뱅글 어지러워하다 → 그 눈을 찌부시켜 감았다가 → 원래 눈으로 뜬다 (멈춘 뒤 언제 바꾸는지) */
-const SETTLE: [FaceMood, number][] = [['dizzy', 0], ['blink', 1100], ['wake', 1360]];
+/** 멈춘 뒤 표정: 눈을 찌부시켜 깜빡 감았다가 → 가운데를 보며 뜬다 (멈춘 뒤 언제 바꾸는지) */
+const SETTLE: [FaceMood, number][] = [['blink', 120], ['wake', 300]];
 
 /**
  * 식당 룰렛 (홈 배너, 더보기에서 들어온다): 오늘 아직 운영이 남은 식당(운영 중이거나 곧 여는 곳)만 칸에 넣고 돌린다.
@@ -56,7 +56,7 @@ export default function RoulettePage() {
     later(() => {
       setSpinning(false);
       setPicked(list[i]);
-      // 멈추면 어지러워하다가 눈을 감았다 뜬다
+      // 멈추면 눈을 깜빡 감았다 뜬다
       if (!quick) SETTLE.forEach(([f, ms]) => later(() => setFace(f), ms));
     }, quick ? 400 : SPIN_MS);
   }

@@ -1365,18 +1365,14 @@ html:is(:lang(zh), :lang(ja)) * { word-break: normal !important; }
 .roulette-face__body { fill: var(--brand); }
 .roulette-face__white { fill: var(--eye-white); }
 .roulette-face__pupil { fill: var(--eye-pupil); }
-.roulette-face__spiral { stroke: var(--eye-pupil); }
-/* 뱅글뱅글 눈은 제자리에서 돈다 */
-.roulette-face__spiral path { transform-box: fill-box; transform-origin: center; animation: face-dizzy 0.5s linear infinite; }
-@keyframes face-dizzy { to { transform: rotate(360deg); } }
-/* 뱅글뱅글 눈을 위아래로 찌부시켜 감았다가(blink) 원래 눈으로 뜬다(wake) */
-.roulette-face__dizzy, .roulette-face__eyes { transform-box: fill-box; transform-origin: center; }
-.roulette-face--blink .roulette-face__dizzy { animation: face-blink 0.16s cubic-bezier(0.4, 0, 1, 1) forwards; }
+/* 판이 멈추면 눈을 위아래로 찌부시켜 깜빡 감았다가(blink) 가운데를 보며 뜬다(wake) */
+.roulette-face__eyes { transform-box: fill-box; transform-origin: center; }
+.roulette-face--blink .roulette-face__eyes { animation: face-blink 0.14s cubic-bezier(0.4, 0, 1, 1) forwards; }
 @keyframes face-blink { to { transform: scaleY(0); } }
 .roulette-face--wake .roulette-face__eyes { animation: face-wake 0.24s cubic-bezier(0.2, 0, 0, 1); }
 @keyframes face-wake { from { transform: scaleY(0); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .roulette-face__spiral path, .roulette-face--blink .roulette-face__dizzy, .roulette-face--wake .roulette-face__eyes { animation: none; }
+  .roulette-face--blink .roulette-face__eyes, .roulette-face--wake .roulette-face__eyes { animation: none; }
 }
 /* 결과가 나오면 [다시 돌리기][오늘 메뉴 보기] 나란히 */
 .roulette__cta--two { display: flex; gap: 8px; }
