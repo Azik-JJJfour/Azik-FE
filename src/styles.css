@@ -1329,7 +1329,7 @@ html:is(:lang(zh), :lang(ja)) * { word-break: normal !important; }
 .banner-art__shadow { fill: rgba(0, 0, 0, 0.1); }
 .banner-art__slice1 { fill: var(--wheel-1); }
 .banner-art__slice2 { fill: var(--wheel-2); }
-.banner__illust--wheel { height: 132px; margin: 0 -6px -40px 0; } /* 룰렛판은 위 절반만 보이게 아래를 카드 밖으로 */
+.banner__illust--wheel { height: 112px; margin: 0 -6px -18px 0; } /* 룰렛판은 위쪽만 보이게 아래를 카드 밖으로 */
 .banner-art__mark1, .banner-art__mark2 { font-size: 17px; font-weight: 900; }
 .banner-art__mark1 { fill: #fff; }
 .banner-art__mark2 { fill: var(--wheel-ink); }

@@ -42,7 +42,7 @@ export function RouletteArt() {
     <svg className="banner__illust banner__illust--wheel" viewBox="0 0 100 110" aria-hidden="true">
       <circle className="banner-art__shadow" cx="50" cy="60" r="49" />
       <circle className="banner-art__ring" cx="50" cy="58" r="49" />
-      <g transform="rotate(-22 50 58)">
+      <g transform="rotate(-30 50 58)">
         <path className="banner-art__slice1" d="M50 58L50.00 14.00A44 44 0 0 1 94.00 58.00Z" />
         <path className="banner-art__slice2" d="M50 58L94.00 58.00A44 44 0 0 1 50.00 102.00Z" />
         <path className="banner-art__slice1" d="M50 58L50.00 102.00A44 44 0 0 1 6.00 58.00Z" />
