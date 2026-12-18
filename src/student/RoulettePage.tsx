@@ -5,13 +5,13 @@ import type { Cafeteria } from '../api/types';
 import { LangPicker } from '../components/LangPicker';
 import { TabBar, TopBar } from '../components/ui';
 import { t, tr } from '../lib/i18n';
-import { STUDENT_TABS, TODAY, useMenus } from './data';
+import { STUDENT_TABS, TODAY, cafeteriaMark, useMenus } from './data';
 import { RouletteFace, type FaceMood } from './RouletteFace';
 
 /** 움직임 줄이기를 켠 기기에서는 짧게 돈다 */
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-/** 칸 색 (진한·중간·연한 초록을 돌려 쓴다). 칸 수가 3으로 나눠 1이 남으면(4, 7칸) 마지막 칸이 첫 칸과 같은 색으로 붙어서 중간 색으로 */
-const toneOf = (i: number, n: number) => (n % 3 === 1 && n > 1 && i === n - 1 ? 2 : (i % 3) + 1);
+/** 칸 색: 초록(1)과 흰색(2)을 번갈아 쓴다. 칸 수가 홀수면 마지막 칸이 첫 칸(초록)과 붙어서 중간 초록(3)으로 */
+const toneOf = (i: number, n: number) => (n % 2 === 1 && n > 1 && i === n - 1 ? 3 : (i % 2) + 1);
 /** 판이 도는 시간 (styles.css .roulette__wheel transition 과 같게) */
 const SPIN_MS = 3200;
 /** 멈춘 뒤 표정: 뱅글뱅글 어지러워하다 → 그 눈을 찌부시켜 감았다가 → 원래 눈으로 뜬다 (멈춘 뒤 언제 바꾸는지) */
@@ -61,15 +61,8 @@ export default function RoulettePage() {
     }, quick ? 400 : SPIN_MS);
   }
 
-  // 칸마다 색을 칠하고 칸 사이에 흰 선을 긋는다
-  const gap = list.length > 1 ? 0.8 : 0;
-  const gradient = list
-    .map((_, i) => {
-      const from = i * seg;
-      const to = (i + 1) * seg;
-      return `var(--wheel-${toneOf(i, list.length)}) ${from}deg ${to - gap}deg, var(--bg) ${to - gap}deg ${to}deg`;
-    })
-    .join(', ');
+  // 칸마다 색을 칠한다 (초록·흰색이 번갈아 나와서 칸 사이 선은 긋지 않는다)
+  const gradient = list.map((_, i) => `var(--wheel-${toneOf(i, list.length)}) ${i * seg}deg ${(i + 1) * seg}deg`).join(', ');
 
   return (
     <div className="screen">
@@ -97,7 +90,8 @@ export default function RoulettePage() {
           >
             {list.map((c, i) => (
               <span key={c.id} className={`roulette__label roulette__label--${toneOf(i, list.length)}`} style={{ transform: `rotate(${(i + 0.5) * seg}deg)` }}>
-                {tr(c.name, c.name_tr)}
+                <b className="roulette__mark">{cafeteriaMark(c.name)}</b>
+                <span className="roulette__name">{tr(c.name, c.name_tr)}</span>
               </span>
             ))}
           </div>
