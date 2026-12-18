@@ -70,7 +70,7 @@ export function HomeBanners() {
     sliding.current = requestAnimationFrame(tick);
   };
   const banners: Banner[] = [
-    { to: '/roulette', title: t('어디 갈지 고민될 땐?'), sub: t('룰렛 돌려서 식당 정하기'), tone: 1, art: <RouletteArt />, icon: true },
+    { to: '/roulette', title: t('어디 갈지 고민될 땐?'), sub: t('룰렛 돌려서 식당 정하기'), tone: 1, art: <RouletteArt /> },
     ...(installed()
       ? []
       : [{
