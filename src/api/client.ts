@@ -17,6 +17,7 @@ import type {
   MenusResponse,
   Notice,
   OwnerFeedback,
+  OwnerReport,
   OwnerRequestKind,
   SoldOutResult,
 } from './types';
@@ -72,6 +73,8 @@ const httpApi = {
   getCafeterias: (lang?: ForeignLang) => http<Cafeteria[]>(`/cafeterias${q({ lang })}`),
   /** 식당용 오늘 운영 화면도 이걸 쓴다: getMenus({ cafeteria_id: 내 식당 }) */
   getMenus: (p: MenusQuery = {}) => http<MenusResponse>(`/menus${q(p)}`),
+  /** 이 기기가 푸시 알림 받을 식당 (#253). 빈 목록이면 끈다 */
+  subscribePush: (token: string, cafeteria_ids: number[]) => http<void>('/push', json('PUT', { token, cafeteria_ids })),
   postFeedback: (body: FeedbackBody) => http<FeedbackResult>('/feedbacks', json('POST', { ...body, source: 'web' })),
   /** turnstile_token: 서버가 403 으로 봇 확인을 요구했을 때만 넣는다 (lib/turnstile.ts) */
   // 다른 언어 화면이면 그 언어로 답해 달라고 lang 을 같이 보낸다
@@ -119,6 +122,12 @@ const httpApi = {
   deleteNotice: (id: number) => http<void>(`/owner/notices/${id}`, { method: 'DELETE' }, true),
   /** days: 오늘을 포함해 며칠 치 (1~7, 생략하면 오늘만) */
   getOwnerFeedbacks: (days?: number) => http<OwnerFeedback[]>(`/owner/feedbacks${days ? `?days=${days}` : ''}`, {}, true),
+  /** 학생이 그 기간에 쓴 의견 (리포트 보관함의 하루 리포트). 서버 GET /api/owner/feedbacks?from=&to= */
+  getOwnerFeedbacksBetween: (from: string, to: string) => http<OwnerFeedback[]>(`/owner/feedbacks${q({ from, to })}`, {}, true),
+  /** 리포트 보관함: 반영된 의견이 있는 날짜·끼니 (최근 60일, 최신부터) */
+  getOwnerReports: () => http<OwnerReport[]>('/owner/reports', {}, true),
+  /** 이 기기에서 내 식당 알림 켜기·끄기 (#253) */
+  setOwnerPush: (token: string, on: boolean) => http<void>('/owner/push', json('PUT', { token, on }), true),
     /** JBOB 팀에 오류·기능 요청 보내기. 디스코드와 시트 '식당서비스의견' 탭으로 간다 */
   sendOwnerRequest: (kind: OwnerRequestKind, content: string) =>
     http<{ id: number; status: 'open' }>('/owner/requests', json('POST', { kind, content }), true),

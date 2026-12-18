@@ -1,5 +1,6 @@
 import { MEAL_LABEL, type MealType, type OwnerFeedback } from '../api/types';
 import { eunNeun, shortName } from '../lib/josa';
+import { dateLabel, kstDate } from '../api/time';
 
 /**
  * 학생 의견을 보고서로 묶는다. 메뉴 평가는 학생 화면(RatePage)이 정한 모양의 글로 들어온다:
@@ -256,4 +257,21 @@ function headline(total: number, raters: number, best: ItemScore | null, worst: 
   if (b && w) return `${b} 반응이 좋았고, ${w} ${why} 의견이 많았어요`;
   if (w) return `${w} ${why} 의견이 많았어요`;
   return '아쉬움 없이 좋아요만 받았어요';
+}
+
+/** "2026-12-13" → "12월 13일 (일)" */
+export function longDate(date: string): string {
+  const [, mo, da] = date.split('-').map(Number);
+  return `${mo}월 ${da}일 ${dateLabel(date).slice(-3)}`;
+}
+
+/**
+ * 보고서를 PDF로 저장: 브라우저 인쇄 창을 연다 (폰에서도 'PDF로 저장' 가능). 인쇄할 때는 화면 대신 문서판(ReportDoc)이 나온다.
+ * 저장할 파일 이름이 되도록 잠깐 문서 제목을 바꾼다
+ */
+export function savePdf(cafeteriaName: string, label: string = kstDate()) {
+  const before = document.title;
+  document.title = `JBOB 학생 의견 ${cafeteriaName} ${label}`;
+  window.addEventListener('afterprint', () => (document.title = before), { once: true });
+  window.print();
 }

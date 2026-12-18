@@ -6,6 +6,7 @@ import NoticePage from './owner/NoticePage';
 import OwnerLayout, { OwnerIndex } from './owner/OwnerLayout';
 import OwnerInstallPage from './owner/OwnerInstallPage';
 import OwnerLogin from './owner/OwnerLogin';
+import { MealReportPage, ReportsPage } from './owner/ReportsPage';
 import SoldOutPage from './owner/SoldOutPage';
 import TodayMenuPage from './owner/TodayMenuPage';
 import WeekMenuPage from './owner/WeekMenuPage';
@@ -17,6 +18,7 @@ import HomePage from './student/HomePage';
 import MorePage from './student/MorePage';
 import InstallPage from './student/InstallPage';
 import PrivacyPage from './student/PrivacyPage';
+import PushPage from './student/PushPage';
 import RatePage from './student/RatePage';
 import RatePickPage from './student/RatePickPage';
 import RoulettePage from './student/RoulettePage';
@@ -25,6 +27,7 @@ import PullToRefresh from './components/PullToRefresh';
 import { useLang } from './lib/i18n';
 import { trackPage } from './lib/analytics';
 import { startClarity } from './lib/clarity';
+import { refreshPush } from './lib/push';
 import { reloadOnReturn } from './lib/version';
 
 /** 화면을 옮길 때마다 방문 통계에 남긴다 (VITE_GA_ID가 있을 때만). 학생 화면이면 히트맵(Clarity)도 켠다 (VITE_CLARITY_ID가 있을 때만) */
@@ -55,6 +58,10 @@ export default function App() {
   const lang = useLang();
   // 앱으로 돌아왔는데 새 버전이 배포돼 있으면 다시 불러온다 (홈 화면에 추가한 앱도 새 화면을 받게)
   useEffect(() => reloadOnReturn(), []);
+  // 켜 둔 학생 알림의 토큰을 서버에 다시 알린다 (토큰은 가끔 바뀐다). 식당 화면은 OwnerLayout 이 한다
+  useEffect(() => {
+    if (!location.pathname.startsWith('/owner')) refreshPush(false);
+  }, []);
   return (
     <BrowserRouter>
       <ScrollToTop />
@@ -74,6 +81,7 @@ export default function App() {
         <Route path="/ask" element={<AskPage />} />
         <Route path="/more" element={<MorePage />} />
         <Route path="/install" element={<InstallPage />} />
+        <Route path="/alerts" element={<PushPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
 
         {/* 식당 (대표 폰) */}
@@ -85,6 +93,8 @@ export default function App() {
           <Route path="menu/week" element={<WeekMenuPage />} />
           <Route path="notice" element={<NoticePage />} />
           <Route path="feedback" element={<FeedbackPage />} />
+          <Route path="feedback/reports" element={<ReportsPage />} />
+          <Route path="feedback/reports/:date/:meal" element={<MealReportPage />} />
           <Route path="feedback/:meal/:name" element={<MenuReviewPage />} />
           <Route path="install" element={<OwnerInstallPage />} />
         </Route>

@@ -1,34 +1,17 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { addDays, dateLabel, kstDate } from '../api/time';
+import { addDays, kstDate } from '../api/time';
 import { mealName } from '../api/types';
 import { Icon } from '../components/icons';
 import { usePullRefresh } from '../lib/refresh';
 import { Segmented, useSnackbar } from '../components/ui';
 import { useOwner } from './context';
-import { MIN_FOR_RATIO, num, type ItemScore, type MealReport, type Report } from './feedbackReport';
+import { longDate, MIN_FOR_RATIO, num, savePdf, type ItemScore, type MealReport, type Report } from './feedbackReport';
 import { OwnerTopBar } from './MoreSheet';
 import { OwnerFoot } from './OwnerLayout';
 import ReportDoc from './ReportDoc';
 import ReviewList from './ReviewList';
 import { menuPath, useFeedbacks, WEEK_DAYS, type Range } from './useFeedbacks';
-
-/** "2026-12-13" → "12월 13일 (일)" */
-function longDate(date: string): string {
-  const [, mo, da] = date.split('-').map(Number);
-  return `${mo}월 ${da}일 ${dateLabel(date).slice(-3)}`;
-}
-
-/**
- * 보고서를 PDF로 저장: 브라우저 인쇄 창을 연다 (폰에서도 'PDF로 저장' 가능). 인쇄할 때는 화면 대신 문서판(ReportDoc)이 나온다.
- * 저장할 파일 이름이 되도록 잠깐 문서 제목을 바꾼다
- */
-function savePdf(cafeteriaName: string) {
-  const before = document.title;
-  document.title = `JBOB 학생 의견 ${cafeteriaName} ${kstDate()}`;
-  window.addEventListener('afterprint', () => (document.title = before), { once: true });
-  window.print();
-}
 
 /** 고른 기간 "12월 18일 (금)" 또는 "12월 12일 (토) ~ 12월 18일 (금)" */
 const periodText = (range: Range) => (range === 'today' ? longDate(kstDate()) : `${longDate(addDays(kstDate(), -(WEEK_DAYS - 1)))} ~ ${longDate(kstDate())}`);
@@ -67,6 +50,11 @@ export default function FeedbackPage() {
             />
           </div>
         )}
+        {/* 지난 끼니 리포트 (#253). 끼니가 끝나고 의견이 있으면 알림으로도 온다 */}
+        <Link to="/owner/feedback/reports" className="menu-row report-archive-link">
+          <span>리포트 보관함</span>
+          <Icon name="chevron" />
+        </Link>
         {list?.length === 0 && (
           <div className="empty">
             <p className="empty__title">{range === 'today' ? '오늘 전달된 의견이 아직 없어요' : '아직 전달된 의견이 없어요'}</p>
@@ -238,7 +226,7 @@ function WeekGlance({ report }: { report: Report }) {
 const SHOW_ITEMS = 6;
 
 /** 끼니의 메뉴 목록. 아쉬워요가 있는 메뉴가 먼저 (feedbackReport 에서 정렬) */
-function Items({ meal, items, range }: { meal: MealReport['meal']; items: ItemScore[]; range: Range }) {
+export function Items({ meal, items, range }: { meal: MealReport['meal']; items: ItemScore[]; range: Range }) {
   const [all, setAll] = useState(false);
   return (
     <div className="report-items">
@@ -255,7 +243,7 @@ function Items({ meal, items, range }: { meal: MealReport['meal']; items: ItemSc
 }
 
 /** '오늘 한눈에' 한 줄: 라벨(인기 메뉴/아쉬운 메뉴), 메뉴 이름, 배지 하나. 누르면 메뉴 상세 */
-function Glance({ label, item, kind, to }: { label: string; item: ItemScore; kind: 'good' | 'bad'; to: string }) {
+export function Glance({ label, item, kind, to }: { label: string; item: ItemScore; kind: 'good' | 'bad'; to: string }) {
   return (
     <Link to={to} className="score">
       <p className="score__row">

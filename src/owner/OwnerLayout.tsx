@@ -7,6 +7,7 @@ import { kstDate } from '../api/time';
 import { ApiError, type CafeteriaMenus } from '../api/types';
 import { TabBar, TopBar } from '../components/ui';
 import { setOwnerHomeIcon } from '../lib/homeIcon';
+import { refreshPush } from '../lib/push';
 import { keepFresh } from '../lib/refresh';
 import { isIos, markA2hsDone, markA2hsLater, shouldAskA2hs } from './a2hs';
 import A2hsSheet from './A2hsSheet';
@@ -69,6 +70,11 @@ export default function OwnerLayout() {
       if (loadedDate.current !== kstDate()) reload();
     });
   }, [reload]);
+
+  // 켜 둔 식당 알림의 토큰을 서버에 다시 알린다 (#253, 토큰은 가끔 바뀐다)
+  useEffect(() => {
+    if (cafeteriaId != null) refreshPush(true);
+  }, [cafeteriaId]);
 
   // 이 화면에서 홈 화면에 추가하면 학생용 대신 로그인한 식당 아이콘이 붙게.
   // 아이폰은 바로가기가 로그인 링크(PIN 화면)로 열리게 한다 (홈 화면 앱이 Safari 로그인 정보를 못 쓴다). 링크를 모르는 예전 로그인은 /owner 로

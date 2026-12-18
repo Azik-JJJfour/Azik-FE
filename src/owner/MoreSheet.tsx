@@ -3,8 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import { ApiError, mealName, type MealHour, type MealType, type OwnerRequestKind } from '../api/types';
 import { Icon } from '../components/icons';
+import { Switch } from '../components/Switch';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { Sheet, TopBar, useSnackbar } from '../components/ui';
+import { ownerPushOn, pushAvailability, setOwnerPush } from '../lib/push';
 import { useOwner } from './context';
 import { newsFor } from './news';
 import { NewsSheet } from './NewsSheet';
@@ -82,6 +84,7 @@ export default function MoreSheet({ onClose, onDone }: { onClose: () => void; on
               : `${cafeteria.close_time}에 운영을 마쳐요`}
           </p>
         )}
+        <PushRow />
         <button type="button" className="menu-row" onClick={() => navigate('/owner/install')}>
           <span>홈 화면에 추가하는 방법</span>
           <Icon name="chevron" />
@@ -108,6 +111,59 @@ export default function MoreSheet({ onClose, onDone }: { onClose: () => void; on
         </button>
       </div>
     </Sheet>
+  );
+}
+
+/**
+ * 알림 받기 (#253): 이 기기에서 학생 의견·끼니 리포트·메뉴 미등록 알림을 켜고 끈다.
+ * 아이폰은 홈 화면에 추가한 앱에서만 켤 수 있어 그 안내를 대신 보여 준다
+ */
+function PushRow() {
+  const navigate = useNavigate();
+  const [on, setOn] = useState(ownerPushOn);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const can = pushAvailability();
+  if (can === 'off') return null;
+
+  async function toggle() {
+    setBusy(true);
+    setError('');
+    try {
+      await setOwnerPush(!on);
+      setOn(!on);
+    } catch (e) {
+      setError(e instanceof Error && e.message === '알림을 허용해야 받을 수 있어요' ? e.message : '알림을 바꾸지 못했어요. 잠시 뒤 다시 해 주세요');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (can === 'install')
+    return (
+      <button type="button" className="menu-row" onClick={() => navigate('/owner/install')}>
+        <span>
+          알림 받기
+          <small>아이폰은 홈 화면에 추가한 앱에서 켤 수 있어요</small>
+        </span>
+        <Icon name="chevron" />
+      </button>
+    );
+  return (
+    <>
+      <div className="menu-row">
+        <span>
+          알림 받기
+          <small>{can === 'denied' ? '휴대폰 설정에서 JBOB 알림을 허용해 주세요' : '학생 의견, 끼니 리포트, 메뉴를 안 올렸을 때'}</small>
+        </span>
+        <Switch label="알림 받기" on={on} busy={busy || can === 'denied'} onChange={toggle} />
+      </div>
+      {error && (
+        <p className="text-danger" role="alert">
+          {error}
+        </p>
+      )}
+    </>
   );
 }
 

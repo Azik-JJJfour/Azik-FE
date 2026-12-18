@@ -965,7 +965,7 @@ button.notice--edit { width: 100%; text-align: left; }
 /* 학생 더보기 탭 */
 .more-list .menu-row { padding: 12px 0; }
 .more-list .menu-row:last-child { border-bottom: 1px solid var(--line); }
-.more-list .menu-row small { display: block; padding-top: 2px; font-size: 14px; color: var(--sub); word-break: keep-all; }
+.more-list .menu-row small, .menu-rows .menu-row small { display: block; padding-top: 2px; font-size: 14px; color: var(--sub); word-break: keep-all; }
 /* 식당 평가 고르기: 위 안내 두 줄, 식당마다 이름 아래 오늘 지난 끼니 버튼. 평가할 끼니가 없는 식당은 흐리게 */
 .rate-pick__lead { font-size: 20px; font-weight: 700; line-height: 1.4; }
 .rate-pick__sub { padding: 4px 0 8px; font-size: 14px; color: var(--sub); line-height: 1.5; }
@@ -1054,6 +1054,19 @@ html:not(.ptr-drag) .screen__body { transition: transform 0.2s ease; }
 .theme-toggle__moon { right: 8px; }
 .theme-toggle[aria-checked='false'] .theme-toggle__sun, .theme-toggle[aria-checked='true'] .theme-toggle__moon { color: var(--brand); }
 .theme-toggle:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+/* 켜기·끄기 스위치 (components/Switch.tsx, 알림 받기 #253): 켜면 초록 바탕에 흰 동그라미가 오른쪽으로 */
+.switch { position: relative; flex-shrink: 0; width: 48px; height: 28px; border-radius: 999px; background: var(--line); transition: background 0.2s; }
+.switch[aria-checked='true'] { background: var(--brand); }
+.switch:disabled { opacity: 0.6; }
+.switch__knob { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); transition: transform 0.2s ease; }
+.switch[aria-checked='true'] .switch__knob { transform: translateX(20px); }
+.switch:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.push-lead { margin: 8px 0 12px; font-size: 14px; line-height: 1.6; color: var(--sub); word-break: keep-all; }
+.push-note { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; background: var(--surface); font-size: 14px; line-height: 1.6; word-break: keep-all; }
+.report-archive-link { margin-bottom: 8px; font-weight: 700; }
+.report-day { margin: 20px 0 4px; font-size: 14px; font-weight: 700; color: var(--sub); }
+.push-note a { color: var(--brand); font-weight: 700; text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) { .theme-toggle__knob, .theme-toggle__icon { transition: none; } }
 .footer__links { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 12px; }
 .footer__links a { color: var(--sub); text-decoration: underline; }

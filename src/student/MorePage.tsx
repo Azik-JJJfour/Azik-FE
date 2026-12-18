@@ -4,6 +4,7 @@ import { LangPicker } from '../components/LangPicker';
 import { Footer } from '../components/Footer';
 import { TabBar, TopBar } from '../components/ui';
 import { t } from '../lib/i18n';
+import { PUSH_CONFIGURED } from '../lib/push';
 import { STUDENT_TABS } from './data';
 
 /** 하단 '더보기' 탭: 자주 쓰지 않는 화면(식당 룰렛, AI 앱 연결 방법, 건의)으로 가는 목록. 홈 배너를 지나쳐도 여기서 찾아간다 */
@@ -27,6 +28,15 @@ export default function MorePage() {
             </span>
             <Icon name="chevron" />
           </Link>
+          {PUSH_CONFIGURED && (
+            <Link to="/alerts" className="menu-row">
+              <span>
+                {t('알림 받기')}
+                <small>{t('배식 사진, 품절, 공지를 알림으로 받아요')}</small>
+              </span>
+              <Icon name="chevron" />
+            </Link>
+          )}
           <Link to="/install" className="menu-row">
             <span>
               {t('홈 화면에 추가하기')}
