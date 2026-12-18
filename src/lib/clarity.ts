@@ -2,6 +2,8 @@
 // .env 의 VITE_CLARITY_ID(프로젝트 ID)가 없으면 아무것도 하지 않는다. 식당 화면(/owner)에서는 불러오지 않는다.
 // Clarity는 입력칸에 친 글자를 기본으로 가려서 보내지 않는다. 화면 이동(주소 변경)은 Clarity가 알아서 따라간다.
 // 히트맵은 9개월, 화면 녹화는 30일 동안 볼 수 있다 (Clarity FAQ)
+import { isInternal } from './internal';
+
 const ID = import.meta.env.VITE_CLARITY_ID as string | undefined;
 
 declare global {
@@ -25,7 +27,7 @@ function isBot() {
 
 /** 학생 화면을 열 때마다 부른다. 처음 한 번만 Clarity 스크립트를 붙인다 */
 export function startClarity(path: string) {
-  if (started || !ID || path.startsWith('/owner') || isBot()) return;
+  if (started || !ID || path.startsWith('/owner') || isBot() || isInternal()) return;
   started = true;
   window.clarity =
     window.clarity ||
