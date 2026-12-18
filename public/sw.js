@@ -13,8 +13,10 @@ self.addEventListener('push', (e) => {
   } catch {
     d = { body: e.data ? e.data.text() : '' };
   }
-  // 식당 화면 알림(주소가 /owner)은 식당 아이콘, 학생 알림은 학생 아이콘
-  const icon = String(d.url || '').startsWith('/owner') ? '/icons/faculty-192.png' : '/icons/student-192.png';
+  // 사장님 알림은 서버가 보낸 그 식당 아이콘(/icons/bldg1-192.png 등), 학생 알림은 학생 아이콘.
+  // 아이콘은 우리 사이트의 /icons/ 아래 것만 쓴다
+  const own = typeof d.icon === 'string' && /^\/icons\/[a-z0-9-]+\.png$/.test(d.icon) ? d.icon : null;
+  const icon = own || (String(d.url || '').startsWith('/owner') ? '/icons/faculty-192.png' : '/icons/student-192.png');
   e.waitUntil(
     self.registration.showNotification(d.title || 'JBOB', {
       body: d.body || '',
