@@ -1,6 +1,8 @@
 // 구글 애널리틱스(GA4)로 학생 화면의 방문·페이지 이동·몇 가지 행동을 센다.
-// .env 의 VITE_GA_ID(예: G-XXXXXXXXXX)가 없으면 아무것도 하지 않는다. 식당 화면(/owner)은 세지 않는다.
+// .env 의 VITE_GA_ID(예: G-XXXXXXXXXX)가 없으면 아무것도 하지 않는다. 식당 화면(/owner)과 팀원 기기(src/lib/internal.ts)는 세지 않는다.
 // 이름·질문 내용 같은 개인 정보는 보내지 않는다.
+import { isInternal } from './internal';
+
 const ID = import.meta.env.VITE_GA_ID as string | undefined;
 
 type Gtag = (...args: unknown[]) => void;
@@ -14,7 +16,7 @@ declare global {
 let started = false;
 
 function on() {
-  return !!ID && !location.pathname.startsWith('/owner');
+  return !!ID && !location.pathname.startsWith('/owner') && !isInternal();
 }
 
 /**
