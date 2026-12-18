@@ -5,12 +5,13 @@ import { dateLabel, kstDate } from '../api/time';
 import { mealWord, type Cafeteria, type CafeteriaMenus, type Meal } from '../api/types';
 import { Icon } from '../components/icons';
 import { Footer } from '../components/Footer';
-import { Jebap, type JebapSign } from '../components/Jebap';
+import { HomeBanners } from './HomeBanners';
+import { Jebap } from '../components/Jebap';
 import { TabBar, TopBar } from '../components/ui';
 import { LangPicker } from '../components/LangPicker';
 import { t, tr } from '../lib/i18n';
 import { primeKeyboard } from '../lib/keyboard';
-import { chatRemaining, STUDENT_TABS, TODAY, useMenus } from './data';
+import { CAFE_SIGNS, chatRemaining, STUDENT_TABS, TODAY, useMenus } from './data';
 import { EmptyMenu, InlineMenu, MealPhoto, MenuCards, Notices } from './parts';
 
 /** 카드에 보여줄 끼니: 운영 시간으로 고른 지금 끼니, 그 끼니 메뉴가 없으면 메뉴가 있는 첫 끼니 */
@@ -42,10 +43,13 @@ export default function HomePage() {
   const navigate = useNavigate();
 
   // 누르면 채팅 탭으로 넘어가며 이 칸이 키보드 위 입력칸 자리로 내려가 붙는다 (CSS view-transition-name: ask-input)
-  function openChat() {
+  function openChat(e: React.MouseEvent<HTMLButtonElement>) {
     primeKeyboard();
-    const go = () => navigate('/ask', { state: { focus: true } });
-    if (document.startViewTransition) document.startViewTransition(() => flushSync(go));
+    // 이 칸이 있던 자리. 폰에서는 채팅 화면이 여기서부터 입력칸을 내려 붙인다
+    const { left: x, top: y } = e.currentTarget.getBoundingClientRect();
+    const go = () => navigate('/ask', { state: { focus: true, from: { x, y } } });
+    // 폰(손가락)은 키보드가 뜨면서 화면 크기가 바뀌어 브라우저 전환 효과가 건너뛰어진다 → 채팅 화면이 직접 움직인다 (AskPage)
+    if (document.startViewTransition && !window.matchMedia('(pointer: coarse)').matches) document.startViewTransition(() => flushSync(go));
     else go();
   }
 
@@ -54,6 +58,8 @@ export default function HomePage() {
     .map((r) => ({ ...r, key: `${openOrder(r.c)}|${photoOrder(r.c, cardMeal(r.c, r.menus))}` }))
     .sort((a, b) => a.key.localeCompare(b.key));
   const noneOpen = !!data && !data.error && rows.length > 0 && !rows.some((r) => statusAt(r.c) === 'open');
+  // 다른 식당 중 하나라도 배식 사진이 보이는지 (교수회관 예시 사진을 운영 중이 아닐 때도 보여 줄지 정한다)
+  const othersHavePhotos = rows.some((r) => !r.c.menu_fixed && photoOrder(r.c, cardMeal(r.c, r.menus)).startsWith('0'));
   const next = noneOpen ? nextOpening(rows.map((r) => r.c)) : null;
 
   return (
@@ -78,6 +84,8 @@ export default function HomePage() {
             <span className="ask-entry__count">{t('오늘 {n}번', { n: chatRemaining() })}</span>
           </button>
         </div>
+        {/* JBOB에게 물어보기 아래에 배너 */}
+        <HomeBanners />
         {data?.error && <p className="empty">{t('메뉴를 불러오지 못했어요. 잠시 뒤 다시 열어주세요.')}</p>}
 
         {noneOpen && (
@@ -95,7 +103,7 @@ export default function HomePage() {
         )}
         <div className="cafe-list">
           {rows.map(({ c, menus }) => (
-            <CafeCard key={c.id} c={c} meal={cardMeal(c, menus)} />
+            <CafeCard key={c.id} c={c} meal={cardMeal(c, menus)} plainFixed={!othersHavePhotos} />
           ))}
           {/* 처음 열어 받아 둔 메뉴가 없을 때: 카드 자리를 미리 잡아 두어 메뉴가 와도 화면이 접혔다 펴지지 않게 한다 */}
           {!data && [0, 1, 2].map((i) => <CafeCardSkeleton key={i} />)}
@@ -130,8 +138,6 @@ const HOME_LINKS = [
 ] as const;
 
 /** "6호관 석식이 17:00에 가장 먼저 열려요" */
-/** 식당 이름 → 그 식당 제밥이 (곧 열 식당을 알릴 때) */
-const CAFE_SIGNS: Record<string, JebapSign> = { '6호관': 'bldg6', '1호관': 'bldg1', 백두관: 'baekdu', 교수회관: 'faculty' };
 
 function nextOpening(list: Cafeteria[]): { c: Cafeteria; text: string } | null {
   const next = list
@@ -161,20 +167,24 @@ function CafeTitle({ c, open }: { c: Cafeteria; open: boolean }) {
   );
 }
 
-function CafeCard({ c, meal }: { c: Cafeteria; meal: Meal | undefined }) {
+/**
+ * plainFixed: 다른 식당에 배식 사진이 하나도 없을 때(오픈 전 아침 등). 교수회관 사진은 실제 배식 사진이 아니라 늘 같은 예시 사진이라,
+ * 그때 운영 중이 아니면 교수회관만 사진이 보여 튀지 않게 사진 없이 안내 상자만 둔다. 다른 식당에 사진이 있으면 똑같이 어둡게 깔아 보여 준다
+ */
+function CafeCard({ c, meal, plainFixed }: { c: Cafeteria; meal: Meal | undefined; plainFixed: boolean }) {
   const to = `/cafeterias/${c.id}${meal ? `?meal=${meal.meal_type}` : ''}`;
   const open = statusAt(c) === 'open';
   const empty = !meal?.items.length && !meal?.note;
+  const noPhoto = c.menu_fixed && plainFixed;
   const closed = (
-    <p className={`cafe-card__closed${empty || c.menu_fixed ? ' cafe-card__closed--solid' : ''}`}>
+    <p className={`cafe-card__closed${empty || noPhoto ? ' cafe-card__closed--solid' : ''}`}>
       <Icon name="bowlRice" />
       <span>{t('지금 운영 중이 아니에요')}</span>
       <b>{nextOpenText(c)}</b>
     </p>
   );
-  // 운영 중이 아닌데 메뉴도 없으면 '메뉴 준비 중' 칸 대신 안내 상자만 (위에 덮으면 글자가 겹친다).
-  // 교수회관 사진은 실제 배식 사진이 아니라 늘 같은 예시 사진이라, 운영 중이 아닐 때는 다른 식당(오픈 전엔 사진 없음)처럼 안내 상자만
-  if (!open && (empty || c.menu_fixed)) {
+  // 운영 중이 아닌데 메뉴도 없으면 '메뉴 준비 중' 칸 대신 안내 상자만 (위에 덮으면 글자가 겹친다). 교수회관은 위 plainFixed 참고
+  if (!open && (empty || noPhoto)) {
     return (
       <Link to={to} className="cafe-card">
         {closed}
