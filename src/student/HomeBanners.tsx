@@ -83,7 +83,7 @@ export function HomeBanners() {
           icon: true,
         }]),
     { to: '/claude-guide', title: t('Claude에게 학식 물어보기'), sub: t('Claude에 JBOB 연결하는 방법'), tone: 3, art: <AskAgentArt />, icon: true },
-    { to: '/feedback', title: t('식당에 하고 싶은 말 있나요?'), sub: t('건의는 식당에 바로 전해져요'), tone: 4, art: <Jebap sign="faculty" className="jebap--color" /> },
+    { to: '/rate', title: t('오늘 먹은 식당 어땠나요?'), sub: t('평가는 운영진 확인 후 식당에 전해져요'), tone: 4, art: <Jebap sign="faculty" className="jebap--color" /> },
   ];
   const count = banners.length;
   // 앞뒤에 복사본이 하나씩 있다: [마지막 복사본, 1 … count, 처음 복사본]. 진짜 처음은 1번째 자리라 거기서 시작한다

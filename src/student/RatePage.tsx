@@ -48,7 +48,8 @@ function toContent(meal: MealType, mealTypes: MealType[] | undefined, items: Men
 /** S3 메뉴 평가 → S3-1 평가 보냄 */
 export default function RatePage() {
   const id = Number(useParams().id);
-  const meal = (useSearchParams()[0].get('meal') ?? 'lunch') as MealType;
+  const [params] = useSearchParams();
+  const meal = (params.get('meal') ?? 'lunch') as MealType;
   const data = useMenus(TODAY);
   const c = data?.cafeterias.find((x) => x.id === id);
   const items = menusOf(data?.days, id)?.meals.find((m) => m.meal_type === meal)?.items ?? [];
@@ -58,7 +59,8 @@ export default function RatePage() {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const snack = useSnackbar(104);
-  const back = `/cafeterias/${id}?meal=${meal}`;
+  // 홈 배너의 식당 고르기에서 왔으면 거기로 돌아간다
+  const back = params.get('back') === 'pick' ? '/rate' : `/cafeterias/${id}?meal=${meal}`;
 
   // 교수회관처럼 고정 메뉴 중 하나를 골라 먹는 식당은 한 메뉴만 평가한다
   const single = !!c?.menu_fixed;
