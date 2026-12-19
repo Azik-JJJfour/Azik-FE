@@ -27,10 +27,9 @@ export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
     cafeteria.meal_hours?.length
       ? !cafeteria.meal_hours.some((h) => h.weekdays.includes(isoWeekday(d)))
       : !cafeteria.open_weekdays.includes(isoWeekday(d));
-  // 오늘이 쉬는 날이면 이번 주에서 여는 첫날을 먼저 보여준다
-  const firstOf = (w: number) =>
-    w === 1 ? (days.slice(7).find((d) => !off(d)) ?? days[7]) : off(today) ? (days.slice(0, 7).find((d) => !off(d)) ?? today) : today;
-  const [picked, setPicked] = useState(() => firstOf(0));
+  // 이번 주는 오늘(쉬는 날이어도 '쉬는 날'로 보여 준다), 다음 주는 여는 첫날
+  const firstOf = (w: number) => (w === 1 ? (days.slice(7).find((d) => !off(d)) ?? days[7]) : today);
+  const [picked, setPicked] = useState(today);
   const data = useMenus(twoWeeks()); // 모든 식당 두 주 치에서 이 식당만 쓴다 (앱을 열 때 미리 받아 둔다)
   const location = useLocation();
 
@@ -53,6 +52,15 @@ export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
   /** 한 날의 끼니별 메뉴 (메뉴가 없으면 눈 감은 제밥이) */
   const dayView = (date: string) => {
     const list = mealsOf(date);
+    // 쉬는 날도 누를 수 있고, 고르면 메뉴 대신 쉬는 날이라고 알린다
+    if (off(date) && !list.length) {
+      return (
+        <div className="empty empty--jebap">
+          <Jebap sad />
+          <p>{t(date === today ? '오늘은 쉬는 날이에요' : '쉬는 날이에요')}</p>
+        </div>
+      );
+    }
     if (!list.length) {
       return (
         <div className="empty empty--jebap">
@@ -126,7 +134,7 @@ export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
         picked={picked}
         onPick={setPicked}
         onWeek={(w) => setPicked(firstOf(w))}
-        day={(d) => (off(d) ? { disabled: true, label: t('{date} 휴무', { date: dateLabel(d) }) } : {})}
+        day={(d) => (off(d) ? { className: 'week__day--off', label: t('{date} 휴무', { date: dateLabel(d) }) } : {})}
       />
 
       <div style={{ paddingTop: 16 }}>

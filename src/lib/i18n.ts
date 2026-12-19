@@ -187,6 +187,7 @@ export const DICT: Record<string, [string, string, string]> = {
   사진: ['Photo', '照片', '写真'],
   '{title} 크게 보기': ['{title}, larger', '{title} 大图', '{title} 拡大'],
   '오늘은 쉬는 날이에요': ["We're closed today", '今天休息', '本日はお休みです'],
+  '쉬는 날이에요': ['Closed this day', '当天休息', 'お休みの日です'],
   '메뉴 준비 중이에요': ['Menu coming soon', '菜单准备中', 'メニュー準備中です'],
   'AI가 번역했어요. 실제와 다를 수 있어요': [
     'Translated by AI. May differ from the actual dish.',
