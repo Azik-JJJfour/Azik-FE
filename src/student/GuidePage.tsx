@@ -39,18 +39,20 @@ const APPS: Record<App, { plan: string; steps: { title: string; desc?: string; u
     ],
   },
   chatgpt: {
-    plan: 'Plus, Pro 같은 유료 요금제에서 개발자 모드를 켜야 해요. 무료 요금제는 아직 안 돼요.',
+    // 2026년 10월쯤 개발자 모드가 없어지고 플러그인 화면에서 직접 MCP 서버를 추가한다 (OpenAI 도움말 'Add custom MCP server')
+    plan: 'Pro, Business, Enterprise 요금제에서 쓸 수 있어요. 무료와 Plus는 아직 직접 추가할 수 없어요.',
     steps: [
       {
-        title: 'ChatGPT 설정 → 앱 및 커넥터',
-        desc: 'PC 브라우저에서 chatgpt.com 에 들어가 주세요.',
-        link: { href: 'https://chatgpt.com', label: 'chatgpt.com' },
+        title: 'ChatGPT 플러그인 화면 열기',
+        desc: 'PC 브라우저에서 열어 주세요. 휴대폰 앱에서는 추가할 수 없어요.',
+        link: { href: 'https://chatgpt.com/plugins', label: 'chatgpt.com 플러그인' },
       },
-      { title: '고급 설정 → 개발자 모드 켜기', desc: '앱 및 커넥터 화면 맨 아래에 있어요.' },
-      { title: '만들기 → 이름은 JBOB, 주소 붙여넣기', desc: '인증은 없음으로 고르고 만들어요.', url: true },
-      { title: '새 대화에서 JBOB 고르고 물어보기', desc: '대화창 + 버튼에서 JBOB을 골라 주세요.' },
+      { title: '+ → Add custom MCP server', desc: 'Business 요금제는 워크스페이스 관리자만 추가할 수 있어요.' },
+      { title: '이름은 JBOB, 아래 주소 붙여넣기', desc: '인증은 No authentication으로 골라요.', url: true },
+      { title: '안내를 확인하고 플러그인으로 만들기', desc: '확인 칸을 누르고 Create as a plugin을 누른 뒤 설치해요.' },
+      { title: '새 대화에서 @JBOB 부르기', desc: '대화창에 @를 입력하고 JBOB을 골라 물어봐요.' },
     ],
-    note: 'Plus, Pro 요금제는 읽기만 돼서 의견 보내기는 안 될 수 있어요.',
+    note: 'Pro 요금제는 읽기만 돼서 의견 보내기는 안 돼요.',
   },
 };
 
