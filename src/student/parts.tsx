@@ -172,7 +172,7 @@ export function MenuCards({ items }: { items: MenuItem[] }) {
 }
 
 /** 쉬는 날 안내 아래에 여는 요일과 시간을 한 줄씩 ("평일 점심 10:30~15:00") */
-export function ClosedHours({ cafeteria }: { cafeteria: Cafeteria }) {
+function ClosedHours({ cafeteria }: { cafeteria: Cafeteria }) {
   const lines = weeklyHours(cafeteria);
   if (!lines.length) return null;
   return (
@@ -184,14 +184,18 @@ export function ClosedHours({ cafeteria }: { cafeteria: Cafeteria }) {
   );
 }
 
-/** 메뉴가 없을 때 빈 화면 대신 보여주는 그림과 안내 (쉬는 날이면 휴무 안내와 운영 시간). small 은 홈 카드용 가로형 */
-export function EmptyMenu({ closed, small, cafeteria }: { closed: boolean; small?: boolean; cafeteria?: Cafeteria }) {
+/**
+ * 메뉴가 없을 때 빈 화면 대신 보여주는 그림과 안내. small 은 홈 카드용 가로형.
+ * 쉬는 날(큰 칸)은 안내를 굵게, 그 아래 여는 요일·시간을 작게 둬서 무엇이 먼저인지 보이게 한다. label 은 다른 날을 볼 때 ('쉬는 날이에요')
+ */
+export function EmptyMenu({ closed, small, cafeteria, label }: { closed: boolean; small?: boolean; cafeteria?: Cafeteria; label?: string }) {
+  const hours = closed && !small && cafeteria;
   return (
-    <div className={`empty-menu${small ? ' empty-menu--small' : ''}`}>
+    <div className={`empty-menu${small ? ' empty-menu--small' : hours ? ' empty-menu--closed' : ''}`}>
       {/* 쉬는 날은 점선만 남은 제밥이, 메뉴 준비 중이면 주간 메뉴의 '메뉴 없는 날'과 같은 눈 감은 요리사 제밥이 */}
       {closed ? <ClosedJebap /> : <Jebap sad />}
-      <p className="empty-menu__title">{t(closed ? '오늘은 쉬는 날이에요' : '메뉴 준비 중이에요')}</p>
-      {closed && !small && cafeteria && <ClosedHours cafeteria={cafeteria} />}
+      <p className="empty-menu__title">{label ?? t(closed ? '오늘은 쉬는 날이에요' : '메뉴 준비 중이에요')}</p>
+      {hours && <ClosedHours cafeteria={cafeteria} />}
     </div>
   );
 }

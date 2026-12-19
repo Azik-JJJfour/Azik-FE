@@ -4,11 +4,11 @@ import { hoursOf, hoursText, mealState } from '../api/status';
 import { addDays, dateLabel, isoWeekday, kstDate } from '../api/time';
 import { mealWord, type Cafeteria, type Meal, type MealType } from '../api/types';
 import { DayStrip } from '../components/DayStrip';
-import { ClosedJebap, Jebap } from '../components/Jebap';
+import { Jebap } from '../components/Jebap';
 import { MealIcon } from '../components/MealIcon';
 import { t, tr } from '../lib/i18n';
 import { menusOf, splitBasic, twoWeeks, useMenus } from './data';
-import { AiTranslatedNote, ClosedHours, MenuName, SoldOutBadge } from './parts';
+import { AiTranslatedNote, EmptyMenu, MenuName, SoldOutBadge } from './parts';
 
 /**
  * 넓은 화면의 세 칸. 간편식은 조식과 같은 시간이라 한 칸에 위아래로 둔다 (아침·점심·저녁).
@@ -55,11 +55,7 @@ export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
     // 쉬는 날도 누를 수 있고, 고르면 메뉴 대신 쉬는 날이라고 알린다
     if (off(date) && !list.length) {
       return (
-        <div className="empty empty--jebap">
-          <ClosedJebap />
-          <p>{t(date === today ? '오늘은 쉬는 날이에요' : '쉬는 날이에요')}</p>
-          <ClosedHours cafeteria={cafeteria} />
-        </div>
+        <EmptyMenu closed cafeteria={cafeteria} label={t(date === today ? '오늘은 쉬는 날이에요' : '쉬는 날이에요')} />
       );
     }
     if (!list.length) {
