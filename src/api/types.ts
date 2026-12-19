@@ -134,11 +134,14 @@ export interface FeedbackBody {
   cafeteria_id?: CafeteriaId; // kind=cafeteria 일 때 필수
   meal_type?: MealType;
   content: string; // 1~1000자
+  /** 고친 평가면 앞 의견 번호와 그때 받은 수정 열쇠. 열쇠가 맞을 때만 서버가 앞 의견을 내린다 */
+  replaces?: { id: number; edit_key: string };
 }
 
 export interface FeedbackResult {
   id: number;
   status: 'pending';
+  edit_key: string;
 }
 
 export interface ChatResult {

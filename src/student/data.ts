@@ -175,17 +175,40 @@ function write(key: string, value: unknown) {
   }
 }
 
+export interface Rating {
+  vote?: 'good' | 'bad';
+  reasons: string[];
+  etc: string;
+}
+
+/** 보낸 평가: 고칠 때 앞 의견을 대신하려고 서버가 준 번호·수정 열쇠와, 다시 채워 보여 줄 내용 */
+export interface SentRating {
+  id: number;
+  edit_key: string;
+  ratings: Record<number, Rating>;
+  wish: string;
+  comment: string;
+}
+
 const RATED = 'jbob-rated';
 const ratedKey = (id: CafeteriaId, meal: MealType) => `${kstDate()}|${id}|${meal}`;
+// 예전 기록은 true 만 남아 있다 (번호·열쇠 없음)
+type RatedStore = Record<string, SentRating | true>;
 
 /** 오늘 그 끼니를 평가했는지 (S2-3 '평가 남김') */
-export const isRated = (id: CafeteriaId, meal: MealType) => !!read<Record<string, boolean>>(RATED, {})[ratedKey(id, meal)];
+export const isRated = (id: CafeteriaId, meal: MealType) => !!read<RatedStore>(RATED, {})[ratedKey(id, meal)];
 
-export function markRated(id: CafeteriaId, meal: MealType) {
+/** 오늘 그 끼니에 보낸 평가 (고치기 화면을 채우고 앞 의견을 대신할 때) */
+export function sentRating(id: CafeteriaId, meal: MealType): SentRating | undefined {
+  const r = read<RatedStore>(RATED, {})[ratedKey(id, meal)];
+  return r === true ? undefined : r;
+}
+
+export function markRated(id: CafeteriaId, meal: MealType, sent: SentRating) {
   // 오늘 것만 남긴다
   const today = kstDate();
-  const kept = Object.fromEntries(Object.entries(read<Record<string, boolean>>(RATED, {})).filter(([k]) => k.startsWith(today)));
-  write(RATED, { ...kept, [ratedKey(id, meal)]: true });
+  const kept = Object.fromEntries(Object.entries(read<RatedStore>(RATED, {})).filter(([k]) => k.startsWith(today)));
+  write(RATED, { ...kept, [ratedKey(id, meal)]: sent });
 }
 
 const CHAT = 'jbob-chat';
