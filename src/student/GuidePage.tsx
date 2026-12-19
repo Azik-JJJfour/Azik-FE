@@ -13,14 +13,12 @@ type App = 'claude' | 'chatgpt';
 
 /**
  * 눌러서 복사하는 질문 예시. 메뉴를 그냥 묻는 것보다 내 상황(시간표, 입맛, 운동, 같이 먹는 사람)을 말하면
- * AI가 JBOB 정보로 골라준다는 걸 보여준다. 마지막은 의견 보내기
+ * AI가 JBOB 정보로 골라준다는 걸 보여준다. 마지막은 의견 보내기 (JBOB 채팅의 추천 질문처럼 4개)
  */
 const EXAMPLES = [
   '3시 수업 전에 30분 안에 먹고 올 수 있는 데 있어?',
   '어제 저녁에 고기 먹었는데, 오늘 점심은 뭐가 좋을까?',
-  '운동 끝나고 단백질 많은 거 먹고 싶어. 오늘 어디 가면 돼?',
   '매운 거 못 먹는 친구랑 같이 갈 만한 식당 골라줘',
-  '이번 주 메뉴 보고 꼭 가야 하는 날 하나만 찍어줘',
   '오늘 6호관 국이 너무 짰어. 식당에 좀 전해줘',
 ];
 
@@ -75,71 +73,12 @@ export default function GuidePage() {
     <div className="screen">
       <TopBar title={t('AI 앱에서 JBOB 쓰기')} backTo="/more" />
       <div className="screen__body guide">
-        {/* 1. 무엇을 얻는지: 한 줄 소개와 대화 예시 */}
         <section>
-          <h2 className="guide__hero">{t('평소 쓰는 AI 앱에서 학식을 물어보세요')}</h2>
           <p className="guide__lead">{t('Claude나 ChatGPT에 JBOB을 한 번 연결해 두면, 대화하다가 메뉴와 품절을 바로 알려줘요.')}</p>
-          <div className="guide-demo" aria-label={t('대화 예시')}>
-            <p className="bubble bubble--me">{t('1시에 수업 끝나는데, 맵지 않은 걸로 점심 먹을 데 있어?')}</p>
-            <p className="bubble bubble--bot">{t('6호관 중식이 1시 반까지 해요. 맵지 않은 메뉴는 이거예요. 계란말이는 방금 품절됐어요.')}</p>
-            <div className="guide-demo__card">
-              <p className="guide-demo__head">
-                <b>{t('6호관 중식')}</b>
-                <span>11:30~13:30</span>
-              </p>
-              <ul>
-                <li>{t('돈가스')}</li>
-                <li>{t('된장찌개')}</li>
-                <li className="is-soldout">
-                  {t('계란말이')} <span>{t('품절')}</span>
-                </li>
-              </ul>
-            </div>
-            <p className="guide-demo__caption">{t('내 상황을 말하면 AI가 JBOB에서 메뉴와 운영 시간을 찾아 골라줘요 (예시)')}</p>
-          </div>
         </section>
 
-        {/* 2. 할 수 있는 일: MCP 도구 3개 */}
+        {/* 앱별 연결 방법 (홈 화면에 추가하기와 같은 모양) */}
         <section>
-          <h3 className="guide__title">{t('연결하면 할 수 있는 일')}</h3>
-          <ul className="guide-can">
-            <li>
-              <Icon name="tabHome" />
-              <div>
-                <b>{t('지금 문 연 식당과 품절')}</b>
-                <span>{t('어디가 열었는지, 다 떨어진 메뉴는 뭔지')}</span>
-              </div>
-            </li>
-            <li>
-              <Icon name="tabWeek" />
-              <div>
-                <b>{t('오늘 메뉴와 이번 주 메뉴')}</b>
-                <span>{t('식당 하나만, 또는 전체를 한 번에')}</span>
-              </div>
-            </li>
-            <li>
-              <Icon name="message" />
-              <div>
-                <b>{t('식당에 의견 보내기')}</b>
-                <span>{t('"국이 짰다고 전해줘"라고 하면 식당에 전달돼요')}</span>
-              </div>
-            </li>
-          </ul>
-        </section>
-
-        {/* 3. 시작 전에 */}
-        <section className="guide-before">
-          <h3 className="guide__title">{t('시작 전에 알아두세요')}</h3>
-          <ul>
-            <li>{t('PC나 브라우저에서 한 번만 연결하면, 같은 계정의 휴대폰 앱에서도 써요.')}</li>
-            <li>{t('1~2분이면 끝나요.')}</li>
-            <li>{t('로그인이나 학번 같은 개인정보는 묻지 않아요.')}</li>
-          </ul>
-        </section>
-
-        {/* 4. 앱별 연결 방법 */}
-        <section>
-          <h3 className="guide__title">{t('연결하는 방법')}</h3>
           <Segmented
             label={t('AI 앱')}
             value={app}
@@ -177,7 +116,7 @@ export default function GuidePage() {
           {guide.note && <p className="guide__note">{t(guide.note)}</p>}
         </section>
 
-        {/* 5. 질문 예시: 눌러서 복사 */}
+        {/* 질문 예시: 눌러서 복사 (JBOB 채팅의 추천 질문과 같은 모양) */}
         <section>
           <h3 className="guide__title">{t('이렇게 물어보세요')}</h3>
           <p className="guide__sub">{t('메뉴만 묻지 말고 내 상황을 같이 말해 보세요. 누르면 복사돼요.')}</p>
@@ -190,10 +129,15 @@ export default function GuidePage() {
           </div>
         </section>
 
-        {/* 6. 자주 묻는 것 */}
         <section>
           <h3 className="guide__title">{t('자주 묻는 것')}</h3>
           <div className="faq">
+            <details>
+              <summary>
+                {t('연결하면 무엇을 할 수 있나요?')} <Icon name="chevron" />
+              </summary>
+              <p>{t('지금 문 연 식당과 품절, 오늘과 이번 주 메뉴를 알려줘요. "국이 짰다고 전해줘"라고 하면 식당에 의견도 보내요.')}</p>
+            </details>
             <details>
               <summary>
                 {t('휴대폰 앱에는 추가하는 메뉴가 없어요')} <Icon name="chevron" />
