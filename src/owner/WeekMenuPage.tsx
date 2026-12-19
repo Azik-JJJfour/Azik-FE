@@ -6,8 +6,8 @@ import { mealName, type Meal, type MealType } from '../api/types';
 import { DayStrip } from '../components/DayStrip';
 import { Icon } from '../components/icons';
 import { Jebap } from '../components/Jebap';
-import { Dialog, TopBar, useSnackbar } from '../components/ui';
-import { useOwner } from './context';
+import { Dialog, TabBar, TopBar, useSnackbar } from '../components/ui';
+import { ownerTabs, useOwner } from './context';
 import { AddSheet, EditSheet } from './MenuSheets';
 
 type ByMeal<T> = Partial<Record<MealType, T>>;
@@ -319,6 +319,8 @@ function WeekEditor() {
           {saving ? '올리는 중' : hasDirty ? `${dirty.length}일치 메뉴 올리기` : '바뀐 메뉴가 없어요'}
         </button>
       </div>
+      {/* 폰에서는 탭 없이 쓰는 하위 화면, 넓은 화면에서는 다른 식당 화면처럼 위쪽 메뉴를 두고 같은 폭으로 */}
+      <TabBar tabs={ownerTabs(cafeteria)} wideOnly />
       {snack.node}
 
       {editing && editingName != null && (
