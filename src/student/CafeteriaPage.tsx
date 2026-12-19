@@ -110,7 +110,7 @@ export default function CafeteriaPage() {
                 <div style={{ padding: '8px 0 4px' }}>
                   <Notices meal={meal} />
                 </div>
-                {data && !meal?.items.length && !meal?.note && <EmptyMenu closed={statusText(c) === t('오늘 휴무')} />}
+                {data && !meal?.items.length && !meal?.note && <EmptyMenu closed={statusText(c) === t('오늘 휴무')} cafeteria={c} />}
                 {meal &&
                   byCorner(meal.items).map((g) => ({ ...g, ...splitBasic(g.items) })).map((g) => (
                     <div key={g.corner ?? '-'}>

@@ -1,9 +1,9 @@
 import { Fragment, useRef, useState, type ReactNode } from 'react';
-import { noticesOf } from '../api/status';
+import { closedHoursText, noticesOf } from '../api/status';
 import { hhmmOf } from '../api/time';
-import { mealWord, type Meal, type MenuItem, type Photo } from '../api/types';
+import { mealWord, type Cafeteria, type Meal, type MenuItem, type Photo } from '../api/types';
 import { Icon } from '../components/icons';
-import { Jebap } from '../components/Jebap';
+import { ClosedJebap, Jebap } from '../components/Jebap';
 import { lang, t, tr } from '../lib/i18n';
 import { splitBasic } from './data';
 import { FIXED_COVER, fixedPhotoOf } from './fixedPhotos';
@@ -171,13 +171,25 @@ export function MenuCards({ items }: { items: MenuItem[] }) {
   );
 }
 
-/** 메뉴가 없을 때 빈 화면 대신 보여주는 그림과 안내 (쉬는 날이면 휴무 안내). small 은 홈 카드용 가로형 */
-export function EmptyMenu({ closed, small }: { closed: boolean; small?: boolean }) {
+/** 쉬는 날 안내 아래에 지금 시간대 끼니가 언제 하는지 한 줄 ("평일 점심 10:30~15:00") */
+function ClosedHours({ cafeteria }: { cafeteria: Cafeteria }) {
+  const text = closedHoursText(cafeteria);
+  return text ? <p className="closed-hours">{text}</p> : null;
+}
+
+/**
+ * 메뉴가 없을 때 빈 화면 대신 보여주는 그림과 안내. small 은 홈 카드용 가로형.
+ * 화면 한 칸을 차지할 때(식당 상세, 주간 메뉴)는 쉬는 날·메뉴 없는 날 모두 같은 자리(세로 가운데)와 같은 글 위계:
+ * 안내를 굵게, 쉬는 날이면 그 아래 여는 요일·시간을 작게. label 은 다른 문구를 쓸 때 ('쉬는 날이에요', '아직 올라온 메뉴가 없어요')
+ */
+export function EmptyMenu({ closed, small, cafeteria, label }: { closed: boolean; small?: boolean; cafeteria?: Cafeteria; label?: string }) {
+  const hours = closed && !small && cafeteria;
   return (
-    <div className={`empty-menu${small ? ' empty-menu--small' : ''}`}>
-      {/* 주간 메뉴의 '메뉴 없는 날'과 같은 회색 눈 감은 요리사 제밥이 */}
-      <Jebap sad />
-      <p className="empty-menu__title">{t(closed ? '오늘은 쉬는 날이에요' : '메뉴 준비 중이에요')}</p>
+    <div className={`empty-menu${small ? ' empty-menu--small' : ' empty-menu--page'}`}>
+      {/* 쉬는 날은 점선만 남은 제밥이, 메뉴 준비 중이면 주간 메뉴의 '메뉴 없는 날'과 같은 눈 감은 요리사 제밥이 */}
+      {closed ? <ClosedJebap /> : <Jebap sad />}
+      <p className="empty-menu__title">{label ?? t(closed ? '오늘은 쉬는 날이에요' : '메뉴 준비 중이에요')}</p>
+      {hours && <ClosedHours cafeteria={cafeteria} />}
     </div>
   );
 }

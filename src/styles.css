@@ -287,6 +287,7 @@ a { color: inherit; text-decoration: none; }
 .jebap__cut { fill: var(--jebap-eye, var(--jebap-cut)); }
 .jebap__dark { fill: var(--jebap-spoon); }
 .jebap__pupil { fill: var(--jebap-pupil); }
+.jebap__hole { fill: var(--jebap-cut); }
 .jebap__hat { fill: var(--jebap-hat); }
 .jebap__hat-line { fill: var(--jebap-hat-line); }
 .jebap__z { stroke: var(--jebap-spoon); }
@@ -295,8 +296,6 @@ a { color: inherit; text-decoration: none; }
 .jebap__mustache { fill: var(--jebap-pupil); stroke: var(--jebap-pupil); stroke-width: 5.33; stroke-linejoin: round; }
 .detail-photo .jebap { height: 104px; }
 /* 주간 메뉴에 그날 메뉴가 없을 때: 눈 감은 요리사 제밥이 (흰 바탕이라 흰자도 흰색) */
-.empty--jebap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.empty--jebap .jebap { --jebap-cut: var(--bg); height: 96px; }
 
 /* 목록 행 */
 .row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); min-height: 49px; }
@@ -579,7 +578,7 @@ a { color: inherit; text-decoration: none; }
 .report-save { margin-top: 32px; }
 
 .empty__title { font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
-.reading { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.reading { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 46dvh; } /* 학생 화면 빈 상태 제밥이와 같이 세로 가운데 */
 .jebap.reading__jebap { height: 104px; margin-bottom: 12px; }
 /* 문구가 바뀔 때마다 살짝 떠오르며 나타난다 */
 .reading__line { animation: reading-in 0.4s ease; }
@@ -655,8 +654,15 @@ a { color: inherit; text-decoration: none; }
 /* 메뉴 준비 중·쉬는 날: '사진 없음' 칸과 같은 모양 (회색 제밥이 + 가운데 글자) */
 .empty-menu { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 40px 16px; text-align: center; }
 .empty-menu .jebap { --jebap-cut: var(--bg); height: 96px; margin-bottom: 8px; }
+/* 쉬는 날 제밥이는 모자가 없어 같은 높이면 몸이 커 보인다. 몸통이 '메뉴 없는 날' 요리사 제밥이(96px일 때 약 77px)와 같게 */
+.empty-menu .jebap.jebap--closed { height: 82px; }
 /* 다른 빈 화면('사진 없음', '메뉴 없는 날')처럼 회색 보통 굵기 한 줄 */
 .empty-menu__title { font-size: 14px; line-height: 1.5; color: var(--muted); }
+/* 화면 한 칸짜리 빈 상태(쉬는 날, 메뉴 없는 날, 메뉴 준비 중)는 위에 붙지 않게 세로로 넉넉히 두고 가운데에.
+   글자는 회색 톤으로 두고 안내는 굵게, 쉬는 날의 여는 요일·시간은 작고 더 흐리게 */
+.empty-menu--page { min-height: 46dvh; }
+.empty-menu--page .empty-menu__title { font-size: 16px; font-weight: 700; color: var(--sub); }
+.closed-hours { font-size: 14px; line-height: 1.6; color: var(--muted); }
 /* 홈 카드: 사진 칸과 같은 4:3 회색 칸 (높이는 .cafe-card 규칙) */
 .empty-menu--small { padding: 16px; border-radius: var(--radius); background: var(--surface); }
 /* 모자 쓴 제밥이는 모자 자리만큼 그림이 길어서(181 대 158), '사진이 올라오지 않았어요' 제밥이(72px)와 몸 크기가 같게 82px */
@@ -692,10 +698,13 @@ a { color: inherit; text-decoration: none; }
 .week__day { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 0; font-size: 12px; color: var(--sub); line-height: 1.5; }
 .week__date { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; color: var(--ink); }
 .week__day[aria-pressed='true'] .week__date { background: var(--brand-fill); color: var(--on-brand); font-weight: 700; }
-/* 휴무일: 회색 글씨, 누를 수 없음 */
+/* 휴무일: 회색 글씨, 누를 수 없음 (주간 메뉴의 쉬는 날은 회색이지만 눌러서 '쉬는 날'을 볼 수 있다) */
 .week__day:disabled, .week__day:disabled .week__date { color: var(--faint); cursor: default; }
+.week__day--off:not([aria-pressed='true']), .week__day--off:not([aria-pressed='true']) .week__date { color: var(--faint); }
 /* 오늘은 글자 대신 동그라미로: 고르면 꽉 찬 원, 다른 날을 고르면 선만 남는다 */
 .week__day--today:not([aria-pressed='true']) .week__date { box-shadow: inset 0 0 0 1.5px var(--brand); color: var(--brand); font-weight: 700; }
+/* 오늘이 쉬는 날이면 초록 대신 흐린 테두리로 오늘만 알린다 */
+.week__day--today.week__day--off:not([aria-pressed='true']) .week__date { box-shadow: inset 0 0 0 1.5px var(--line); color: var(--faint); }
 .week-meal { display: flex; flex-direction: column; gap: 8px; padding: 16px 0; border-bottom: 1px solid var(--line); }
 /* 맨 마지막 끼니는 아래 선을 빼서 '메뉴가 실제와 달라요' 위 구분선과 두 줄로 겹치지 않게 (폰) */
 .week-col:last-child > .week-meal:last-child { border-bottom: 0; }
