@@ -658,6 +658,10 @@ a { color: inherit; text-decoration: none; }
 .empty-menu .jebap { --jebap-cut: var(--bg); height: 96px; margin-bottom: 8px; }
 /* 다른 빈 화면('사진 없음', '메뉴 없는 날')처럼 회색 보통 굵기 한 줄 */
 .empty-menu__title { font-size: 14px; line-height: 1.5; color: var(--muted); }
+/* 쉬는 날 아래 운영 시간: 끼니 이름 + 요일·시간을 한 줄씩 */
+.closed-hours { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: auto auto; justify-content: center; column-gap: 12px; row-gap: 2px; font-size: 14px; line-height: 1.6; color: var(--sub); text-align: left; }
+.closed-hours li { display: contents; }
+.closed-hours span { font-weight: 700; }
 /* 홈 카드: 사진 칸과 같은 4:3 회색 칸 (높이는 .cafe-card 규칙) */
 .empty-menu--small { padding: 16px; border-radius: var(--radius); background: var(--surface); }
 /* 모자 쓴 제밥이는 모자 자리만큼 그림이 길어서(181 대 158), '사진이 올라오지 않았어요' 제밥이(72px)와 몸 크기가 같게 82px */

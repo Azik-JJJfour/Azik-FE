@@ -8,7 +8,7 @@ import { ClosedJebap, Jebap } from '../components/Jebap';
 import { MealIcon } from '../components/MealIcon';
 import { t, tr } from '../lib/i18n';
 import { menusOf, splitBasic, twoWeeks, useMenus } from './data';
-import { AiTranslatedNote, MenuName, SoldOutBadge } from './parts';
+import { AiTranslatedNote, ClosedHours, MenuName, SoldOutBadge } from './parts';
 
 /**
  * 넓은 화면의 세 칸. 간편식은 조식과 같은 시간이라 한 칸에 위아래로 둔다 (아침·점심·저녁).
@@ -58,6 +58,7 @@ export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
         <div className="empty empty--jebap">
           <ClosedJebap />
           <p>{t(date === today ? '오늘은 쉬는 날이에요' : '쉬는 날이에요')}</p>
+          <ClosedHours cafeteria={cafeteria} />
         </div>
       );
     }

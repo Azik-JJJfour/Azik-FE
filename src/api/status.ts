@@ -2,7 +2,7 @@ import type { Cafeteria, CafeteriaMenus, CafeteriaStatus, Meal, MealHour, MealTy
 import { mealName, mealWord } from './types';
 import { hhmmOf, isoWeekday, kstDate, kstHHMM, now, toMin } from './time';
 import { euroRo } from '../lib/josa';
-import { lang, t, t as translate, tr } from '../lib/i18n';
+import { lang, t, t as translate, tr, WEEKDAY_NAMES } from '../lib/i18n';
 
 /** 운영 시간 계산에 필요한 식당 정보 (학생 목록·식당 로그인 응답 공통) */
 type Hours = Pick<Cafeteria, 'meal_types' | 'meal_hours' | 'close_time'>;
@@ -27,6 +27,24 @@ export function hoursOf(c: Hours, meal: MealType, date: string = kstDate()): Mea
 /** "11:40~13:30", 안내가 있으면 "11:00~14:30 · 식권 14:00 마감" */
 export const hoursText = (h: MealHour | undefined, withNote = true) =>
   h ? `${h.open}~${h.close}${withNote && h.note ? ` (${tr(h.note, h.note_tr)})` : ''}` : '';
+
+/** 요일 목록을 짧게: [1..7] → "매일", [1..5] → "월~금", [1,3,5] → "월·수·금" (1=월 … 7=일) */
+export function weekdaysText(days: number[]): string {
+  const list = [...days].sort((a, b) => a - b);
+  if (list.length === 7) return t('매일');
+  const name = (d: number) => WEEKDAY_NAMES[lang()][d % 7];
+  const run = list.length > 2 && list.every((d, i) => !i || d === list[i - 1] + 1);
+  return run ? `${name(list[0])}~${name(list.at(-1)!)}` : list.map(name).join('·');
+}
+
+/** 끼니별 운영 요일과 시간 (쉬는 날 안내 아래에): [{ meal: '점심', text: '월~금 11:00~14:30' }] */
+export function weeklyHours(c: Hours): { key: string; meal: string; text: string }[] {
+  return ORDER.filter((m) => c.meal_types.includes(m)).flatMap((m) =>
+    (c.meal_hours ?? [])
+      .filter((h) => h.meal_type === m)
+      .map((h) => ({ key: `${m}-${h.weekdays.join()}`, meal: mealWord(m, c.meal_types), text: `${weekdaysText(h.weekdays)} ${h.open}~${h.close}` })),
+  );
+}
 
 /** 지금 그 끼니가 운영 중 · 운영 전 · 끝남 · 오늘 안 함 */
 export function mealState(c: Hours, meal: MealType, d: Date = now()): MealState {

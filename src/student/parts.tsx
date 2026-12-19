@@ -1,7 +1,7 @@
 import { Fragment, useRef, useState, type ReactNode } from 'react';
-import { noticesOf } from '../api/status';
+import { noticesOf, weeklyHours } from '../api/status';
 import { hhmmOf } from '../api/time';
-import { mealWord, type Meal, type MenuItem, type Photo } from '../api/types';
+import { mealWord, type Cafeteria, type Meal, type MenuItem, type Photo } from '../api/types';
 import { Icon } from '../components/icons';
 import { ClosedJebap, Jebap } from '../components/Jebap';
 import { lang, t, tr } from '../lib/i18n';
@@ -171,13 +171,30 @@ export function MenuCards({ items }: { items: MenuItem[] }) {
   );
 }
 
-/** 메뉴가 없을 때 빈 화면 대신 보여주는 그림과 안내 (쉬는 날이면 휴무 안내). small 은 홈 카드용 가로형 */
-export function EmptyMenu({ closed, small }: { closed: boolean; small?: boolean }) {
+/** 쉬는 날 안내 아래에 끼니별 운영 요일과 시간 ("점심  월~금 11:00~14:30") */
+export function ClosedHours({ cafeteria }: { cafeteria: Cafeteria }) {
+  const rows = weeklyHours(cafeteria);
+  if (!rows.length) return null;
+  return (
+    <ul className="closed-hours" aria-label={t('운영 시간')}>
+      {rows.map((r) => (
+        <li key={r.key}>
+          <span>{r.meal}</span>
+          {r.text}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** 메뉴가 없을 때 빈 화면 대신 보여주는 그림과 안내 (쉬는 날이면 휴무 안내와 운영 시간). small 은 홈 카드용 가로형 */
+export function EmptyMenu({ closed, small, cafeteria }: { closed: boolean; small?: boolean; cafeteria?: Cafeteria }) {
   return (
     <div className={`empty-menu${small ? ' empty-menu--small' : ''}`}>
       {/* 쉬는 날은 점선만 남은 제밥이, 메뉴 준비 중이면 주간 메뉴의 '메뉴 없는 날'과 같은 눈 감은 요리사 제밥이 */}
       {closed ? <ClosedJebap /> : <Jebap sad />}
       <p className="empty-menu__title">{t(closed ? '오늘은 쉬는 날이에요' : '메뉴 준비 중이에요')}</p>
+      {closed && !small && cafeteria && <ClosedHours cafeteria={cafeteria} />}
     </div>
   );
 }
