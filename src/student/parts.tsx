@@ -179,12 +179,13 @@ function ClosedHours({ cafeteria }: { cafeteria: Cafeteria }) {
 
 /**
  * 메뉴가 없을 때 빈 화면 대신 보여주는 그림과 안내. small 은 홈 카드용 가로형.
- * 쉬는 날(큰 칸)은 안내를 굵게, 그 아래 여는 요일·시간을 작게 둬서 무엇이 먼저인지 보이게 한다. label 은 다른 날을 볼 때 ('쉬는 날이에요')
+ * 화면 한 칸을 차지할 때(식당 상세, 주간 메뉴)는 쉬는 날·메뉴 없는 날 모두 같은 자리(세로 가운데)와 같은 글 위계:
+ * 안내를 굵게, 쉬는 날이면 그 아래 여는 요일·시간을 작게. label 은 다른 문구를 쓸 때 ('쉬는 날이에요', '아직 올라온 메뉴가 없어요')
  */
 export function EmptyMenu({ closed, small, cafeteria, label }: { closed: boolean; small?: boolean; cafeteria?: Cafeteria; label?: string }) {
   const hours = closed && !small && cafeteria;
   return (
-    <div className={`empty-menu${small ? ' empty-menu--small' : hours ? ' empty-menu--closed' : ''}`}>
+    <div className={`empty-menu${small ? ' empty-menu--small' : ' empty-menu--page'}`}>
       {/* 쉬는 날은 점선만 남은 제밥이, 메뉴 준비 중이면 주간 메뉴의 '메뉴 없는 날'과 같은 눈 감은 요리사 제밥이 */}
       {closed ? <ClosedJebap /> : <Jebap sad />}
       <p className="empty-menu__title">{label ?? t(closed ? '오늘은 쉬는 날이에요' : '메뉴 준비 중이에요')}</p>

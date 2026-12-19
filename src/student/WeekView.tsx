@@ -4,7 +4,6 @@ import { hoursOf, hoursText, mealState } from '../api/status';
 import { addDays, dateLabel, isoWeekday, kstDate } from '../api/time';
 import { mealWord, type Cafeteria, type Meal, type MealType } from '../api/types';
 import { DayStrip } from '../components/DayStrip';
-import { Jebap } from '../components/Jebap';
 import { MealIcon } from '../components/MealIcon';
 import { t, tr } from '../lib/i18n';
 import { menusOf, splitBasic, twoWeeks, useMenus } from './data';
@@ -60,10 +59,7 @@ export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
     }
     if (!list.length) {
       return (
-        <div className="empty empty--jebap">
-          <Jebap sad />
-          <p>{t('아직 올라온 메뉴가 없어요')}</p>
-        </div>
+        <EmptyMenu closed={false} label={t('아직 올라온 메뉴가 없어요')} />
       );
     }
     return (
