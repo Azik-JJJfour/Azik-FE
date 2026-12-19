@@ -287,6 +287,8 @@ a { color: inherit; text-decoration: none; }
 .jebap__cut { fill: var(--jebap-eye, var(--jebap-cut)); }
 .jebap__dark { fill: var(--jebap-spoon); }
 .jebap__pupil { fill: var(--jebap-pupil); }
+.jebap__white { fill: var(--jebap-body); }
+.jebap__hole { fill: var(--jebap-cut); }
 .jebap__hat { fill: var(--jebap-hat); }
 .jebap__hat-line { fill: var(--jebap-hat-line); }
 .jebap__z { stroke: var(--jebap-spoon); }

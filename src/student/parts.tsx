@@ -3,7 +3,7 @@ import { noticesOf } from '../api/status';
 import { hhmmOf } from '../api/time';
 import { mealWord, type Meal, type MenuItem, type Photo } from '../api/types';
 import { Icon } from '../components/icons';
-import { Jebap } from '../components/Jebap';
+import { ClosedJebap, Jebap } from '../components/Jebap';
 import { lang, t, tr } from '../lib/i18n';
 import { splitBasic } from './data';
 import { FIXED_COVER, fixedPhotoOf } from './fixedPhotos';
@@ -175,8 +175,8 @@ export function MenuCards({ items }: { items: MenuItem[] }) {
 export function EmptyMenu({ closed, small }: { closed: boolean; small?: boolean }) {
   return (
     <div className={`empty-menu${small ? ' empty-menu--small' : ''}`}>
-      {/* 주간 메뉴의 '메뉴 없는 날'과 같은 회색 눈 감은 요리사 제밥이 */}
-      <Jebap sad />
+      {/* 쉬는 날은 점선만 남은 제밥이, 메뉴 준비 중이면 주간 메뉴의 '메뉴 없는 날'과 같은 눈 감은 요리사 제밥이 */}
+      {closed ? <ClosedJebap /> : <Jebap sad />}
       <p className="empty-menu__title">{t(closed ? '오늘은 쉬는 날이에요' : '메뉴 준비 중이에요')}</p>
     </div>
   );
