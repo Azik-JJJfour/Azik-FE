@@ -456,17 +456,21 @@ export const mockApi = {
     return delay({ items: names.map((name) => ({ date: kstDate(), meal_type, name })), notes: [] }, 600);
   },
 
-  /** PUT /api/owner/menus — 요청에 든 날짜의 메뉴를 통째로 바꾼다 (품절 기록도 같이 지움) */
+  /** PUT /api/owner/menus — 요청에 든 날짜의 메뉴를 요청대로 바꾼다. 날짜·끼니·이름이 그대로인 메뉴는 id와 품절 표시가 남는다 */
   async saveMenus(items: DraftItem[], extraDates: string[], notes?: DraftNote[]): Promise<{ dates: string[] }> {
     const c = me();
     notFixed(c);
     items.forEach((i) => checkMeal(c, i.meal_type));
     const s = load();
     const dates = [...new Set([...items.map((i) => i.date), ...extraDates])].sort();
-    const gone = new Set(s.items.filter((i) => i.cafeteria_id === c.id && i.date && dates.includes(i.date)).map((i) => i.id));
-    s.items = s.items.filter((i) => !gone.has(i.id));
-    for (const k of Object.keys(s.soldOuts)) if (gone.has(Number(k.split('|')[0]))) delete s.soldOuts[k];
-    for (const i of items) s.items.push({ id: s.nextId++, cafeteria_id: c.id, corner: null, ...i });
+    const mine = (i: Row) => i.cafeteria_id === c.id && !!i.date && dates.includes(i.date);
+    const old = s.items.filter(mine); // 다 돌고 남는 것이 요청에서 빠졌거나 이름이 바뀐 메뉴
+    s.items = s.items.filter((i) => !mine(i));
+    for (const i of items) {
+      const same = old.findIndex((o) => o.date === i.date && o.meal_type === i.meal_type && o.name === i.name);
+      s.items.push(same < 0 ? { id: s.nextId++, cafeteria_id: c.id, corner: null, ...i } : old.splice(same, 1)[0]);
+    }
+    for (const k of Object.keys(s.soldOuts)) if (old.some((o) => o.id === Number(k.split('|')[0]))) delete s.soldOuts[k];
     if (notes) {
       const kept = Object.entries(s.notes ?? {}).filter(([k]) => !dates.some((d) => k.startsWith(`${c.id}|${d}|`)));
       s.notes = Object.fromEntries([...kept, ...notes.map((n) => [`${c.id}|${n.date}|${n.meal_type}`, n.note])]);

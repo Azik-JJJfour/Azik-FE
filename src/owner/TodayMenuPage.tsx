@@ -5,7 +5,7 @@ import { dateLabel, hhmmOf, kstDate, kstISO } from '../api/time';
 import { mealName, type CafeteriaMenus, type MealType, type Photo } from '../api/types';
 import { Icon } from '../components/icons';
 import { Dialog, Segmented, Sheet, useSnackbar } from '../components/ui';
-import { useMealParam, useOwner } from './context';
+import { lostSoldOuts, useMealParam, useOwner } from './context';
 import { AddSheet, EditSheet } from './MenuSheets';
 import { OwnerTopBar } from './MoreSheet';
 import { OwnerFoot } from './OwnerLayout';
@@ -66,7 +66,8 @@ function MenuEditor({ initial }: { initial: CafeteriaMenus }) {
   const names = drafts[meal] ?? [];
   const mealPhotos = photos[meal] ?? [];
   const dirty = JSON.stringify(drafts) !== JSON.stringify(saved);
-  const hasSoldOut = !!today?.meals.some((m) => m.items.some((i) => i.sold_out && !i.fixed));
+  // 빼거나 이름을 고친 품절 메뉴. 다시 올리면 이 메뉴들만 품절 표시가 풀린다
+  const lost = lostSoldOuts(today, (m) => drafts[m] ?? []);
 
   const setNames = (m: MealType, next: string[]) => setDrafts((d) => ({ ...d, [m]: next }));
 
@@ -215,7 +216,7 @@ function MenuEditor({ initial }: { initial: CafeteriaMenus }) {
             type="button"
             className="btn btn--primary"
             disabled={saving}
-            onClick={() => (hasSoldOut ? setConfirm(true) : publish())}
+            onClick={() => (lost.length ? setConfirm(true) : publish())}
           >
             {saving ? '올리는 중' : '이대로 올리기'}
           </button>
@@ -278,8 +279,8 @@ function MenuEditor({ initial }: { initial: CafeteriaMenus }) {
       )}
       {confirm && (
         <Dialog onClose={() => setConfirm(false)}>
-          <h2 className="dialog__title">다시 올리면 오늘 품절 표시가 모두 풀려요</h2>
-          <p className="dialog__desc">품절 화면에서 다시 눌러야 해요. 올릴까요?</p>
+          <h2 className="dialog__title">{lost.join(', ')}의 품절 표시가 풀려요</h2>
+          <p className="dialog__desc">다른 메뉴의 품절은 그대로예요. 올릴까요?</p>
           <div className="actions">
             <button type="button" className="btn btn--outline" onClick={() => setConfirm(false)}>
               취소

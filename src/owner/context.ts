@@ -65,6 +65,14 @@ export function withSoldOut(c: CafeteriaMenus, itemId: number, soldOut: SoldOut 
   };
 }
 
+/**
+ * 메뉴를 다시 올리면 품절 표시가 풀리는 메뉴 이름. 서버는 끼니·이름이 그대로인 메뉴의 품절을 남기므로
+ * (api-spec PUT /api/owner/menus) 빼거나 이름을 고친 메뉴만 해당한다. 고정 메뉴의 품절은 늘 그대로
+ */
+export function lostSoldOuts(c: CafeteriaMenus | null, namesOf: (meal: MealType) => string[]): string[] {
+  return c?.meals.flatMap((m) => m.items.filter((i) => i.sold_out && !i.fixed && !namesOf(m.meal_type).includes(i.name)).map((i) => i.name)) ?? [];
+}
+
 /** 오늘 가장 늦은 품절 시각 "12:31" */
 export function lastChange(c: CafeteriaMenus | null): string {
   const ats = c?.meals.flatMap((m) => m.items.map((i) => i.sold_out?.at ?? '')).filter(Boolean) ?? [];
