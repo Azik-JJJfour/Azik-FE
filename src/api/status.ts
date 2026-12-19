@@ -39,13 +39,15 @@ export function weekdaysText(days: number[]): string {
   return run ? `${name(list[0])}~${name(list.at(-1)!)}` : list.map(name).join(', ');
 }
 
-/** 끼니별 운영 요일과 시간 한 줄씩 (쉬는 날 안내 아래에): ['평일 점심 10:30~15:00'] */
-export function weeklyHours(c: Hours): string[] {
-  return ORDER.filter((m) => c.meal_types.includes(m)).flatMap((m) =>
-    (c.meal_hours ?? [])
-      .filter((h) => h.meal_type === m)
-      .map((h) => `${weekdaysText(h.weekdays)} ${mealWord(m, c.meal_types)} ${h.open}~${h.close}`),
-  );
+/**
+ * 쉬는 날 안내 아래 한 줄: 지금 시간대에 맞는 끼니가 언제 하는지 ('평일 점심 10:30~15:00').
+ * 끼니가 여럿이면 아직 끝나지 않은 시간대의 첫 끼니, 다 지났으면 하루의 첫 끼니
+ */
+export function closedHoursText(c: Hours, d: Date = now()): string | null {
+  const list = ORDER.filter((m) => c.meal_types.includes(m)).flatMap((m) => (c.meal_hours ?? []).filter((h) => h.meal_type === m));
+  const time = toMin(kstHHMM(d));
+  const h = [...list].sort((a, b) => toMin(a.open) - toMin(b.open)).find((x) => toMin(x.close) > time) ?? list[0];
+  return h ? `${weekdaysText(h.weekdays)} ${mealWord(h.meal_type, c.meal_types)} ${h.open}~${h.close}` : null;
 }
 
 /** 지금 그 끼니가 운영 중 · 운영 전 · 끝남 · 오늘 안 함 */

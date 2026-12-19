@@ -660,7 +660,7 @@ a { color: inherit; text-decoration: none; }
 .empty-menu__title { font-size: 14px; line-height: 1.5; color: var(--muted); }
 /* 쉬는 날: 빈 화면이라 글자는 회색 톤으로 두고, 안내는 굵게·여는 요일·시간은 작고 더 흐리게 */
 .empty-menu--closed .empty-menu__title { font-size: 16px; font-weight: 700; color: var(--sub); }
-.closed-hours { list-style: none; margin: 0; padding: 0; font-size: 14px; line-height: 1.6; color: var(--muted); }
+.closed-hours { font-size: 14px; line-height: 1.6; color: var(--muted); }
 /* 홈 카드: 사진 칸과 같은 4:3 회색 칸 (높이는 .cafe-card 규칙) */
 .empty-menu--small { padding: 16px; border-radius: var(--radius); background: var(--surface); }
 /* 모자 쓴 제밥이는 모자 자리만큼 그림이 길어서(181 대 158), '사진이 올라오지 않았어요' 제밥이(72px)와 몸 크기가 같게 82px */

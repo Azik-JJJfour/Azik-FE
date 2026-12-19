@@ -1,5 +1,5 @@
 import { Fragment, useRef, useState, type ReactNode } from 'react';
-import { noticesOf, weeklyHours } from '../api/status';
+import { closedHoursText, noticesOf } from '../api/status';
 import { hhmmOf } from '../api/time';
 import { mealWord, type Cafeteria, type Meal, type MenuItem, type Photo } from '../api/types';
 import { Icon } from '../components/icons';
@@ -171,17 +171,10 @@ export function MenuCards({ items }: { items: MenuItem[] }) {
   );
 }
 
-/** 쉬는 날 안내 아래에 여는 요일과 시간을 한 줄씩 ("평일 점심 10:30~15:00") */
+/** 쉬는 날 안내 아래에 지금 시간대 끼니가 언제 하는지 한 줄 ("평일 점심 10:30~15:00") */
 function ClosedHours({ cafeteria }: { cafeteria: Cafeteria }) {
-  const lines = weeklyHours(cafeteria);
-  if (!lines.length) return null;
-  return (
-    <ul className="closed-hours" aria-label={t('운영 시간')}>
-      {lines.map((line) => (
-        <li key={line}>{line}</li>
-      ))}
-    </ul>
-  );
+  const text = closedHoursText(cafeteria);
+  return text ? <p className="closed-hours">{text}</p> : null;
 }
 
 /**
