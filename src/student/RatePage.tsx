@@ -86,7 +86,7 @@ export default function RatePage() {
         meal_type: meal,
         content: toContent(meal, c?.meal_types, items, ratings, wish, comment),
         // 고친 평가면 앞 평가를 대신한다 (서버는 열쇠가 맞을 때만 앞 평가를 내린다)
-        ...(prev && { replaces: { id: prev.id, edit_key: prev.edit_key } }),
+        ...(prev?.edit_key && { replaces: { id: prev.id, edit_key: prev.edit_key } }),
       });
       markRated(id, meal, { id: res.id, edit_key: res.edit_key, ratings, wish, comment });
       setSent(true);
