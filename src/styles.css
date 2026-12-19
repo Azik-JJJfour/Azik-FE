@@ -1100,7 +1100,7 @@ html:not(.ptr-drag) .screen__body { transition: transform 0.2s ease; }
 }
 .cafe-list { padding-top: 4px; }
 .tabbar--wide { display: none; }
-.week-extra--empty { display: none; } /* 폰: 메뉴 없는 날은 'AI 번역'·'신고' 줄을 뺀다 (넓은 화면은 자리만 남김) */
+.week-extra__ghost { display: none; } /* 폰: 메뉴 없는 날은 'AI 번역' 줄을 뺀다 (넓은 화면은 자리만 남김) */
 .home-hero, .home-links { display: none; }
 
 @media screen and (min-width: 768px), screen and (hover: hover) and (pointer: fine) and (min-width: 500px) {
@@ -1255,7 +1255,7 @@ html:not(.ptr-drag) .screen__body { transition: transform 0.2s ease; }
   .week-stack { display: grid; }
   .week-stack__day { grid-area: 1 / 1; }
   .week-stack__day[hidden] { display: block; visibility: hidden; }
-  .week-extra--empty { display: block; visibility: hidden; }
+  .week-extra__ghost { display: block; visibility: hidden; }
   .week-col { padding: 0 24px; }
   .week-col:first-child { padding-left: 0; }
   .week-col:last-child { padding-right: 0; }

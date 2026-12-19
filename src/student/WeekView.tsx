@@ -141,11 +141,13 @@ export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
             ))}
           </div>
         )}
-        {/* 'AI 번역'·'신고' 줄. 넓은 화면은 메뉴 없는 날에도 자리만 남겨(안 보이게) 날짜를 바꿔도 아래 푸터가 움직이지 않는다 */}
-        {(meals.length > 0 || data) && (
-          <div className={`week-extra${meals.length ? '' : ' week-extra--empty'}`} aria-hidden={!meals.length || undefined} inert={!meals.length}>
-            <AiTranslatedNote />
-            {/* 메뉴가 실제와 다를 때 신고: 메뉴 아래 오른쪽 끝에 깃발 + '신고' */}
+        {data && (
+          <div className="week-extra">
+            {/* 'AI 번역'은 메뉴가 있을 때만. 넓은 화면은 메뉴 없는 날에도 자리만 남겨(안 보이게) 날짜를 바꿔도 아래 푸터가 움직이지 않는다 */}
+            <div className={meals.length ? undefined : 'week-extra__ghost'} aria-hidden={!meals.length || undefined}>
+              <AiTranslatedNote />
+            </div>
+            {/* 메뉴가 실제와 다를 때 신고: 메뉴 아래 오른쪽 끝에 깃발 + '신고'. 쉬는 날·메뉴 없는 날에도 ('실은 문 열었어요' 등) */}
             <Link
               className="report-row"
               aria-label={`${t('메뉴가 실제와 달라요')}, ${t('신고')}`}
