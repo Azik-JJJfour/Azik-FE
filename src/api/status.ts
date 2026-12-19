@@ -28,21 +28,23 @@ export function hoursOf(c: Hours, meal: MealType, date: string = kstDate()): Mea
 export const hoursText = (h: MealHour | undefined, withNote = true) =>
   h ? `${h.open}~${h.close}${withNote && h.note ? ` (${tr(h.note, h.note_tr)})` : ''}` : '';
 
-/** 요일 목록을 짧게: [1..7] → "매일", [1..5] → "월~금", [1,3,5] → "월·수·금" (1=월 … 7=일) */
+/** 요일 목록을 말로: 매일 · 평일 · 주말 · 월~토 · 월, 수, 금 (1=월 … 7=일) */
 export function weekdaysText(days: number[]): string {
-  const list = [...days].sort((a, b) => a - b);
-  if (list.length === 7) return t('매일');
+  const key = [...days].sort((a, b) => a - b).join('');
+  const named: Record<string, string> = { '1234567': '매일', '12345': '평일', '67': '주말' };
+  if (named[key]) return t(named[key]);
+  const list = [...key].map(Number);
   const name = (d: number) => WEEKDAY_NAMES[lang()][d % 7];
   const run = list.length > 2 && list.every((d, i) => !i || d === list[i - 1] + 1);
-  return run ? `${name(list[0])}~${name(list.at(-1)!)}` : list.map(name).join('·');
+  return run ? `${name(list[0])}~${name(list.at(-1)!)}` : list.map(name).join(', ');
 }
 
-/** 끼니별 운영 요일과 시간 (쉬는 날 안내 아래에): [{ meal: '점심', text: '월~금 11:00~14:30' }] */
-export function weeklyHours(c: Hours): { key: string; meal: string; text: string }[] {
+/** 끼니별 운영 요일과 시간 한 줄씩 (쉬는 날 안내 아래에): ['평일 점심 10:30~15:00'] */
+export function weeklyHours(c: Hours): string[] {
   return ORDER.filter((m) => c.meal_types.includes(m)).flatMap((m) =>
     (c.meal_hours ?? [])
       .filter((h) => h.meal_type === m)
-      .map((h) => ({ key: `${m}-${h.weekdays.join()}`, meal: mealWord(m, c.meal_types), text: `${weekdaysText(h.weekdays)} ${h.open}~${h.close}` })),
+      .map((h) => `${weekdaysText(h.weekdays)} ${mealWord(m, c.meal_types)} ${h.open}~${h.close}`),
   );
 }
 

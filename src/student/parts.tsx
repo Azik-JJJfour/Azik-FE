@@ -171,17 +171,14 @@ export function MenuCards({ items }: { items: MenuItem[] }) {
   );
 }
 
-/** 쉬는 날 안내 아래에 끼니별 운영 요일과 시간 ("점심  월~금 11:00~14:30") */
+/** 쉬는 날 안내 아래에 여는 요일과 시간을 한 줄씩 ("평일 점심 10:30~15:00") */
 export function ClosedHours({ cafeteria }: { cafeteria: Cafeteria }) {
-  const rows = weeklyHours(cafeteria);
-  if (!rows.length) return null;
+  const lines = weeklyHours(cafeteria);
+  if (!lines.length) return null;
   return (
     <ul className="closed-hours" aria-label={t('운영 시간')}>
-      {rows.map((r) => (
-        <li key={r.key}>
-          <span>{r.meal}</span>
-          {r.text}
-        </li>
+      {lines.map((line) => (
+        <li key={line}>{line}</li>
       ))}
     </ul>
   );

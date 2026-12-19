@@ -188,6 +188,8 @@ export const DICT: Record<string, [string, string, string]> = {
   '{title} 크게 보기': ['{title}, larger', '{title} 大图', '{title} 拡大'],
   '오늘은 쉬는 날이에요': ["We're closed today", '今天休息', '本日はお休みです'],
   '매일': ['Daily', '每天', '毎日'],
+  '평일': ['Weekdays', '工作日', '平日'],
+  '주말': ['Weekends', '周末', '週末'],
   '운영 시간': ['Hours', '营业时间', '営業時間'],
   '쉬는 날이에요': ['Closed this day', '当天休息', 'お休みの日です'],
   '메뉴 준비 중이에요': ['Menu coming soon', '菜单准备中', 'メニュー準備中です'],
