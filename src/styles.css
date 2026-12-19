@@ -207,6 +207,7 @@ a { color: inherit; text-decoration: none; }
 .btn--primary { background: var(--brand-fill); color: var(--on-brand); }
 .btn--primary:disabled { background: var(--line-strong); }
 .btn--outline { background: var(--bg); border: 1px solid var(--line); }
+.btn--outline:disabled { color: var(--faint); }
 .btn--danger { background: var(--danger-fill); color: #fff; }
 
 /* 세그먼트 (끼니, 오늘/이번 주) */
