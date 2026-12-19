@@ -141,23 +141,26 @@ export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
             ))}
           </div>
         )}
-        {meals.length > 0 && <AiTranslatedNote />}
-        {/* 메뉴가 실제와 다를 때 신고: 메뉴 아래 오른쪽 끝에 깃발 + '신고' */}
-        {meals.length > 0 && (
-          <Link
-            className="report-row"
-            aria-label={`${t('메뉴가 실제와 달라요')}, ${t('신고')}`}
-            to={`/feedback?${new URLSearchParams({
-              kind: 'bug',
-              about: `${cafeteria.name} ${dateLabel(picked)} 메뉴`,
-              back: location.pathname + location.search,
-            })}`}
-          >
-            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M5 21V4M5 4h11l-2 4 2 4H5" />
-            </svg>
-            {t('신고')}
-          </Link>
+        {/* 'AI 번역'·'신고' 줄. 넓은 화면은 메뉴 없는 날에도 자리만 남겨(안 보이게) 날짜를 바꿔도 아래 푸터가 움직이지 않는다 */}
+        {(meals.length > 0 || data) && (
+          <div className={`week-extra${meals.length ? '' : ' week-extra--empty'}`} aria-hidden={!meals.length || undefined} inert={!meals.length}>
+            <AiTranslatedNote />
+            {/* 메뉴가 실제와 다를 때 신고: 메뉴 아래 오른쪽 끝에 깃발 + '신고' */}
+            <Link
+              className="report-row"
+              aria-label={`${t('메뉴가 실제와 달라요')}, ${t('신고')}`}
+              to={`/feedback?${new URLSearchParams({
+                kind: 'bug',
+                about: `${cafeteria.name} ${dateLabel(picked)} 메뉴`,
+                back: location.pathname + location.search,
+              })}`}
+            >
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 21V4M5 4h11l-2 4 2 4H5" />
+              </svg>
+              {t('신고')}
+            </Link>
+          </div>
         )}
       </div>
     </>
