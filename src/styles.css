@@ -659,6 +659,8 @@ a { color: inherit; text-decoration: none; }
 /* 다른 빈 화면('사진 없음', '메뉴 없는 날')처럼 회색 보통 굵기 한 줄 */
 .empty-menu__title { font-size: 14px; line-height: 1.5; color: var(--muted); }
 /* 쉬는 날: 빈 화면이라 글자는 회색 톤으로 두고, 안내는 굵게·여는 요일·시간은 작고 더 흐리게 */
+/* 쉬는 날은 화면에 이것뿐이라 위에 붙지 않게 세로로 넉넉히 두고 가운데에 */
+.empty-menu--closed { min-height: 46dvh; }
 .empty-menu--closed .empty-menu__title { font-size: 16px; font-weight: 700; color: var(--sub); }
 .closed-hours { font-size: 14px; line-height: 1.6; color: var(--muted); }
 /* 홈 카드: 사진 칸과 같은 4:3 회색 칸 (높이는 .cafe-card 규칙) */
