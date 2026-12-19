@@ -656,6 +656,8 @@ a { color: inherit; text-decoration: none; }
 /* 메뉴 준비 중·쉬는 날: '사진 없음' 칸과 같은 모양 (회색 제밥이 + 가운데 글자) */
 .empty-menu { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 40px 16px; text-align: center; }
 .empty-menu .jebap { --jebap-cut: var(--bg); height: 96px; margin-bottom: 8px; }
+/* 쉬는 날 제밥이는 모자가 없어 같은 높이면 몸이 커 보인다. 몸통이 '메뉴 없는 날' 요리사 제밥이(96px일 때 약 77px)와 같게 */
+.empty-menu .jebap.jebap--closed { height: 82px; }
 /* 다른 빈 화면('사진 없음', '메뉴 없는 날')처럼 회색 보통 굵기 한 줄 */
 .empty-menu__title { font-size: 14px; line-height: 1.5; color: var(--muted); }
 /* 쉬는 날: 빈 화면이라 글자는 회색 톤으로 두고, 안내는 굵게·여는 요일·시간은 작고 더 흐리게 */
