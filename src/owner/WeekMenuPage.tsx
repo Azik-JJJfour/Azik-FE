@@ -7,7 +7,7 @@ import { DayStrip } from '../components/DayStrip';
 import { Icon } from '../components/icons';
 import { Jebap } from '../components/Jebap';
 import { Dialog, TabBar, TopBar, useSnackbar } from '../components/ui';
-import { ownerTabs, useOwner } from './context';
+import { lostSoldOuts, ownerTabs, useOwner } from './context';
 import { AddSheet, EditSheet } from './MenuSheets';
 
 type ByMeal<T> = Partial<Record<MealType, T>>;
@@ -178,9 +178,8 @@ function WeekEditor() {
     }
   }
 
-  // 메뉴를 다시 올리면 그 날짜의 품절 표시가 풀린다 (고정 메뉴의 품절은 그대로)
-  const clearsSoldOut =
-    dirty.includes(today) && !!todayMenus?.meals.some((m) => m.items.some((i) => i.sold_out && !i.fixed));
+  // 오늘 메뉴에서 빼거나 이름을 고친 품절 메뉴. 다시 올리면 이 메뉴들만 품절 표시가 풀린다
+  const lost = dirty.includes(today) ? lostSoldOuts(todayMenus, (m) => drafts[today]?.[m]?.names ?? []) : [];
 
   async function publish() {
     setConfirm(null);
@@ -314,7 +313,7 @@ function WeekEditor() {
           type="button"
           className="btn btn--primary"
           disabled={!hasDirty || saving || reading}
-          onClick={() => (clearsSoldOut ? setConfirm('soldOut') : publish())}
+          onClick={() => (lost.length ? setConfirm('soldOut') : publish())}
         >
           {saving ? '올리는 중' : hasDirty ? `${dirty.length}일치 메뉴 올리기` : '바뀐 메뉴가 없어요'}
         </button>
@@ -374,10 +373,10 @@ function WeekEditor() {
       {confirm && (
         <Dialog onClose={() => setConfirm(null)}>
           <h2 className="dialog__title">
-            {confirm === 'soldOut' ? '다시 올리면 오늘 품절 표시가 모두 풀려요' : '아직 메뉴를 올리지 않았어요'}
+            {confirm === 'soldOut' ? `${lost.join(', ')}의 품절 표시가 풀려요` : '아직 메뉴를 올리지 않았어요'}
           </h2>
           <p className="dialog__desc">
-            {confirm === 'soldOut' ? '품절 화면에서 다시 눌러야 해요. 올릴까요?' : '지금 나가면 읽은 메뉴와 고친 내용이 사라져요.'}
+            {confirm === 'soldOut' ? '다른 메뉴의 품절은 그대로예요. 올릴까요?' : '지금 나가면 읽은 메뉴와 고친 내용이 사라져요.'}
           </p>
           <div className="actions">
             <button type="button" className="btn btn--outline" onClick={() => setConfirm(null)}>
