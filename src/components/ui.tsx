@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { t } from '../lib/i18n';
 import { Icon, type IconName } from './icons';
@@ -149,6 +149,43 @@ export function Sheet({ children, onClose }: { children: ReactNode; onClose: () 
       </div>
     </div>
   );
+}
+
+/** 사진 올리기: 카메라로 찍을지 갤러리에서 고를지 먼저 묻는다.
+ *  안드로이드는 capture 없는 file input 을 갤러리로만 열어서, 카메라용 input(capture)을 따로 둔다 */
+export function usePhotoPicker(onFiles: (files: File[]) => void) {
+  const [open, setOpen] = useState(false);
+  const camera = useRef<HTMLInputElement>(null);
+  const album = useRef<HTMLInputElement>(null);
+  const pick = (e: ChangeEvent<HTMLInputElement>) => {
+    const files = [...(e.currentTarget.files ?? [])];
+    e.currentTarget.value = ''; // 같은 사진을 다시 골라도 onChange 가 불리게
+    onFiles(files);
+  };
+  const choose = (input: HTMLInputElement | null) => {
+    setOpen(false);
+    input?.click();
+  };
+  const node = (
+    <>
+      <input ref={camera} type="file" accept="image/jpeg,image/png" capture="environment" hidden onChange={pick} />
+      <input ref={album} type="file" accept="image/jpeg,image/png" multiple hidden onChange={pick} />
+      {open && (
+        <Sheet onClose={() => setOpen(false)}>
+          <h2 className="sheet__title">사진 올리기</h2>
+          <div className="actions">
+            <button type="button" className="btn btn--outline" onClick={() => choose(album.current)}>
+              갤러리에서 선택
+            </button>
+            <button type="button" className="btn btn--primary" onClick={() => choose(camera.current)}>
+              카메라로 촬영
+            </button>
+          </div>
+        </Sheet>
+      )}
+    </>
+  );
+  return { open: () => setOpen(true), node };
 }
 
 export function Dialog({ children, onClose }: { children: ReactNode; onClose: () => void }) {

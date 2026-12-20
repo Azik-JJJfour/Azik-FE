@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useCallback, useEffect, useState, type MouseEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import { addDays, dateLabel, isoWeekday, kstDate } from '../api/time';
@@ -6,7 +6,7 @@ import { mealName, type Meal, type MealType } from '../api/types';
 import { DayStrip } from '../components/DayStrip';
 import { Icon } from '../components/icons';
 import { Jebap } from '../components/Jebap';
-import { Dialog, TabBar, TopBar, useSnackbar } from '../components/ui';
+import { Dialog, TabBar, TopBar, usePhotoPicker, useSnackbar } from '../components/ui';
 import { lostSoldOuts, ownerTabs, useOwner } from './context';
 import { AddSheet, EditSheet } from './MenuSheets';
 
@@ -73,7 +73,6 @@ function WeekEditor() {
   const [noting, setNoting] = useState<MealType | null>(null);
   const [adding, setAdding] = useState<MealType | null>(null);
   const [confirm, setConfirm] = useState<{ leaveTo: string } | 'soldOut' | null>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
   const snack = useSnackbar(104);
 
   const load = useCallback(async () => {
@@ -132,6 +131,7 @@ function WeekEditor() {
   const patch = (meal: MealType, change: Partial<MealDraft>) =>
     setDrafts((all) => ({ ...all, [picked]: { ...all[picked], [meal]: { names: [], note: '', ...all[picked]?.[meal], ...change } } }));
 
+  const picker = usePhotoPicker((files) => onPhotos(files));
   async function onPhotos(files: File[]) {
     if (!files.length) return;
     if (files.length > MAX_PHOTOS) {
@@ -174,7 +174,6 @@ function WeekEditor() {
       snack.show(failMessage(e));
     } finally {
       setReading(false);
-      if (fileRef.current) fileRef.current.value = '';
     }
   }
 
@@ -211,7 +210,7 @@ function WeekEditor() {
   return (
     <div className="screen" onClickCapture={guardLeave}>
       <TopBar title="주간 식단표" meta={cafeteria.name} backTo="/owner/menu" />
-      <input ref={fileRef} type="file" accept="image/jpeg,image/png" multiple hidden onChange={(e) => onPhotos([...(e.target.files ?? [])])} />
+      {picker.node}
       <div className="screen__body">
         {loadError ? (
           <div className="empty">
@@ -231,14 +230,14 @@ function WeekEditor() {
                 <span className="sheet-photo__zoom">{photos.length > 1 ? `${photos.length}장 크게 보기` : '크게 보기'}</span>
               </button>
             ) : (
-              <button type="button" className="photo-drop" style={{ height: 120 }} onClick={() => fileRef.current?.click()}>
+              <button type="button" className="photo-drop" style={{ height: 120 }} onClick={picker.open}>
                 <Icon name="camera" />
                 <span>식단표나 메뉴판 사진 올리기</span>
                 <span className="photo-drop__hint">끼니마다 찍은 사진은 여러 장을 한 번에 골라 주세요</span>
               </button>
             )}
             {!!photos.length && (
-              <button type="button" className="link-btn" style={{ width: '100%' }} onClick={() => fileRef.current?.click()}>
+              <button type="button" className="link-btn" style={{ width: '100%' }} onClick={picker.open}>
                 다른 사진으로 다시 읽기
               </button>
             )}
