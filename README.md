@@ -1,11 +1,22 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Azik-JJJfour/.github/main/profile/images/hero.png" alt="JBOB" width="560">
+</p>
+
 # Azik-FE
 
-제주대 학식 서비스 JBOB의 프론트엔드 저장소입니다.
+**JBOB의 화면**입니다. JBOB은 제주대 학생식당 네 곳의 오늘 메뉴, 품절, 대체 메뉴를 식당이 직접 올리고 학생이 바로 보는 서비스예요.
+서비스 소개와 전체 구조는 [조직 README](https://github.com/Azik-JJJfour)에 있습니다.
 
-- 식당 화면: 대표 폰에서 품절·공지·오늘 메뉴를 입력
-- 학생 화면: 식당별 오늘 메뉴, 품절, 긴급 공지 확인
+| 저장소 | 하는 일 |
+|---|---|
+| **Azik-FE** (여기) | 학생·식당 웹 화면, Claude 대화 속 JBOB 카드 |
+| [Azik-BE](https://github.com/Azik-JJJfour/Azik-BE) | 메뉴·품절·의견 API, AI 연동, 운영 도구, 서버 배포 |
+| [Azik-MCP](https://github.com/Azik-JJJfour/Azik-MCP) | Claude·ChatGPT 같은 AI 앱이 JBOB을 부르는 MCP 서버 |
 
-백엔드는 [Azik-BE](https://github.com/Azik-JJJfour/Azik-BE), MCP 서버는 [Azik-MCP](https://github.com/Azik-JJJfour/Azik-MCP)에 있습니다.
+운영 주소: https://jbob-rose.vercel.app
+
+- **학생 화면**: 식당별 오늘·주간 메뉴, 품절과 대체 메뉴, 배식 사진, 메뉴 평가, JBOB 채팅, 식당 룰렛, AI 앱 연결 안내
+- **식당 화면**: 대표 폰 한 대로 품절·긴급 공지·오늘 메뉴·주간 식단표(사진을 올리면 AI가 읽음)를 올리고 학생 의견과 리포트를 본다
 
 ## 실행
 
@@ -18,7 +29,7 @@ npm run build    # 배포용 빌드 (dist/)
 ```
 
 `.env.example`을 `.env`로 복사하고 `VITE_API_BASE`에 백엔드 주소를 넣으면 실제 API를, 비워두면 더미 데이터를 씁니다.
-`VITE_MCP_URL`에는 배포한 MCP 서버 주소를 넣습니다 ('AI 연결' 화면에서 복사).
+`VITE_MCP_URL`에는 배포한 MCP 서버 주소를 넣습니다 ('AI 앱에서 JBOB 쓰기' 화면에서 복사).
 
 주소 뒤에 `?now=12:31`을 붙이면 그 시각(KST)으로 화면을 볼 수 있습니다.
 
@@ -36,7 +47,8 @@ npm run build    # 배포용 빌드 (dist/)
 src/
   api/          타입, 더미 API(mock.ts), 실제 API 연결(client.ts), 시간·운영 상태·공지 문구(status.ts)
   assets/icons/ 피그마에서 내보낸 아이콘 SVG
-  components/   공통 UI (아이콘, 상단 바, 탭, 세그먼트, 시트, 스낵바)
+  components/   공통 UI (아이콘, 제밥이, 상단 바, 탭, 날짜 줄, 시트, 스낵바)
+  lib/          번역(i18n), 푸시 알림, 당겨서 새로고침, 방문 분석(GA·Clarity) 등
   owner/        식당 화면
   student/      학생 화면
   styles.css    색·간격 토큰 (녹차 그린 팔레트)과 화면 스타일
@@ -48,18 +60,27 @@ src/
 
 | 주소 | 화면 |
 |---|---|
-| `/` | S1 학생 홈 (지금 운영 중 / 전체) |
+| `/` | S1 학생 홈 (지금 여는 식당이 위로) |
 | `/cafeterias/:id` | S2 식당 상세 (오늘 / 주간) |
 | `/cafeterias/:id/rate?meal=` | S3 메뉴 평가 |
+| `/rate` | 평가할 식당·끼니 고르기 |
 | `/week` | 주간 메뉴 탭 |
+| `/roulette` | 식당 룰렛 |
+| `/ask` | W0~W2 JBOB 채팅 |
 | `/feedback` | S4 건의, 오류 신고 |
-| `/claude-guide` | S5 AI 앱 연결 가이드 |
-| `/ask` | W0~W2 JBOB에게 물어보기 |
+| `/claude-guide` | S5 AI 앱에서 JBOB 쓰기 (Claude · ChatGPT 연결) |
+| `/more` | 더보기 |
+| `/install` | 홈 화면에 추가하기 |
+| `/alerts` | 식당별 푸시 알림 받기 |
+| `/privacy` | 개인정보 처리방침 |
 | `/owner/login/:slug` | R1 식당 로그인 (식당 전용 링크 + PIN) |
-| `/owner/soldout` | R3 품절 (+ R6 더보기) |
 | `/owner/menu` | R2 오늘 메뉴 (교수회관 제외) |
+| `/owner/menu/week` | 주간 식단표 (사진을 올리면 AI가 읽어 채움) |
+| `/owner/soldout` | R3 품절 (+ R6 더보기) |
 | `/owner/notice` | R4 긴급 공지 |
-| `/owner/feedback` | R7 학생 의견 |
+| `/owner/feedback` | R7 학생 의견 (오늘 / 최근 7일) |
+| `/owner/feedback/reports` | 리포트 보관함 (PDF로 저장) |
+| `/owner/install` | 식당 폰 홈 화면에 추가하기 |
 
 더미 데이터로 식당 화면을 볼 때는 `/owner`에 나오는 시연용 링크(예: `/owner/login/demo-6`, PIN `123456`)를 씁니다.
 
