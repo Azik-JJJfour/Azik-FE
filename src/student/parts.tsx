@@ -102,7 +102,7 @@ export function MealPhoto({ meal, className, swipe }: { meal: Meal | undefined; 
 }
 
 /** 식당이 적은 안내(50개 한정, 미운영)와 긴급공지 (끼니 전체 공지 + 품절·대체 메뉴) */
-export function Notices({ meal }: { meal: Meal | undefined }) {
+export function Notices({ meal, time = true }: { meal: Meal | undefined; time?: boolean }) {
   const list = noticesOf(meal);
   if (!list.length && !meal?.note) return null;
   return (
@@ -111,7 +111,8 @@ export function Notices({ meal }: { meal: Meal | undefined }) {
       {meal?.note && <p className="meal-note">{tr(meal.note, meal.note_tr)}</p>}
       {list.map((n) => (
         <p key={n.key} className="notice">
-          <b>{n.time}</b>
+          {/* 올라온 시각은 식당 상세에서만 (홈 카드는 무엇이 품절인지만 짧게) */}
+          {time && <b>{n.time}</b>}
           {n.text}
         </p>
       ))}
