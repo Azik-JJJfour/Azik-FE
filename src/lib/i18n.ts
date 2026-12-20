@@ -165,6 +165,22 @@ export const DICT: Record<string, [string, string, string]> = {
     '通知がオフです。端末の設定でJBOBの通知を許可してください',
   ],
   '이 브라우저에서는 알림을 받을 수 없어요': ['This browser can’t receive notifications', '此浏览器无法接收通知', 'このブラウザでは通知を受け取れません'],
+  // 처음 열 때 알림 켜기 (#285)
+  '새 메뉴 알림 받기': ['Get new menu alerts', '接收新菜单通知', '新しいメニューの通知を受け取る'],
+  '모든 식당의 배식 사진, 품절, 공지가 올라오면 알려 드려요. 끄고 싶으면 더보기 › 알림 받기에서 식당마다 끌 수 있어요': [
+    'We’ll let you know when any cafeteria posts meal photos, sold-out items or notices. To turn them off, go to More › Notifications and switch off each cafeteria',
+    '任何餐厅上传餐食照片、售罄或公告时都会通知你。如需关闭，请在 更多 › 接收通知 中逐个餐厅关闭',
+    'すべての食堂の配膳写真・売り切れ・お知らせをお知らせします。オフにするには その他 › 通知を受け取る で食堂ごとにオフにできます',
+  ],
+  '다음에': ['Later', '以后再说', 'あとで'],
+  '알림 켜기': ['Turn on', '开启通知', '通知をオン'],
+  '모든 식당 알림을 켰어요': ['Alerts are on for all cafeterias', '已开启所有餐厅的通知', 'すべての食堂の通知をオンにしました'],
+  '끄고 싶으면 더보기 › 알림 받기에서 식당마다 끌 수 있어요': [
+    'To turn them off, go to More › Notifications and switch off each cafeteria',
+    '如需关闭，请在 更多 › 接收通知 中逐个餐厅关闭',
+    'オフにするには その他 › 通知を受け取る で食堂ごとにオフにできます',
+  ],
+  '확인': ['OK', '确定', 'OK'],
   '알림을 허용해야 받을 수 있어요': ['Allow notifications to receive them', '需要允许通知才能接收', '通知を許可すると受け取れます'],
   '알림을 켜지 못했어요. 잠시 뒤 다시 해 주세요': ['Couldn’t turn on notifications. Please try again later', '无法开启通知，请稍后再试', '通知をオンにできませんでした。しばらくしてからもう一度お試しください'],
   '건의, 오류 신고': ['Suggestions & error reports', '建议与错误反馈', 'ご意見・誤り報告'],

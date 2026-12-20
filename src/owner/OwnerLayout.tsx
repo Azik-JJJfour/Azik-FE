@@ -7,7 +7,8 @@ import { kstDate } from '../api/time';
 import { ApiError, type CafeteriaMenus } from '../api/types';
 import { TabBar, TopBar } from '../components/ui';
 import { setOwnerHomeIcon } from '../lib/homeIcon';
-import { refreshPush } from '../lib/push';
+import { PushAsk } from '../components/PushAsk';
+import { refreshPush, setOwnerPush, shouldAskPush } from '../lib/push';
 import { keepFresh } from '../lib/refresh';
 import { isIos, markA2hsDone, markA2hsLater, shouldAskA2hs } from './a2hs';
 import A2hsSheet from './A2hsSheet';
@@ -27,6 +28,8 @@ export default function OwnerLayout() {
   }, [firstLogin, navigate, location.pathname, location.search]);
   // 아직 홈 화면에 추가하지 않았으면 '홈 화면에 추가' 안내를 먼저, 닫은 뒤에 안 본 JBOB 소식을
   const [a2hs, setA2hs] = useState(shouldAskA2hs);
+  // 그다음 처음 한 번 알림 켜기 (#285), 그 뒤에 소식
+  const [askPush, setAskPush] = useState(() => shouldAskPush('owner'));
   const [today, setToday] = useState<CafeteriaMenus | null>(null);
   const [date, setDate] = useState('');
   const loadedDate = useRef('');
@@ -115,7 +118,26 @@ export default function OwnerLayout() {
           }}
         />
       )}
-      <UnseenNews key={session.cafeteria.name} cafeteria={session.cafeteria.name} waiting={a2hs} />
+      {askPush && (
+        <PushAsk
+          who="owner"
+          ready={!a2hs}
+          enable={() => setOwnerPush(true)}
+          onClose={() => setAskPush(false)}
+          text={{
+            title: '알림을 켜 두세요',
+            desc: '끼니 리포트가 생기거나, 끼니 시작 30분·15분 전까지 메뉴를 안 올렸을 때 알려 드려요. 끄고 싶으면 오른쪽 위 더보기 › 알림 받기에서 끌 수 있어요',
+            later: '다음에',
+            on: '알림 켜기',
+            doneTitle: '알림을 켰어요',
+            doneDesc: '끄고 싶으면 오른쪽 위 더보기 › 알림 받기에서 끌 수 있어요',
+            ok: '확인',
+            denied: '알림을 허용해야 받을 수 있어요. 휴대폰 설정에서 JBOB 알림을 허용해 주세요',
+            failed: '알림을 켜지 못했어요. 잠시 뒤 다시 해 주세요',
+          }}
+        />
+      )}
+      <UnseenNews key={session.cafeteria.name} cafeteria={session.cafeteria.name} waiting={a2hs || askPush} />
     </>
   );
 }
