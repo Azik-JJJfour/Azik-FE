@@ -18,6 +18,8 @@ export const PUSH_CONFIGURED = Object.values(CONFIG).every(Boolean) && !!VAPID_K
 
 const STUDENT_KEY = 'jbob-push-cafeterias';
 const OWNER_KEY = 'jbob-owner-push';
+// 처음 열 때 '알림 켜기'를 한 번 물었다는 표시 (#285). 켜거나 '다음에'를 누른 뒤에는 다시 묻지 않는다 (직접 끈 사람에게 다시 켜지 않게)
+const ASKED_KEY = { student: 'jbob-push-asked', owner: 'jbob-owner-push-asked' };
 
 /**
  * 이 기기에서 알림을 켤 수 있는지.
@@ -73,6 +75,32 @@ export async function setOwnerPush(on: boolean) {
   if (on) localStorage.setItem(OWNER_KEY, '1');
   else localStorage.removeItem(OWNER_KEY);
 }
+
+// ---- 처음 열 때 알림 켜기 (#285) ----
+// 알림은 모든 식당을 켜 둔 상태가 기본이다. 다만 브라우저는 사람이 한 번 눌러야 알림 권한을 주므로 처음 열 때 한 번 묻는다
+
+type Who = keyof typeof ASKED_KEY;
+const isOn = (who: Who) => (who === 'owner' ? ownerPushOn() : studentPush().length > 0);
+
+/** 처음 열 때 알림 켜기를 물을지: 이 기기에서 받을 수 있고, 아직 안 켰고, 전에 묻지 않았을 때 */
+export function shouldAskPush(who: Who): boolean {
+  try {
+    return pushAvailability() === 'ok' && !isOn(who) && !localStorage.getItem(ASKED_KEY[who]);
+  } catch {
+    return false;
+  }
+}
+
+export function markPushAsked(who: Who) {
+  try {
+    localStorage.setItem(ASKED_KEY[who], '1');
+  } catch {
+    /* 저장 못 하면 다음에 다시 묻는다 */
+  }
+}
+
+/** 이미 알림을 허용한 기기인지 (그러면 묻지 않고 바로 켠다) */
+export const pushGranted = () => 'Notification' in window && Notification.permission === 'granted';
 
 /** 앱을 열 때 켜 둔 알림의 토큰을 서버에 다시 알린다. 권한을 묻지 않고, 실패해도 조용히 넘어간다 */
 export function refreshPush(owner: boolean) {

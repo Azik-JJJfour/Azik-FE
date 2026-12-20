@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
 import { hoursOf, mealNow, mealState, nextOpenText, openOrder, partOfDay, statusAt, statusText } from '../api/status';
@@ -6,6 +7,8 @@ import { mealWord, type Cafeteria, type CafeteriaMenus, type Meal } from '../api
 import { Icon } from '../components/icons';
 import { Footer } from '../components/Footer';
 import { HomeBanners } from './HomeBanners';
+import { PushAsk } from '../components/PushAsk';
+import { setStudentPush, shouldAskPush } from '../lib/push';
 import { Jebap } from '../components/Jebap';
 import { TabBar, TopBar } from '../components/ui';
 import { LangPicker } from '../components/LangPicker';
@@ -40,6 +43,8 @@ function photoOrder(c: Cafeteria, meal: Meal | undefined): string {
  */
 export default function HomePage() {
   const data = useMenus(TODAY);
+  // 처음 열 때 알림 켜기 (#285). 연 순간 한 번만 정한다 (켠 뒤 다시 그려도 안 바뀌게)
+  const [askPush] = useState(() => shouldAskPush('student'));
   const navigate = useNavigate();
 
   // 누르면 채팅 탭으로 넘어가며 이 칸이 키보드 위 입력칸 자리로 내려가 붙는다 (CSS view-transition-name: ask-input)
@@ -86,6 +91,24 @@ export default function HomePage() {
         </div>
         {/* JBOB에게 물어보기 아래에 배너 */}
         <HomeBanners />
+        {askPush && (
+          <PushAsk
+            who="student"
+            ready={!!data?.cafeterias.length}
+            enable={() => setStudentPush((data?.cafeterias ?? []).map((c) => c.id))}
+            text={{
+              title: t('새 메뉴 알림 받기'),
+              desc: t('모든 식당의 배식 사진, 품절, 공지가 올라오면 알려 드려요. 끄고 싶으면 더보기 › 알림 받기에서 식당마다 끌 수 있어요'),
+              later: t('다음에'),
+              on: t('알림 켜기'),
+              doneTitle: t('모든 식당 알림을 켰어요'),
+              doneDesc: t('끄고 싶으면 더보기 › 알림 받기에서 식당마다 끌 수 있어요'),
+              ok: t('확인'),
+              denied: t('알림을 허용해야 받을 수 있어요'),
+              failed: t('알림을 켜지 못했어요. 잠시 뒤 다시 해 주세요'),
+            }}
+          />
+        )}
         {data?.error && <p className="empty">{t('메뉴를 불러오지 못했어요. 잠시 뒤 다시 열어주세요.')}</p>}
 
         {noneOpen && (
