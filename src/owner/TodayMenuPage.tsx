@@ -1,10 +1,10 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client';
 import { dateLabel, hhmmOf, kstDate, kstISO } from '../api/time';
 import { mealName, type CafeteriaMenus, type MealType, type Photo } from '../api/types';
 import { Icon } from '../components/icons';
-import { Dialog, Segmented, Sheet, useSnackbar } from '../components/ui';
+import { Dialog, Segmented, Sheet, usePhotoPicker, useSnackbar } from '../components/ui';
 import { lostSoldOuts, useMealParam, useOwner } from './context';
 import { AddSheet, EditSheet } from './MenuSheets';
 import { OwnerTopBar } from './MoreSheet';
@@ -60,7 +60,6 @@ function MenuEditor({ initial }: { initial: CafeteriaMenus }) {
   const [editing, setEditing] = useState<number | null>(null);
   const [adding, setAdding] = useState(false);
   const [confirm, setConfirm] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
   const snack = useSnackbar(168);
 
   const names = drafts[meal] ?? [];
@@ -71,6 +70,7 @@ function MenuEditor({ initial }: { initial: CafeteriaMenus }) {
 
   const setNames = (m: MealType, next: string[]) => setDrafts((d) => ({ ...d, [m]: next }));
 
+  const picker = usePhotoPicker((files) => onPhotos(files));
   async function onPhotos(files: File[]) {
     if (!files.length) return;
     const room = MAX_PHOTOS - mealPhotos.length;
@@ -89,7 +89,6 @@ function MenuEditor({ initial }: { initial: CafeteriaMenus }) {
       snack.show(failMessage(e));
     } finally {
       setUploading(false);
-      if (fileRef.current) fileRef.current.value = '';
     }
   }
 
@@ -159,15 +158,7 @@ function MenuEditor({ initial }: { initial: CafeteriaMenus }) {
           첫 사진이 대표 사진으로 맨 앞에 보여요
           <br />한 상 차림 사진을 추천해요
         </p>
-        {/* 카메라로 바로 찍거나 앨범에서 여러 장을 고를 수 있게 capture 는 붙이지 않는다 */}
-        <input
-          ref={fileRef}
-          type="file"
-          accept="image/jpeg,image/png"
-          multiple
-          hidden
-          onChange={(e) => onPhotos([...(e.target.files ?? [])])}
-        />
+        {picker.node}
         <div style={{ paddingTop: 8 }}>
           {mealPhotos.length ? (
             <div className="photo-grid">
@@ -178,14 +169,14 @@ function MenuEditor({ initial }: { initial: CafeteriaMenus }) {
                 </button>
               ))}
               {mealPhotos.length < MAX_PHOTOS && (
-                <button type="button" className="photo-grid__add" onClick={() => fileRef.current?.click()} disabled={uploading}>
+                <button type="button" className="photo-grid__add" onClick={picker.open} disabled={uploading}>
                   <Icon name={uploading ? 'camera' : 'plus'} />
                   {uploading ? '올리는 중' : '사진 추가'}
                 </button>
               )}
             </div>
           ) : (
-            <button type="button" className="photo-drop" onClick={() => fileRef.current?.click()} disabled={uploading}>
+            <button type="button" className="photo-drop" onClick={picker.open} disabled={uploading}>
               <Icon name="camera" />
               <span>{uploading ? '사진을 올리는 중이에요' : '사진 찍기 또는 앨범에서 고르기'}</span>
               {!uploading && <span className="photo-drop__hint">여러 장을 한 번에 골라도 돼요</span>}
