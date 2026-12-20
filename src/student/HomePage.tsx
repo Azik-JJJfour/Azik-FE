@@ -208,7 +208,7 @@ function CafeCard({ c, meal, plainFixed }: { c: Cafeteria; meal: Meal | undefine
         {!open && closed}
       </div>
       <CafeTitle c={c} open={open} />
-      <Notices meal={meal} />
+      <Notices meal={meal} time={false} />
       {/* 메뉴가 정해진 교수회관도 다른 식당처럼 메뉴 이름을 한 줄로 (위 사진 칸은 메뉴 하나씩만 보여서) */}
       {!!meal?.items.length && <InlineMenu items={meal.items} />}
       {meal && <Price c={c} meal={meal} />}
