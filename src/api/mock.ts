@@ -186,7 +186,7 @@ interface Store {
   photos: Record<string, MockPhoto[] | MockPhoto>; // `${cafeteriaId}|${date}|${meal}`. 예전에 저장된 값은 한 장짜리
   notes?: Record<string, string>; // `${cafeteriaId}|${date}|${meal}` → 안내 문구
   notices?: (Notice & { cafeteria_id: CafeteriaId; date: string; meal_type: MealType })[]; // 끼니 전체 긴급공지
-  feedbacks: (FeedbackBody & { id: number; status: string; created_at: string })[];
+  feedbacks: (FeedbackBody & { id: number; status: string; created_at: string; edit_key?: string })[];
   chatCount: number;
 }
 
@@ -383,9 +383,13 @@ export const mockApi = {
     if (body.kind === 'cafeteria' && body.cafeteria_id == null) throw new ApiError(422, '식당 의견에는 cafeteria_id가 필요합니다.');
     const s = load();
     const id = s.feedbacks.length + 1;
-    s.feedbacks.push({ ...body, id, status: 'pending', created_at: kstISO() });
+    const edit_key = crypto.randomUUID();
+    const { replaces, ...rest } = body;
+    const old = s.feedbacks.find((f) => f.id === replaces?.id && f.edit_key === replaces?.edit_key && f.status !== 'replaced');
+    if (old) old.status = 'replaced';
+    s.feedbacks.push({ ...rest, id, status: 'pending', created_at: kstISO(), edit_key });
     save();
-    return delay({ id, status: 'pending' as const });
+    return delay({ id, status: 'pending' as const, edit_key });
   },
 
   /** POST /api/chat — 하루 2회 */

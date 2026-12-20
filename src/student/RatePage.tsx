@@ -7,14 +7,9 @@ import { Icon } from '../components/icons';
 import { lang, t, tr } from '../lib/i18n';
 import { LangPicker } from '../components/LangPicker';
 import { TabBar, TopBar, useSnackbar } from '../components/ui';
-import { markRated, menusOf, STUDENT_TABS, TODAY, useMenus } from './data';
+import { markRated, menusOf, sentRating, STUDENT_TABS, TODAY, useMenus, type Rating } from './data';
 
-type Vote = 'good' | 'bad';
-interface Rating {
-  vote?: Vote;
-  reasons: string[];
-  etc: string;
-}
+type Vote = NonNullable<Rating['vote']>;
 
 const REASONS = ['짰어요', '양이 적어요', '식었어요', '기타'];
 const empty: Rating = { reasons: [], etc: '' };
@@ -53,9 +48,11 @@ export default function RatePage() {
   const data = useMenus(TODAY);
   const c = data?.cafeterias.find((x) => x.id === id);
   const items = menusOf(data?.days, id)?.meals.find((m) => m.meal_type === meal)?.items ?? [];
-  const [ratings, setRatings] = useState<Record<number, Rating>>({});
-  const [wish, setWish] = useState('');
-  const [comment, setComment] = useState('');
+  // 오늘 이미 보낸 평가가 있으면 그 내용으로 채워 고치게 한다
+  const [prev] = useState(() => sentRating(id, meal));
+  const [ratings, setRatings] = useState<Record<number, Rating>>(prev?.ratings ?? {});
+  const [wish, setWish] = useState(prev?.wish ?? '');
+  const [comment, setComment] = useState(prev?.comment ?? '');
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const snack = useSnackbar(104);
@@ -83,8 +80,15 @@ export default function RatePage() {
   async function send() {
     setSending(true);
     try {
-      await api.postFeedback({ kind: 'cafeteria', cafeteria_id: id, meal_type: meal, content: toContent(meal, c?.meal_types, items, ratings, wish, comment) });
-      markRated(id, meal);
+      const res = await api.postFeedback({
+        kind: 'cafeteria',
+        cafeteria_id: id,
+        meal_type: meal,
+        content: toContent(meal, c?.meal_types, items, ratings, wish, comment),
+        // 고친 평가면 앞 평가를 대신한다 (서버는 열쇠가 맞을 때만 앞 평가를 내린다)
+        ...(prev?.edit_key && { replaces: { id: prev.id, edit_key: prev.edit_key } }),
+      });
+      markRated(id, meal, { id: res.id, edit_key: res.edit_key, ratings, wish, comment });
       setSent(true);
     } catch (e) {
       snack.show(e instanceof Error && lang() === 'ko' ? e.message : t('보내지 못했어요. 잠시 뒤 다시 해 주세요.'));
