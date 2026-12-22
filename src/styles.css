@@ -37,6 +37,8 @@
   --confetti-4: #5aa5ff;
   --confetti-5: #8fdc6b;
   --eye-white: #ffffff; /* 제밥이 흰자·눈동자는 다크모드에서도 그대로 */
+  --calendar-paper: #ffffff; /* 휴무 배너 달력 종이와 날짜 글자 (종이 달력이라 다크모드에서도 그대로) */
+  --calendar-ink: #111111;
   --eye-pupil: #111111;
   --chef-hat: #e6ebee; /* 원래 색 제밥이의 요리사 모자 (피그마 원본, 다크모드에서도 그대로) */
   --chef-hat-line: #b9c4cc;
@@ -1325,7 +1327,7 @@ html:not(.ptr-drag) .screen__body { transition: transform 0.2s ease; }
 html:is(:lang(zh), :lang(ja)) * { word-break: normal !important; }
 
 /* 홈 배너: 옆으로 밀어 넘기는 얇은 카드. 왼쪽 글, 오른쪽 제밥이(아래가 카드 밖으로 잘린다) */
-.banners { padding-bottom: 12px; }
+.banners { position: relative; padding-bottom: 12px; }
 .banners__track { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
 .banners__track::-webkit-scrollbar { display: none; }
 .banner {
@@ -1339,10 +1341,28 @@ html:is(:lang(zh), :lang(ja)) * { word-break: normal !important; }
 .banner__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .banner__text b { font-size: 16px; font-weight: 700; line-height: 1.4; }
 .banner__text span { font-size: 13px; color: var(--sub); line-height: 1.4; }
+/* 번역하면 길어지는 말이 있어서 제목·설명은 두 줄까지 (넘치면 …). 둘 다 두 줄이면 카드가 넘치니, 제목이 두 줄이면 설명은 한 줄 */
+.banner__text b, .banner__text span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; word-break: keep-all; }
+.banner__text--long span { -webkit-line-clamp: 1; }
 .banner__art { flex-shrink: 0; align-self: flex-end; margin-bottom: -14px; }
 .banner__art .jebap { height: 76px; }
 /* 앱 아이콘 그림: 카드 가운데에, 홈 화면 아이콘처럼 둥근 네모 + 살짝 그림자 */
 .banner__art--icon { align-self: center; margin-bottom: 0; }
+.banner__art--fill { align-self: stretch; margin-bottom: 0; }
+/* 휴무 배너 그림: 다음 휴무일 달력 앞에, 그 식당 간판을 든 제밥이가 뒤에서 아래가 잘린 채 */
+.banner-closed { position: relative; display: block; width: 104px; height: 100%; }
+.banner-closed .jebap { position: absolute; right: -4px; bottom: -12px; height: 66px; }
+.banner-cal {
+  position: absolute; left: 0; top: 12px; display: flex; flex-direction: column; width: 52px; height: 58px;
+  border-radius: 10px; overflow: hidden; background: var(--calendar-paper); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12); text-align: center;
+}
+/* 좁은 폰(360 이하)은 글자 자리를 위해 제밥이를 빼고 달력만 */
+@media (max-width: 374px) {
+  .banner-closed { width: 52px; }
+  .banner-closed .jebap { display: none; }
+}
+.banner-cal__month { height: 18px; font-size: 12px; font-weight: 700; line-height: 18px; color: #fff; background: var(--danger-fill); }
+.banner-cal__day { flex: 1; display: grid; place-items: center; font-size: 20px; font-weight: 800; color: var(--calendar-ink); }
 .banner__app-icon { display: block; width: 56px; height: 56px; border-radius: 13px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16); }
 /* 피그마에서 그린 배너 그림 (말풍선 제밥이 등): 카드 안에 다 보이게 가운데에 */
 .banner__illust { display: block; height: 64px; width: auto; }
@@ -1359,11 +1379,13 @@ html:is(:lang(zh), :lang(ja)) * { word-break: normal !important; }
 .banner-art__mark1 { fill: #fff; }
 .banner-art__mark2 { fill: var(--wheel-ink); }
 .banner-art__pin { fill: var(--wheel-1); stroke: var(--wheel-ring); stroke-width: 2.5; }
-.banners__dots { display: none; justify-content: center; gap: 6px; padding-top: 8px; }
-/* 몇 번째 배너인지 점은 넓은 화면에서만 (폰은 저절로 넘어가고 손으로 밀어 보면 돼서 굳이 없어도 된다) */
-@media (min-width: 768px) { .banners__dots { display: flex; } }
-.banners__dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--line-strong); }
-.banners__dots span.is-on { background: var(--brand); }
+/* 몇 번째 배너인지 (1 / 6): 카드 오른쪽 아래 구석의 반투명 알약. 그림을 가리지 않게 여러 장일 때는 그림을 왼쪽으로 비켜 둔다 */
+.banners--paged .banner__art { margin-right: 18px; }
+.banners__count {
+  position: absolute; right: 6px; bottom: 18px; padding: 1px 7px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; line-height: 16px; font-variant-numeric: tabular-nums;
+  color: #fff; background: rgba(0, 0, 0, 0.45); pointer-events: none;
+}
 
 /* 식당 룰렛: 위 안내·결과, 가운데 판, 아래 고정 버튼. 판 크기는 화면 높이에 맞춰 줄어 한 화면에 다 들어간다 */
 /* 폰: 안내와 판을 버튼 위 남는 높이의 가운데에 (위로 몰려 아래가 비어 보이지 않게) */

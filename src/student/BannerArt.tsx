@@ -1,3 +1,6 @@
+import { Jebap, type JebapSign } from '../components/Jebap';
+import { lang } from '../lib/i18n';
+
 /**
  * 홈 배너 그림 (피그마 'iconaut:ai-chat-duotone'): 말풍선 제밥이와 반짝이. 색은 토큰을 써서 다크 모드도 따라간다
  * (반짝이는 검정이라 어두운 배경에서 안 보여 글자색 --ink 를 쓴다)
@@ -64,5 +67,25 @@ export function RouletteArt() {
       {/* 바늘: 위에서 판을 가리키는 초록 물방울 */}
       <path className="banner-art__pin" d="M50 19C50 19 41 11.5 41 6.5C41 1.6 45 -1 50 -1C55 -1 59 1.6 59 6.5C59 11.5 50 19 50 19Z" transform="translate(0 2)" />
     </svg>
+  );
+}
+
+const MONTH_LOCALE = { ko: 'ko-KR', en: 'en-US', zh: 'zh-CN', ja: 'ja-JP' } as const;
+
+/**
+ * 휴무 배너 그림 (피그마 'banner-art/closed'): 다음 휴무일 달력 뒤로 그 식당 간판(6·1·백)을 든 제밥이.
+ * 달 이름은 고른 언어로 (12월, Dec, 12月)
+ */
+export function ClosedArt({ date, sign }: { date: string; sign: JebapSign }) {
+  const [y, m, d] = date.split('-').map(Number);
+  const month = new Intl.DateTimeFormat(MONTH_LOCALE[lang()], { month: 'short', timeZone: 'UTC' }).format(Date.UTC(y, m - 1, d));
+  return (
+    <span className="banner-closed">
+      <Jebap sign={sign} className="jebap--color" />
+      <span className="banner-cal">
+        <span className="banner-cal__month">{month}</span>
+        <b className="banner-cal__day">{d}</b>
+      </span>
+    </span>
   );
 }

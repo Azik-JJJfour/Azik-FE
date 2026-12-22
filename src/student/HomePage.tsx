@@ -90,7 +90,7 @@ export default function HomePage() {
           </button>
         </div>
         {/* JBOB에게 물어보기 아래에 배너 */}
-        <HomeBanners />
+        <HomeBanners cafeterias={data?.cafeterias} />
         {askPush && (
           <PushAsk
             who="student"
