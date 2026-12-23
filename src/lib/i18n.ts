@@ -105,6 +105,7 @@ export const DICT: Record<string, [string, string, string]> = {
   '{meal} {time} 오픈': ['{meal} opens {time}', '{meal} {time} 开始', '{meal} {time} オープン'],
   '오늘 운영 종료': ['Closed for today', '今日已结束', '本日の営業は終了'],
   '{day} {time} 오픈': ['Opens {day} {time}', '{day} {time} 开始', '{day} {time} オープン'],
+  '{day} 오픈': ['Opens {day}', '{day} 开始营业', '{day} オープン'],
   '내일': ['tomorrow', '明天', '明日'],
   '오늘은 안 해요': ['Not served today', '今天不供应', '本日はありません'],
   '운영 중': ['Open', '营业中', '営業中'],

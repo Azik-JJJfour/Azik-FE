@@ -1,11 +1,12 @@
 import type { Cafeteria, CafeteriaMenus, CafeteriaStatus, Meal, MealHour, MealType, MenuItem } from './types';
 import { mealName, mealWord } from './types';
-import { addDays, hhmmOf, isoWeekday, kstDate, kstHHMM, now, toMin } from './time';
+import { closedOn } from './closures';
+import { addDays, dateLabel, hhmmOf, isoWeekday, kstDate, kstHHMM, now, toMin } from './time';
 import { euroRo } from '../lib/josa';
 import { lang, t, t as translate, tr, WEEKDAY_NAMES } from '../lib/i18n';
 
 /** 운영 시간 계산에 필요한 식당 정보 (학생 목록·식당 로그인 응답 공통) */
-type Hours = Pick<Cafeteria, 'meal_types' | 'meal_hours' | 'close_time'>;
+type Hours = Pick<Cafeteria, 'name' | 'meal_types' | 'meal_hours' | 'close_time'>;
 
 export type MealState = 'open' | 'upcoming' | 'closed' | 'off';
 
@@ -18,8 +19,9 @@ export const dailyOnly = (c: CafeteriaMenus, menuFixed: boolean): CafeteriaMenus
 
 const ORDER: MealType[] = ['simple', 'breakfast', 'lunch', 'lunch2', 'dinner'];
 
-/** 그날 그 끼니의 운영 시간 (요일이 맞는 줄). 그 요일에 안 하면 undefined */
+/** 그날 그 끼니의 운영 시간 (요일이 맞는 줄). 그 요일에 안 하거나 휴무 안내(closures.ts)로 쉬는 날이면 undefined */
 export function hoursOf(c: Hours, meal: MealType, date: string = kstDate()): MealHour | undefined {
+  if (closedOn(c.name, date)) return undefined;
   const wd = isoWeekday(date);
   return c.meal_hours?.find((h) => h.meal_type === meal && h.weekdays.includes(wd));
 }
@@ -41,9 +43,11 @@ export function weekdaysText(days: number[]): string {
 
 /**
  * 쉬는 날 안내 아래 한 줄: 지금 시간대에 맞는 끼니가 언제 하는지 ('평일 점심 10:30~15:00').
- * 끼니가 여럿이면 아직 끝나지 않은 시간대의 첫 끼니, 다 지났으면 하루의 첫 끼니
+ * 끼니가 여럿이면 아직 끝나지 않은 시간대의 첫 끼니, 다 지났으면 하루의 첫 끼니.
+ * 휴무 안내로 쉬는 날이면 평소 시간 대신 다시 여는 날 ('12/28 (월) 오픈')
  */
 export function closedHoursText(c: Hours, d: Date = now()): string | null {
+  if (closedOn(c.name, kstDate(d))) return nextDayOpenText(c, kstDate(d), '') || null;
   const list = ORDER.filter((m) => c.meal_types.includes(m)).flatMap((m) => (c.meal_hours ?? []).filter((h) => h.meal_type === m));
   const time = toMin(kstHHMM(d));
   const h = [...list].sort((a, b) => toMin(a.open) - toMin(b.open)).find((x) => toMin(x.close) > time) ?? list[0];
@@ -88,7 +92,10 @@ export function statusText(c: Hours, d: Date = now()): string {
   return t('운영 종료');
 }
 
-/** 운영 중이 아닐 때 언제 여는지: "저녁 17:00 오픈" / 오늘 끝났거나 쉬면 다음에 여는 날 "내일 07:30 오픈" · "월요일 11:00 오픈" (홈 카드 사진 위에) */
+/**
+ * 운영 중이 아닐 때 언제 여는지: "저녁 17:00 오픈" / 오늘 끝났거나 쉬면 다음에 여는 날 "내일 07:30 오픈" · "월요일 11:00 오픈" (홈 카드 사진 위에).
+ * 휴무 안내로 쉬면 요일만으로는 이번 주인지 알 수 없어서 시각 없이 날짜만 "12/28 (월) 오픈"
+ */
 export function nextOpenText(c: Hours, d: Date = now()): string {
   const today = todaysMeals(c, d);
   if (!today.length) return nextDayOpenText(c, kstDate(d));
@@ -96,14 +103,19 @@ export function nextOpenText(c: Hours, d: Date = now()): string {
   return next ? t('{meal} {time} 오픈', { meal: mealWord(next, c.meal_types), time: hoursOf(c, next, kstDate(d))!.open }) : nextDayOpenText(c, kstDate(d), t('오늘 운영 종료'));
 }
 
-/** 오늘 끝났거나 쉬는 식당이 다음에 여는 날의 첫 끼니: "내일 07:30 오픈" / "월요일 11:00 오픈". 일주일 안에 없으면 fallback */
+/**
+ * 오늘 끝났거나 쉬는 식당이 다음에 여는 날의 첫 끼니: "내일 07:30 오픈" / "월요일 11:00 오픈" / 휴무 안내로 쉬었으면 "12/28 (월) 오픈".
+ * 2주 안에 없으면 fallback
+ */
 function nextDayOpenText(c: Hours, today: string, fallback = t('오늘은 쉬어요')): string {
-  for (let n = 1; n <= 7; n++) {
+  for (let n = 1; n <= 14; n++) {
     const date = addDays(today, n);
     const first = ORDER.find((m) => c.meal_types.includes(m) && hoursOf(c, m, date));
     if (!first) continue;
     const name = WEEKDAY_NAMES[lang()][isoWeekday(date) % 7];
-    const day = n === 1 ? t('내일') : lang() === 'ko' ? `${name}요일` : name;
+    const closure = Array.from({ length: n }, (_, i) => addDays(today, i)).some((x) => closedOn(c.name, x));
+    if (closure) return t('{day} 오픈', { day: dateLabel(date) });
+    const day = n === 1 ? t('내일') : n > 7 ? dateLabel(date) : lang() === 'ko' ? `${name}요일` : name;
     return t('{day} {time} 오픈', { day, time: hoursOf(c, first, date)!.open });
   }
   return fallback;

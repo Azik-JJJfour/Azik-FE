@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { closedOn } from '../api/closures';
 import { hoursOf, hoursText, mealState } from '../api/status';
 import { addDays, dateLabel, isoWeekday, kstDate } from '../api/time';
 import { mealWord, type Cafeteria, type Meal, type MealType } from '../api/types';
@@ -21,11 +22,12 @@ export default function WeekView({ cafeteria }: { cafeteria: Cafeteria }) {
   const today = kstDate();
   const monday = addDays(today, 1 - isoWeekday(today));
   const days = Array.from({ length: 14 }, (_, i) => addDays(monday, i));
-  // 그 요일에 하는 끼니가 하나도 없으면 휴무 (운영 시간이 없으면 운영 요일로)
+  // 휴무 안내(api/closures.ts)로 쉬는 날이거나, 그 요일에 하는 끼니가 하나도 없으면 휴무 (운영 시간이 없으면 운영 요일로)
   const off = (d: string) =>
-    cafeteria.meal_hours?.length
+    closedOn(cafeteria.name, d) ||
+    (cafeteria.meal_hours?.length
       ? !cafeteria.meal_hours.some((h) => h.weekdays.includes(isoWeekday(d)))
-      : !cafeteria.open_weekdays.includes(isoWeekday(d));
+      : !cafeteria.open_weekdays.includes(isoWeekday(d)));
   // 이번 주는 오늘(쉬는 날이어도 '쉬는 날'로 보여 준다), 다음 주는 여는 첫날
   const firstOf = (w: number) => (w === 1 ? (days.slice(7).find((d) => !off(d)) ?? days[7]) : today);
   const [picked, setPicked] = useState(today);
